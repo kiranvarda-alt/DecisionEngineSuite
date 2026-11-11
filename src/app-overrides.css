@@ -1,0 +1,145 @@
+.status {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.status:focus-visible {
+  outline: 2px solid #244b3a;
+  outline-offset: 2px;
+}
+
+.load-error {
+  margin: 0 0 12px;
+  color: #a14634;
+  font-size: 12px;
+}
+
+.field-match {
+  margin: -5px 0 0;
+  color: #43835c;
+  font-size: 11px;
+}
+
+.field-match-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  color: #59635a;
+  font-size: 11px;
+}
+
+.field-match-list .field-chip {
+  cursor: pointer;
+}
+
+.field-match-list .field-chip:hover {
+  border-color: #b6c1b6;
+  background: #edf3e9;
+}
+
+.input-field-catalog {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: #59635a;
+  font-size: 11px;
+}
+
+.input-field-catalog summary {
+  cursor: pointer;
+}
+
+.input-field-catalog .field-match-list {
+  max-height: 180px;
+  overflow: auto;
+  align-items: flex-start;
+  margin-top: 10px;
+}
+
+.panel-actions,
+.adapter-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.adapter-item-actions {
+  flex: 0 0 auto;
+}
+
+.remove-adapter-button,
+.remove-adapters-button {
+  height: 29px;
+  color: #a14634;
+  font-size: 10px;
+}
+
+.remove-adapter-button:hover,
+.remove-adapters-button:hover {
+  border-color: #e7c7c0;
+  background: #fff7f4;
+}
+
+.remove-adapter-button:disabled,
+.remove-adapters-button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.array-field-indicator {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 5px;
+  border: 1px solid #dfe4dd;
+  border-radius: 3px;
+  color: #647064;
+  font-size: 9px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+.upload-controls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+}
+
+.upload-format {
+  width: min(250px, 52vw);
+  text-align: left;
+}
+
+.upload-format select {
+  height: 39px;
+  padding: 0 10px;
+  border: 1px solid #dfe4dd;
+  border-radius: 5px;
+  color: #303930;
+  background: #fff;
+  font-size: 12px;
+}
+
+.upload-disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .panel-actions,
+  .adapter-item-actions {
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .upload-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .upload-format {
+    width: min(280px, 75vw);
+  }
+}

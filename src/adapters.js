@@ -1,0 +1,222 @@
+import Papa from "papaparse";
+import { XMLBuilder, XMLParser } from "fast-xml-parser";
+
+function flattenObject(value, prefix = "", result = {}) {
+  for (const [key, nested] of Object.entries(value ?? {})) {
+    const field = prefix ? `${prefix}.${key}` : key;
+    if (Array.isArray(nested)) {
+      result[field] = nested.map(normalizeNestedValue);
+    } else if (nested && typeof nested === "object" && !Array.isArray(nested) && !(nested instanceof Date)) {
+      flattenObject(nested, field, result);
+    } else {
+      result[field] = nested instanceof Date ? nested.toISOString() : typeof nested === "bigint" ? nested.toString() : nested;
+    }
+  }
+  return result;
+}
+
+function normalizeNestedValue(value) {
+  if (Array.isArray(value)) return value.map(normalizeNestedValue);
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "bigint") return value.toString();
+  if (value && typeof value === "object") return flattenObject(value);
+  return value;
+}
+
+function findRecordArray(value) {
+  if (Array.isArray(value) && value.every((item) => item && typeof item === "object" && !Array.isArray(item))) return value;
+  if (value && typeof value === "object") {
+    for (const nested of Object.values(value)) {
+      const rows = findRecordArray(nested);
+      if (rows) return rows;
+    }
+  }
+  return null;
+}
+
+function collectFieldDescriptors(records) {
+  const descriptors = new Map();
+
+  function visit(name, values, insideArray = false) {
+    const isArray = insideArray || values.some(Array.isArray);
+    const existing = descriptors.get(name);
+    descriptors.set(name, { name, isArray: Boolean(existing?.isArray || isArray) });
+
+    const objects = values.flatMap((value) => Array.isArray(value) ? value : [value])
+      .filter((value) => value && typeof value === "object" && !Array.isArray(value) && !(value instanceof Date));
+    const childKeys = [...new Set(objects.flatMap((value) => Object.keys(value)))];
+    for (const key of childKeys) {
+      visit(`${name}${isArray ? "[*]" : ""}.${key}`, objects.map((value) => value[key]), insideArray || isArray);
+    }
+  }
+
+  const names = [...new Set(records.flatMap((record) => Object.keys(record)))];
+  for (const name of names) visit(name, records.map((record) => record[name]));
+  return [...descriptors.values()];
+}
+
+function findBestXmlRecordArray(value, path = [], candidates = []) {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => findBestXmlRecordArray(item, [...path, index], candidates));
+    return candidates;
+  }
+  if (!value || typeof value !== "object") return candidates;
+  for (const [key, nested] of Object.entries(value)) {
+    const childPath = [...path, key];
+    const insideRecord = path.some((part) => typeof part === "string" && /^(row|record|item|employee|application|transaction|claim|person|member|user|account|result|entry|dependent)$/i.test(part));
+    if (!insideRecord && Array.isArray(nested) && nested.length && nested.every((item) => item && typeof item === "object" && !Array.isArray(item))) {
+      const fieldCount = new Set(nested.flatMap((item) => Object.keys(flattenObject(item)))).size;
+      const recordNode = /^(row|record|item|employee|application|transaction|claim)s?$/i.test(key) ? 100 : 0;
+      candidates.push({ rows: nested, path: childPath, score: fieldCount * 1000 + recordNode + Math.min(nested.length, 999) - childPath.length });
+    }
+    findBestXmlRecordArray(nested, childPath, candidates);
+  }
+  return candidates;
+}
+
+function omitXmlPath(value, path, depth = 0) {
+  if (depth === path.length) return undefined;
+  if (Array.isArray(value)) {
+    return value.map((item, index) => index === path[depth] ? omitXmlPath(item, path, depth + 1) : item).filter((item) => item !== undefined);
+  }
+  if (!value || typeof value !== "object") return value;
+  const result = {};
+  for (const [key, nested] of Object.entries(value)) {
+    const child = key === path[depth] ? omitXmlPath(nested, path, depth + 1) : nested;
+    if (child !== undefined) result[key] = child;
+  }
+  return result;
+}
+
+function normalizeRecords(rows) {
+  if (!Array.isArray(rows) || !rows.length) throw new Error("The file contains no data rows.");
+  const records = rows.map((row) => flattenObject(row));
+  const fields = [...new Set(records.flatMap((record) => Object.keys(record)))];
+  if (!fields.length) throw new Error("No fields were found in this file.");
+  return {
+    fields: collectFieldDescriptors(records),
+    records: records.map((record) => Object.fromEntries(fields.map((field) => [field, record[field] ?? null]))),
+  };
+}
+
+function parseDelimited(text, delimiter) {
+  const result = Papa.parse(text, { header: false, delimiter, skipEmptyLines: "greedy" });
+  if (result.errors.length) throw new Error(result.errors[0].message);
+  const [headerRow, ...rows] = result.data;
+  if (!headerRow?.length || !rows.length) throw new Error("The delimited file needs a header row and at least one data row.");
+  const columnCount = Math.max(headerRow.length, ...rows.map((row) => row.length));
+  const fields = Array.from({ length: columnCount }, (_, index) => {
+    const header = String(headerRow[index] ?? "").trim();
+    return header || `column_${index + 1}`;
+  });
+  const uniqueFields = fields.map((field, index) => {
+    let unique = field;
+    let suffix = 2;
+    while (fields.slice(0, index).includes(unique)) unique = `${field}_${suffix++}`;
+    return unique;
+  });
+  return normalizeRecords(rows.map((row) => Object.fromEntries(uniqueFields.map((field, index) => [field, row[index] ?? null]))));
+}
+
+function parseXml(text) {
+  const parsed = new XMLParser({ ignoreAttributes: false, parseTagValue: false, trimValues: true }).parse(text);
+  const bestArray = findBestXmlRecordArray(parsed).sort((left, right) => right.score - left.score)[0];
+  if (bestArray) {
+    const surroundingFields = flattenObject(omitXmlPath(parsed, bestArray.path));
+    return normalizeRecords(bestArray.rows.map((row) => ({ ...surroundingFields, ...flattenObject(row) })));
+  }
+  return normalizeRecords([flattenObject(parsed)]);
+}
+
+function looksLikeXml(text) {
+  const withoutBom = text.replace(/^\uFEFF/, "").trimStart();
+  const afterComments = withoutBom.replace(/^(?:<!--[\s\S]*?-->\s*)+/, "").trimStart();
+  return /^(?:<\?xml(?:\s|\?)|<!DOCTYPE\b|<[A-Za-z_:][\w:.-]*(?:\s|>|\/))/i.test(afterComments);
+}
+
+export async function readInputFile(file, selectedFormat = "") {
+  if (file.size > 5_000_000) throw new Error(`${file.name} is larger than the 5 MB upload limit.`);
+  const extension = file.name.split(".").pop().toLowerCase();
+  let parsed;
+  const text = ["xml", "csv", "tsv", "txt"].includes(extension) || ["xml", "delimited"].includes(selectedFormat)
+    ? await file.text()
+    : "";
+  const format = selectedFormat || (extension === "xml" || looksLikeXml(text)
+    ? "xml"
+    : ["csv", "tsv", "txt"].includes(extension)
+      ? "delimited"
+      : extension === "json"
+        ? "json"
+        : ["parquet", "arrow", "feather"].includes(extension)
+          ? "columnar"
+          : "");
+
+  if (format === "xml") {
+    parsed = parseXml(text);
+  } else if (format === "delimited") {
+    parsed = parseDelimited(text, extension === "tsv" ? "\t" : "");
+  } else if (format === "json") {
+    const value = JSON.parse(text || await file.text());
+    const rows = Array.isArray(value) ? value : findRecordArray(value) ?? (value && typeof value === "object" ? [value] : null);
+    parsed = normalizeRecords(rows);
+  } else if (format === "columnar") {
+    if (!["parquet", "arrow", "feather"].includes(extension)) {
+      throw new Error("Columnar input must use a .parquet, .arrow, or .feather file.");
+    }
+    const buffer = await file.arrayBuffer();
+    let rows;
+    if (extension === "parquet") {
+      const { parquetReadObjects } = await import("hyparquet");
+      rows = await parquetReadObjects({ file: buffer });
+    } else {
+      const { tableFromIPC } = await import("apache-arrow");
+      rows = tableFromIPC(buffer).toArray().map((row) => row.toJSON());
+    }
+    parsed = normalizeRecords(rows);
+  } else {
+    throw new Error("Choose XML, Delimited, JSON, or Columnar as the file type.");
+  }
+
+  if (parsed.records.length > 10_000) throw new Error(`${file.name} has more than 10,000 rows.`);
+  return { fileName: file.name, format, ...parsed };
+}
+
+export async function exportRecords(records, format) {
+  if (!records.length) throw new Error("Load an input adapter before generating an output file.");
+  if (format === "json") return { blob: new Blob([JSON.stringify(records, null, 2)], { type: "application/json" }), extension: "json" };
+  if (format === "delimited") return { blob: new Blob([Papa.unparse(records)], { type: "text/csv;charset=utf-8" }), extension: "csv" };
+  if (format === "xml") {
+    const xml = new XMLBuilder({ format: true }).build({ records });
+    return { blob: new Blob([xml], { type: "application/xml" }), extension: "xml" };
+  }
+  if (format === "columnar") {
+    const { tableFromJSON, tableToIPC } = await import("apache-arrow");
+    const arrow = tableToIPC(tableFromJSON(records), "file");
+    return { blob: new Blob([arrow], { type: "application/vnd.apache.arrow.file" }), extension: "arrow" };
+  }
+  throw new Error("Choose a supported output format.");
+}
+
+export async function exportProcessedXml(file, records, outputField) {
+  if (!records.length) throw new Error("Validate the rule against an XML file before exporting.");
+  const parsed = new XMLParser({ ignoreAttributes: false, parseTagValue: false, trimValues: true }).parse(await file.text());
+  const bestArray = findBestXmlRecordArray(parsed).sort((left, right) => right.score - left.score)[0];
+
+  if (bestArray) {
+    let parent = parsed;
+    for (const part of bestArray.path.slice(0, -1)) parent = parent[part];
+    const key = bestArray.path.at(-1);
+    if (!Array.isArray(parent[key]) || parent[key].length !== records.length) {
+      throw new Error("The XML record structure changed. Upload the file again before exporting.");
+    }
+    parent[key] = parent[key].map((record, index) => ({ ...record, [outputField]: records[index][outputField] }));
+  } else {
+    if (records.length !== 1 || !parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Could not locate XML records to update.");
+    }
+    parsed[outputField] = records[0][outputField];
+  }
+
+  const xml = new XMLBuilder({ format: true, ignoreAttributes: false }).build(parsed);
+  return { blob: new Blob([xml], { type: "application/xml" }), extension: "xml" };
+}
