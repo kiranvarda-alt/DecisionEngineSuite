@@ -31,6 +31,7 @@ function ApplicationWorkspace({ applicationId }) {
   const [mode, setMode] = useState("new");
   const [selectedRule, setSelectedRule] = useState("");
   const [variableName, setVariableName] = useState("");
+  const [outputRootPath, setOutputRootPath] = useState("");
   const [ruleName, setRuleName] = useState("");
   const [description, setDescription] = useState("");
   const [jsonRule, setJsonRule] = useState("");
@@ -44,6 +45,10 @@ function ApplicationWorkspace({ applicationId }) {
   const records = useMemo(() => adapters.flatMap((adapter) => adapter.records), [adapters]);
   const outputRecords = processedRecords ?? records;
   const inputFields = useMemo(() => [...new Set(adapters.flatMap((adapter) => adapter.fields.map((field) => typeof field === "string" ? field : field.name)))].sort(), [adapters]);
+  const outputRootPathSuggestions = testFile?.outputRootPaths ?? [];
+  const [rootPathSuggestionsOpen, setRootPathSuggestionsOpen] = useState(false);
+  const [activeRootPathSuggestion, setActiveRootPathSuggestion] = useState(-1);
+  const matchingRootPathSuggestions = outputRootPathSuggestions.filter((path) => path.toLowerCase().includes(outputRootPath.trim().toLowerCase()));
   const descriptionToken = description.match(/[\w.-]+$/)?.[0] ?? "";
   const descriptionFieldSuggestions = useMemo(() => {
     if (!descriptionToken) return [];
@@ -98,6 +103,7 @@ function ApplicationWorkspace({ applicationId }) {
     if (nextMode === "new") {
       setSelectedRule("");
       setVariableName("");
+      setOutputRootPath("");
       setRuleName("");
       setDescription("");
       setJsonRule("");
@@ -115,6 +121,7 @@ function ApplicationWorkspace({ applicationId }) {
     const rule = rules.find((item) => String(item.id) === id);
     if (!rule) return;
     setVariableName(rule.variableName);
+    setOutputRootPath(rule.outputRootPath ?? "");
     setRuleName(rule.ruleName);
     setDescription(rule.description);
     setJsonRule(JSON.stringify(rule.ruleJson, null, 2));
@@ -211,10 +218,47 @@ function ApplicationWorkspace({ applicationId }) {
     if (!/^[A-Za-z_][A-Za-z0-9_.-]*$/.test(name)) {
       throw new Error("New field name must start with a letter or underscore and contain only letters, numbers, underscores, dots, or hyphens.");
     }
-    if (testFile?.records.some((record) => Object.hasOwn(record, name))) {
-      throw new Error(`The input XML already contains "${name}". Choose a new field name.`);
+    const path = outputRootPath.trim();
+    if (path.length > 500 || (path && !/^[A-Za-z_][A-Za-z0-9_:-]*(?:\[\*\])?(?:\.[A-Za-z_][A-Za-z0-9_:-]*(?:\[\*\])?)*$/.test(path))) {
+      throw new Error("XML root path must contain dot-separated element names from the uploaded XML.");
+    }
+    if (path.split(".").some((part) => ["__proto__", "prototype", "constructor"].includes(part.replace(/\[\*\]$/, ""))) || ["__proto__", "prototype", "constructor"].includes(name)) {
+      throw new Error("XML root path and new field name cannot use reserved property names.");
+    }
+    if (path && !testFile?.outputRootPaths.includes(path)) {
+      throw new Error("Choose an XML root path from the uploaded file's suggestions.");
+    }
+    const targetPath = `${path ? `${path}.` : ""}${name}`.replace(/\[\*\]/g, "");
+    if (testFile?.fields.some((field) => field.replace(/\[\*\]/g, "") === targetPath)) {
+      throw new Error(`The input XML already contains "${name}" at "${path || "record root"}". Choose another field name or root path.`);
     }
     return name;
+  }
+
+  function chooseRootPathSuggestion(path) {
+    setOutputRootPath(path);
+    setRootPathSuggestionsOpen(false);
+    setActiveRootPathSuggestion(-1);
+    setValidation(null);
+    setProcessedRecords(null);
+  }
+
+  function handleRootPathKeyDown(event) {
+    if (event.key === "Escape") {
+      setRootPathSuggestionsOpen(false);
+      setActiveRootPathSuggestion(-1);
+    } else if (event.key === "ArrowDown" && matchingRootPathSuggestions.length) {
+      event.preventDefault();
+      setRootPathSuggestionsOpen(true);
+      setActiveRootPathSuggestion((index) => (index + 1) % matchingRootPathSuggestions.length);
+    } else if (event.key === "ArrowUp" && matchingRootPathSuggestions.length) {
+      event.preventDefault();
+      setRootPathSuggestionsOpen(true);
+      setActiveRootPathSuggestion((index) => index <= 0 ? matchingRootPathSuggestions.length - 1 : index - 1);
+    } else if (event.key === "Enter" && rootPathSuggestionsOpen && activeRootPathSuggestion >= 0) {
+      event.preventDefault();
+      chooseRootPathSuggestion(matchingRootPathSuggestions[activeRootPathSuggestion]);
+    }
   }
 
   async function selectTestFile(event) {
@@ -227,7 +271,7 @@ function ApplicationWorkspace({ applicationId }) {
       const fields = parsed.fields.map((field) => typeof field === "string" ? field : field.name);
       if (fields.length > 500) throw new Error("The XML file contains more than 500 fields; simplify the file and upload it again.");
       if (fields.some((field) => field.length > 500)) throw new Error("An XML field name is longer than 500 characters and cannot be sent to Copilot.");
-      setTestFile({ file, fileName: file.name, records: parsed.records, fields });
+      setTestFile({ file, fileName: file.name, records: parsed.records, fields, outputRootPaths: parsed.outputRootPaths ?? [] });
       setProcessedRecords(null);
       setValidation(null);
       setJsonRule("");
@@ -265,7 +309,7 @@ function ApplicationWorkspace({ applicationId }) {
       setValidation({ valid: true, ...result, explanation });
       setMessage(result.matched === 0
         ? "The rule matched no records. Copilot provided an explanation."
-        : `Rule processed ${result.total} records; ${result.matched} matched. Added "${result.resultField}" to the XML output.`);
+        : `Rule processed ${result.total} records; ${result.matched} matched. Added "${result.resultField}" at "${outputRootPath.trim() || "record root"}".`);
     } catch (error) {
       setProcessedRecords(null);
       const explainable = Boolean(testFile && description.trim() && ruleJsonForExplanation);
@@ -297,7 +341,7 @@ function ApplicationWorkspace({ applicationId }) {
       const response = await fetch(editing ? `/api/rules/${selectedRule}` : `/api/applications/${applicationId}/rules`, {
         method: editing ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ variableName, ruleName, description, ruleJson: parsed }),
+        body: JSON.stringify({ variableName, outputRootPath, ruleName, description, ruleJson: parsed }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Rule could not be saved.");
@@ -401,14 +445,14 @@ function ApplicationWorkspace({ applicationId }) {
   async function downloadProcessedXml() {
     try {
       if (!processedRecords || !testFile) throw new Error("Validate a rule against an uploaded XML file first.");
-      const output = await exportProcessedXml(testFile.file, processedRecords, variableName.trim());
+      const output = await exportProcessedXml(testFile.file, processedRecords, variableName.trim(), outputRootPath.trim());
       const url = URL.createObjectURL(output.blob);
       const anchor = document.createElement("a");
       anchor.href = url;
       anchor.download = `${safeFileName(testFile.fileName.replace(/\.xml$/i, ""))}-updated.xml`;
       anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 0);
-      setMessage(`Downloaded XML with the "${variableName.trim()}" field added.`);
+      setMessage(`Downloaded XML with the "${variableName.trim()}" field added at "${outputRootPath.trim() || "record root"}".`);
     } catch (error) {
       setMessage(error.message);
     }
@@ -431,7 +475,7 @@ function ApplicationWorkspace({ applicationId }) {
           <div className="rule-editor">
             <label className="field">Rule mode<select value={mode} onChange={(event) => chooseMode(event.target.value)}><option value="new">New rule</option><option value="existing" disabled={!rules.length}>Existing rule</option></select></label>
             {mode === "existing" && <label className="field">Select rule<select value={selectedRule} onChange={(event) => selectRule(event.target.value)}>{rules.map((rule) => <option key={rule.id} value={rule.id}>{rule.ruleName}</option>)}</select></label>}
-            <div className="field-row"><label className="field">New field name<input value={variableName} onChange={(event) => { setVariableName(event.target.value); setJsonRule(""); setValidation(null); setProcessedRecords(null); }} placeholder="e.g. decision_result" required disabled={converting || testing} /></label><label className="field">Rule name<input value={ruleName} onChange={(event) => { setRuleName(event.target.value); setJsonRule(""); setValidation(null); setProcessedRecords(null); }} placeholder="e.g. Approve qualified applicants" required disabled={converting || testing} /></label></div>
+            <div className="field-row"><div className="field-stack"><label className="field">New field name<input value={variableName} onChange={(event) => { setVariableName(event.target.value); setJsonRule(""); setValidation(null); setProcessedRecords(null); }} placeholder="e.g. decision_result" required disabled={converting || testing} /></label><label className="field">XML root path <span className="muted-copy">(optional; blank adds at the record root)</span><div className="root-path-combobox"><input role="combobox" aria-autocomplete="list" aria-expanded={rootPathSuggestionsOpen && outputRootPath.length > 0} aria-controls={`output-paths-popup-${applicationId}`} aria-activedescendant={activeRootPathSuggestion >= 0 ? `output-path-option-${applicationId}-${activeRootPathSuggestion}` : undefined} value={outputRootPath} onFocus={() => setRootPathSuggestionsOpen(true)} onBlur={() => { setRootPathSuggestionsOpen(false); setActiveRootPathSuggestion(-1); }} onKeyDown={handleRootPathKeyDown} onChange={(event) => { setOutputRootPath(event.target.value); setRootPathSuggestionsOpen(true); setActiveRootPathSuggestion(-1); setValidation(null); setProcessedRecords(null); }} placeholder="e.g. LeavePeriod" disabled={converting || testing} />{rootPathSuggestionsOpen && outputRootPath.length > 0 && <div id={`output-paths-popup-${applicationId}`} className="root-path-suggestions">{matchingRootPathSuggestions.length ? <ul id={`output-paths-${applicationId}`} role="listbox" aria-label="Matching XML paths">{matchingRootPathSuggestions.map((path, index) => <li key={path} id={`output-path-option-${applicationId}-${index}`} role="option" aria-selected={activeRootPathSuggestion === index} onMouseDown={(event) => event.preventDefault()} onClick={() => chooseRootPathSuggestion(path)}>{path}</li>)}</ul> : <p role="status">No matching XML paths.</p>}</div>}</div></label></div><label className="field">Rule name<input value={ruleName} onChange={(event) => { setRuleName(event.target.value); setJsonRule(""); setValidation(null); setProcessedRecords(null); }} placeholder="e.g. Approve qualified applicants" required disabled={converting || testing} /></label></div>
             <label className="field">Rule description<textarea value={description} onChange={(event) => changeDescription(event.target.value)} placeholder="Describe the rule in plain language, e.g. If credit_score is greater than 700 then approve." rows="3" required disabled={converting || testing} /></label>
             {descriptionFieldSuggestions.length > 0 && <div className="field-match-list" aria-label="Input field suggestions"><span>Input fields:</span>{descriptionFieldSuggestions.map((field) => <button className="field-chip" key={field} type="button" onClick={() => insertDescriptionField(field)} disabled={converting || testing}>{field}</button>)}</div>}
             <div className="rule-actions">
@@ -441,7 +485,7 @@ function ApplicationWorkspace({ applicationId }) {
             </div>
             {testFile && <p className="muted-copy" role="status">Test file: <strong>{testFile.fileName}</strong> · {testFile.records.length.toLocaleString()} records</p>}
             {showJson && <label className="field json-field">JSON rule<textarea value={jsonRule} onChange={(event) => { setJsonRule(event.target.value); setValidation(null); setProcessedRecords(null); }} placeholder={'{\n  "condition": {},\n  "action": {}\n}'} rows="10" spellCheck="false" disabled={converting || testing} /></label>}
-            {validation && <div className={`validation-message ${validation.valid ? "valid" : "invalid"}`} role="status">{validation.valid ? `Rule executed: ${validation.matched} of ${validation.total} records matched. Added "${validation.resultField}" to the XML output.` : validation.error}{validation.explanation && <p className="validation-explanation">Copilot: {validation.explanation}</p>}</div>}
+            {validation && <div className={`validation-message ${validation.valid ? "valid" : "invalid"}`} role="status">{validation.valid ? `Rule executed: ${validation.matched} of ${validation.total} records matched. Added "${validation.resultField}" at "${outputRootPath.trim() || "record root"}".` : validation.error}{validation.explanation && <p className="validation-explanation">Copilot: {validation.explanation}</p>}</div>}
             {validation?.valid && <div className="rule-actions"><button className="button-secondary" type="button" onClick={downloadProcessedXml}>Download updated XML</button></div>}
             {validation?.valid && processedRecords?.[0] && <details className="processed-preview"><summary>Preview processed record</summary><pre>{JSON.stringify(processedRecords[0], null, 2)}</pre></details>}
             <div className="rule-footer"><button className="button-primary" type="submit" disabled={busy || converting || testing}>{busy ? "Saving..." : "Save rule to DB"}</button></div>

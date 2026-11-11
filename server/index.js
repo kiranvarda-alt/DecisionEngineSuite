@@ -51,6 +51,7 @@ database.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     application_id INTEGER NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
     variable_name TEXT NOT NULL,
+    output_root_path TEXT NOT NULL DEFAULT '',
     rule_name TEXT NOT NULL,
     description TEXT NOT NULL,
     rule_json TEXT NOT NULL CHECK (json_valid(rule_json)),
@@ -67,6 +68,10 @@ database.exec(`
     created_at TEXT NOT NULL
   );
 `);
+const ruleColumns = database.prepare("PRAGMA table_info(decision_rules)").all();
+if (!ruleColumns.some((column) => column.name === "output_root_path")) {
+  database.exec("ALTER TABLE decision_rules ADD COLUMN output_root_path TEXT NOT NULL DEFAULT ''");
+}
 
 const seedApplications = [
   { name: "Figma", owner: "Design & collaboration", icon: "F", color: "orange", category: "Design", status: "Active", members: 18 },
@@ -115,11 +120,11 @@ const findApplicationById = database.prepare("SELECT id FROM applications WHERE 
 const listRules = database.prepare("SELECT * FROM decision_rules WHERE application_id = ? ORDER BY updated_at DESC, id DESC");
 const findRule = database.prepare("SELECT * FROM decision_rules WHERE id = ?");
 const insertRule = database.prepare(`
-  INSERT INTO decision_rules (application_id, variable_name, rule_name, description, rule_json, created_at, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?)
+  INSERT INTO decision_rules (application_id, variable_name, output_root_path, rule_name, description, rule_json, created_at, updated_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const updateRule = database.prepare(`
-  UPDATE decision_rules SET variable_name = ?, rule_name = ?, description = ?, rule_json = ?, updated_at = ? WHERE id = ?
+  UPDATE decision_rules SET variable_name = ?, output_root_path = ?, rule_name = ?, description = ?, rule_json = ?, updated_at = ? WHERE id = ?
 `);
 const listInputAdapters = database.prepare("SELECT * FROM input_adapters WHERE application_id = ? ORDER BY id DESC");
 const findInputAdapter = database.prepare("SELECT id FROM input_adapters WHERE id = ? AND application_id = ?");
@@ -135,12 +140,19 @@ function serializeRule(row) {
     id: row.id,
     applicationId: row.application_id,
     variableName: row.variable_name,
+    outputRootPath: row.output_root_path,
     ruleName: row.rule_name,
     description: row.description,
     ruleJson: JSON.parse(row.rule_json),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+function validOutputRootPath(path) {
+  return path.length <= 500
+    && (!path || /^[A-Za-z_][A-Za-z0-9_:-]*(?:\[\*\])?(?:\.[A-Za-z_][A-Za-z0-9_:-]*(?:\[\*\])?)*$/.test(path))
+    && !path.split(".").some((part) => ["__proto__", "prototype", "constructor"].includes(part.replace(/\[\*\]$/, "")));
 }
 
 function describeInputFields(records) {
@@ -406,14 +418,19 @@ async function handleRequest(request, response) {
     if (request.method === "POST") {
       const body = await readJson(request);
       const variableName = typeof body.variableName === "string" ? body.variableName.trim() : "";
+      const outputRootPath = typeof body.outputRootPath === "string" ? body.outputRootPath.trim() : "";
       const ruleName = typeof body.ruleName === "string" ? body.ruleName.trim() : "";
       const description = typeof body.description === "string" ? body.description.trim() : "";
+      if (!validOutputRootPath(outputRootPath)) {
+        respond(response, 400, { error: "XML root path must be a dot-separated path of valid element names." });
+        return;
+      }
       if (!variableName || !ruleName || !description || !body.ruleJson || typeof body.ruleJson !== "object" || Array.isArray(body.ruleJson)) {
         respond(response, 400, { error: "Variable name, rule name, description, and a JSON object are required." });
         return;
       }
       const timestamp = new Date().toISOString();
-      const result = insertRule.run(applicationId, variableName, ruleName, description, JSON.stringify(body.ruleJson), timestamp, timestamp);
+      const result = insertRule.run(applicationId, variableName, outputRootPath, ruleName, description, JSON.stringify(body.ruleJson), timestamp, timestamp);
       respond(response, 201, serializeRule(findRule.get(result.lastInsertRowid)));
       return;
     }
@@ -428,13 +445,18 @@ async function handleRequest(request, response) {
     }
     const body = await readJson(request);
     const variableName = typeof body.variableName === "string" ? body.variableName.trim() : "";
+    const outputRootPath = typeof body.outputRootPath === "string" ? body.outputRootPath.trim() : "";
     const ruleName = typeof body.ruleName === "string" ? body.ruleName.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : "";
+    if (!validOutputRootPath(outputRootPath)) {
+      respond(response, 400, { error: "XML root path must be a dot-separated path of valid element names." });
+      return;
+    }
     if (!variableName || !ruleName || !description || !body.ruleJson || typeof body.ruleJson !== "object" || Array.isArray(body.ruleJson)) {
       respond(response, 400, { error: "Variable name, rule name, description, and a JSON object are required." });
       return;
     }
-    updateRule.run(variableName, ruleName, description, JSON.stringify(body.ruleJson), new Date().toISOString(), ruleId);
+    updateRule.run(variableName, outputRootPath, ruleName, description, JSON.stringify(body.ruleJson), new Date().toISOString(), ruleId);
     respond(response, 200, serializeRule(findRule.get(ruleId)));
     return;
   }

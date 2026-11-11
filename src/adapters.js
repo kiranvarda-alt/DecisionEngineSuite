@@ -74,6 +74,30 @@ function findBestXmlRecordArray(value, path = [], candidates = []) {
   return candidates;
 }
 
+function collectXmlOutputPaths(records) {
+  const paths = new Set();
+  function visit(value, prefix = "") {
+    if (Array.isArray(value)) {
+      value.forEach((item) => visit(item, prefix));
+      return;
+    }
+    if (!value || typeof value !== "object") return;
+    for (const [key, nested] of Object.entries(value)) {
+      if (!nested || typeof nested !== "object") continue;
+      const path = prefix ? `${prefix}.${key}` : key;
+      paths.add(path);
+      if (Array.isArray(nested)) {
+        paths.add(`${path}[*]`);
+        nested.forEach((item) => visit(item, `${path}[*]`));
+      } else {
+        visit(nested, path);
+      }
+    }
+  }
+  records.forEach((record) => visit(record));
+  return [...paths].sort();
+}
+
 function omitXmlPath(value, path, depth = 0) {
   if (depth === path.length) return undefined;
   if (Array.isArray(value)) {
@@ -86,6 +110,24 @@ function omitXmlPath(value, path, depth = 0) {
     if (child !== undefined) result[key] = child;
   }
   return result;
+}
+
+function addFieldAtPath(record, rootPath, fieldName, value) {
+  const parts = rootPath.split(".").filter(Boolean).map((part) => part.replace(/\[\*\]$/, ""));
+  let parents = [record];
+  for (const part of parts) {
+    parents = parents.flatMap((parent) => {
+      const nested = parent?.[part];
+      return (Array.isArray(nested) ? nested.flat(Infinity) : [nested])
+        .filter((item) => item && typeof item === "object" && !Array.isArray(item));
+    });
+    if (!parents.length) throw new Error(`The XML root path "${rootPath}" was not found. Choose a path from the uploaded XML.`);
+  }
+  if (parents.some((parent) => Object.hasOwn(parent, fieldName))) {
+    throw new Error(`The XML path "${rootPath || "(record root)"}" already contains "${fieldName}". Choose another field name or root path.`);
+  }
+  parents.forEach((parent) => { parent[fieldName] = value; });
+  return record;
 }
 
 function normalizeRecords(rows) {
@@ -123,9 +165,15 @@ function parseXml(text) {
   const bestArray = findBestXmlRecordArray(parsed).sort((left, right) => right.score - left.score)[0];
   if (bestArray) {
     const surroundingFields = flattenObject(omitXmlPath(parsed, bestArray.path));
-    return normalizeRecords(bestArray.rows.map((row) => ({ ...surroundingFields, ...flattenObject(row) })));
+    return {
+      ...normalizeRecords(bestArray.rows.map((row) => ({ ...surroundingFields, ...flattenObject(row) }))),
+      outputRootPaths: collectXmlOutputPaths(bestArray.rows),
+    };
   }
-  return normalizeRecords([flattenObject(parsed)]);
+  return {
+    ...normalizeRecords([flattenObject(parsed)]),
+    outputRootPaths: collectXmlOutputPaths([parsed]),
+  };
 }
 
 function looksLikeXml(text) {
@@ -197,7 +245,7 @@ export async function exportRecords(records, format) {
   throw new Error("Choose a supported output format.");
 }
 
-export async function exportProcessedXml(file, records, outputField) {
+export async function exportProcessedXml(file, records, outputField, outputRootPath = "") {
   if (!records.length) throw new Error("Validate the rule against an XML file before exporting.");
   const parsed = new XMLParser({ ignoreAttributes: false, parseTagValue: false, trimValues: true }).parse(await file.text());
   const bestArray = findBestXmlRecordArray(parsed).sort((left, right) => right.score - left.score)[0];
@@ -209,12 +257,12 @@ export async function exportProcessedXml(file, records, outputField) {
     if (!Array.isArray(parent[key]) || parent[key].length !== records.length) {
       throw new Error("The XML record structure changed. Upload the file again before exporting.");
     }
-    parent[key] = parent[key].map((record, index) => ({ ...record, [outputField]: records[index][outputField] }));
+    parent[key] = parent[key].map((record, index) => addFieldAtPath(record, outputRootPath, outputField, records[index][outputField]));
   } else {
     if (records.length !== 1 || !parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       throw new Error("Could not locate XML records to update.");
     }
-    parsed[outputField] = records[0][outputField];
+    addFieldAtPath(parsed, outputRootPath, outputField, records[0][outputField]);
   }
 
   const xml = new XMLBuilder({ format: true, ignoreAttributes: false }).build(parsed);

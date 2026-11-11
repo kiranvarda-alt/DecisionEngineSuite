@@ -42,6 +42,33 @@ function comparable(value) {
   return value;
 }
 
+function dateTimestamp(value) {
+  if (typeof value !== "string") return undefined;
+  const text = value.trim();
+  const isoDate = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|[T ])/);
+  const usDate = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  if (!isoDate && !usDate) return undefined;
+  const year = Number(isoDate?.[1] ?? usDate[3]);
+  const month = Number(isoDate?.[2] ?? usDate[1]);
+  const day = Number(isoDate?.[3] ?? usDate[2]);
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return undefined;
+  if (usDate) return date.getTime();
+  const timestamp = Date.parse(text);
+  return Number.isNaN(timestamp) ? undefined : timestamp;
+}
+
+function compareAggregateValues(left, right, useDates) {
+  if (useDates) return dateTimestamp(left) - dateTimestamp(right);
+  const leftValue = comparable(left);
+  const rightValue = comparable(right);
+  if (leftValue > rightValue) return 1;
+  if (leftValue < rightValue) return -1;
+  return 0;
+}
+
 function compare(value, operator, expected) {
   const actual = comparable(value);
   const target = comparable(expected);
@@ -116,18 +143,16 @@ export function processRule(records, rule, outputField) {
       throw new Error("An aggregation action must include an input field.");
     }
     assertFieldsExist(records, [rule.action.field]);
-    const output = records.map((record) => {
-      const values = fieldValues(record, rule.action.field).filter((value) => value != null);
-      const extreme = values.reduce((current, value) => (
-        current === undefined || (
-          rule.action.operation === "max"
-            ? comparable(value) > comparable(current)
-            : comparable(value) < comparable(current)
-        ) ? value : current
-      ), undefined);
-      if (extreme !== undefined) matched += 1;
-      return { ...record, [resultField]: extreme ?? null };
-    });
+    const valuesByRecord = records.map((record) => fieldValues(record, rule.action.field).filter((value) => value != null));
+    const values = valuesByRecord.flat();
+    const useDates = values.length > 0 && values.every((value) => dateTimestamp(value) !== undefined);
+    const extreme = values.reduce((current, value) => {
+      if (current === undefined) return value;
+      const comparison = compareAggregateValues(value, current, useDates);
+      return (rule.action.operation === "max" ? comparison > 0 : comparison < 0) ? value : current;
+    }, undefined);
+    matched = valuesByRecord.filter((recordValues) => recordValues.length > 0).length;
+    const output = records.map((record) => ({ ...record, [resultField]: extreme ?? null }));
     return { records: output, resultField, matched, total: records.length };
   }
 
