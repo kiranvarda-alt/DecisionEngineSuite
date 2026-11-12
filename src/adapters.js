@@ -66,7 +66,13 @@ function findBestXmlRecordArray(value, path = [], candidates = []) {
     const insideRecord = path.some((part) => typeof part === "string" && /^(row|record|item|employee|application|transaction|claim|person|member|user|account|result|entry|dependent)$/i.test(part));
     if (!insideRecord && Array.isArray(nested) && nested.length && nested.every((item) => item && typeof item === "object" && !Array.isArray(item))) {
       const fieldCount = new Set(nested.flatMap((item) => Object.keys(flattenObject(item)))).size;
-      const recordNode = /^(row|record|item|employee|application|transaction|claim)s?$/i.test(key) ? 100 : 0;
+      const parentKey = String(path.at(-1) ?? "").toLowerCase();
+      const childKey = key.toLowerCase();
+      const pluralContainer = parentKey === `${childKey}s`
+        || parentKey === `${childKey}es`
+        || parentKey === `${childKey.slice(0, -1)}ies`;
+      const standardRecordNode = /^(row|record|item|employee|application|transaction|claim|leaveperiod)s?$/i.test(key);
+      const recordNode = standardRecordNode ? 10_000_000 : pluralContainer ? 1_000_000 : 0;
       candidates.push({ rows: nested, path: childPath, score: fieldCount * 1000 + recordNode + Math.min(nested.length, 999) - childPath.length });
     }
     findBestXmlRecordArray(nested, childPath, candidates);
@@ -95,6 +101,32 @@ function collectXmlOutputPaths(records) {
     }
   }
   records.forEach((record) => visit(record));
+  return [...paths].sort();
+}
+
+export function getXmlRootPathSuggestions(fields, rootPathBase = "", existingPaths = []) {
+  const rootElementName = rootPathBase.split(".")[0];
+  const paths = new Set(existingPaths.filter((path) => (
+    typeof path === "string"
+    && (!rootPathBase || !path.startsWith(`${rootPathBase}.${rootElementName}.`))
+  )));
+  const nestedPaths = new Set();
+  for (const field of fields) {
+    const name = typeof field === "string" ? field : field?.name;
+    if (typeof name !== "string") continue;
+    const parts = name.split(".");
+    for (let index = 1; index < parts.length; index += 1) {
+      nestedPaths.add(parts.slice(0, index).join("."));
+    }
+  }
+  for (const path of nestedPaths) {
+    if (!rootPathBase || path === rootPathBase || path.startsWith(`${rootPathBase}.`)
+      || path === rootElementName || path.startsWith(`${rootElementName}.`)) {
+      paths.add(path);
+    } else {
+      paths.add(`${rootPathBase}.${path}`);
+    }
+  }
   return [...paths].sort();
 }
 
@@ -128,6 +160,27 @@ function addFieldAtPath(record, rootPath, fieldName, value) {
   }
   parents.forEach((parent) => { parent[fieldName] = value; });
   return record;
+}
+
+function addFieldsAtPath(value, rootPath, fieldName, values) {
+  let parents = [value];
+  for (const part of rootPath.split(".").filter(Boolean).map((segment) => segment.replace(/\[\*\]$/, ""))) {
+    parents = parents.flatMap((parent) => {
+      const nested = parent?.[part];
+      return (Array.isArray(nested) ? nested.flat(Infinity) : [nested])
+        .filter((item) => item && typeof item === "object" && !Array.isArray(item));
+    });
+    if (!parents.length) throw new Error(`The XML root path "${rootPath}" was not found. Choose a path from the uploaded XML.`);
+  }
+  if (parents.length !== values.length) {
+    if (parents.length === 1 && values.length > 1 && values.every((value) => Object.is(value, values[0]))) {
+      addFieldAtPath(parents[0], "", fieldName, values[0]);
+      return parents;
+    }
+    throw new Error(`The XML root path "${rootPath}" matches ${parents.length} insertion points for ${values.length} records. Choose a root inside the repeated XML records.`);
+  }
+  parents.forEach((parent, index) => addFieldAtPath(parent, "", fieldName, values[index]));
+  return parents;
 }
 
 function normalizeRecords(rows) {
@@ -165,13 +218,18 @@ function parseXml(text) {
   const bestArray = findBestXmlRecordArray(parsed).sort((left, right) => right.score - left.score)[0];
   if (bestArray) {
     const surroundingFields = flattenObject(omitXmlPath(parsed, bestArray.path));
+    const outputRootPathBase = bestArray.path.join(".");
+    const normalized = normalizeRecords(bestArray.rows.map((row) => ({ ...surroundingFields, ...flattenObject(row) })));
+    const outputRootPaths = collectXmlOutputPaths([parsed]);
     return {
-      ...normalizeRecords(bestArray.rows.map((row) => ({ ...surroundingFields, ...flattenObject(row) }))),
-      outputRootPaths: collectXmlOutputPaths(bestArray.rows),
+      ...normalized,
+      outputRootPaths,
+      outputRootPathBase,
     };
   }
+  const normalized = normalizeRecords([flattenObject(parsed)]);
   return {
-    ...normalizeRecords([flattenObject(parsed)]),
+    ...normalized,
     outputRootPaths: collectXmlOutputPaths([parsed]),
   };
 }
@@ -180,6 +238,20 @@ function looksLikeXml(text) {
   const withoutBom = text.replace(/^\uFEFF/, "").trimStart();
   const afterComments = withoutBom.replace(/^(?:<!--[\s\S]*?-->\s*)+/, "").trimStart();
   return /^(?:<\?xml(?:\s|\?)|<!DOCTYPE\b|<[A-Za-z_:][\w:.-]*(?:\s|>|\/))/i.test(afterComments);
+}
+
+function nestDocumentGenerationRecipients(parsed) {
+  const document = parsed.DocumentGenerationEngineDataStructure;
+  if (!document || !Object.hasOwn(parsed, "Recipients")) return;
+  const documentData = document.DocumentGenerationData;
+  if (!documentData || typeof documentData !== "object" || Array.isArray(documentData)) {
+    throw new Error("Cannot place the top-level Recipients element inside DocumentGenerationData.");
+  }
+  if (Object.hasOwn(documentData, "Recipients")) {
+    throw new Error("The XML contains Recipients both inside and outside DocumentGenerationData.");
+  }
+  documentData.Recipients = parsed.Recipients;
+  delete parsed.Recipients;
 }
 
 export async function readInputFile(file, selectedFormat = "") {
@@ -245,11 +317,13 @@ export async function exportRecords(records, format) {
   throw new Error("Choose a supported output format.");
 }
 
-export async function exportProcessedXml(file, records, outputField, outputRootPath = "") {
+export async function exportProcessedXml(file, records, outputField, outputRootPath = "", outputFields = []) {
   if (!records.length) throw new Error("Validate the rule against an XML file before exporting.");
   const parsed = new XMLParser({ ignoreAttributes: false, parseTagValue: false, trimValues: true }).parse(await file.text());
+  nestDocumentGenerationRecipients(parsed);
   const bestArray = findBestXmlRecordArray(parsed).sort((left, right) => right.score - left.score)[0];
-
+  let previewRecord;
+  const targets = outputFields.length ? outputFields : [{ fieldName: outputField, rootPath: outputRootPath }];
   if (bestArray) {
     let parent = parsed;
     for (const part of bestArray.path.slice(0, -1)) parent = parent[part];
@@ -257,14 +331,30 @@ export async function exportProcessedXml(file, records, outputField, outputRootP
     if (!Array.isArray(parent[key]) || parent[key].length !== records.length) {
       throw new Error("The XML record structure changed. Upload the file again before exporting.");
     }
-    parent[key] = parent[key].map((record, index) => addFieldAtPath(record, outputRootPath, outputField, records[index][outputField]));
+    for (const target of targets) {
+      if (target.rootPath) {
+        const inserted = addFieldsAtPath(parsed, target.rootPath, target.fieldName, records.map((record) => record[target.fieldName]))[0];
+        previewRecord ??= inserted;
+      } else {
+        parent[key] = parent[key].map((record, index) => addFieldAtPath(record, "", target.fieldName, records[index][target.fieldName]));
+        previewRecord ??= parent[key][0];
+      }
+    }
   } else {
     if (records.length !== 1 || !parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       throw new Error("Could not locate XML records to update.");
     }
-    addFieldAtPath(parsed, outputRootPath, outputField, records[0][outputField]);
+    for (const target of targets) {
+      if (target.rootPath) {
+        const inserted = addFieldsAtPath(parsed, target.rootPath, target.fieldName, [records[0][target.fieldName]])[0];
+        previewRecord ??= inserted;
+      } else {
+        const inserted = addFieldAtPath(parsed, "", target.fieldName, records[0][target.fieldName]);
+        previewRecord ??= inserted;
+      }
+    }
   }
 
   const xml = new XMLBuilder({ format: true, ignoreAttributes: false }).build(parsed);
-  return { blob: new Blob([xml], { type: "application/xml" }), extension: "xml" };
+  return { blob: new Blob([xml], { type: "application/xml" }), extension: "xml", previewRecord };
 }

@@ -52,11 +52,26 @@ database.exec(`
     application_id INTEGER NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
     variable_name TEXT NOT NULL,
     output_root_path TEXT NOT NULL DEFAULT '',
+    priority REAL NOT NULL DEFAULT 1000,
+    version INTEGER NOT NULL DEFAULT 1,
     rule_name TEXT NOT NULL,
     description TEXT NOT NULL,
     rule_json TEXT NOT NULL CHECK (json_valid(rule_json)),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS decision_rule_versions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rule_id INTEGER NOT NULL REFERENCES decision_rules(id) ON DELETE CASCADE,
+    version INTEGER NOT NULL,
+    variable_name TEXT NOT NULL,
+    output_root_path TEXT NOT NULL DEFAULT '',
+    priority REAL NOT NULL DEFAULT 1000,
+    rule_name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    rule_json TEXT NOT NULL CHECK (json_valid(rule_json)),
+    created_at TEXT NOT NULL,
+    UNIQUE (rule_id, version)
   );
   CREATE TABLE IF NOT EXISTS input_adapters (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -65,12 +80,35 @@ database.exec(`
     format TEXT NOT NULL CHECK (format IN ('xml', 'delimited', 'columnar', 'json')),
     fields_json TEXT NOT NULL CHECK (json_valid(fields_json)),
     records_json TEXT NOT NULL CHECK (json_valid(records_json)),
+    output_root_paths_json TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(output_root_paths_json)),
+    output_root_path_base TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
   );
 `);
 const ruleColumns = database.prepare("PRAGMA table_info(decision_rules)").all();
 if (!ruleColumns.some((column) => column.name === "output_root_path")) {
   database.exec("ALTER TABLE decision_rules ADD COLUMN output_root_path TEXT NOT NULL DEFAULT ''");
+}
+if (!ruleColumns.some((column) => column.name === "priority")) {
+  database.exec("ALTER TABLE decision_rules ADD COLUMN priority REAL NOT NULL DEFAULT 1000");
+  const existingRules = database.prepare("SELECT id, application_id FROM decision_rules ORDER BY application_id, created_at, id").all();
+  const setInitialPriority = database.prepare("UPDATE decision_rules SET priority = ? WHERE id = ?");
+  const appRanks = new Map();
+  for (const rule of existingRules) {
+    const priority = (appRanks.get(rule.application_id) ?? 0) + 1;
+    appRanks.set(rule.application_id, priority);
+    setInitialPriority.run(priority, rule.id);
+  }
+}
+if (!ruleColumns.some((column) => column.name === "version")) {
+  database.exec("ALTER TABLE decision_rules ADD COLUMN version INTEGER NOT NULL DEFAULT 1");
+}
+const inputAdapterColumns = database.prepare("PRAGMA table_info(input_adapters)").all();
+if (!inputAdapterColumns.some((column) => column.name === "output_root_paths_json")) {
+  database.exec("ALTER TABLE input_adapters ADD COLUMN output_root_paths_json TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(output_root_paths_json))");
+}
+if (!inputAdapterColumns.some((column) => column.name === "output_root_path_base")) {
+  database.exec("ALTER TABLE input_adapters ADD COLUMN output_root_path_base TEXT NOT NULL DEFAULT ''");
 }
 
 const seedApplications = [
@@ -117,20 +155,26 @@ const updateApplication = database.prepare(`
   UPDATE applications SET name = ?, category = ?, status = ?, metadata = ?, updated_at = ? WHERE id = ?
 `);
 const findApplicationById = database.prepare("SELECT id FROM applications WHERE id = ?");
-const listRules = database.prepare("SELECT * FROM decision_rules WHERE application_id = ? ORDER BY updated_at DESC, id DESC");
+const listRules = database.prepare("SELECT * FROM decision_rules WHERE application_id = ? ORDER BY priority ASC, id ASC");
 const findRule = database.prepare("SELECT * FROM decision_rules WHERE id = ?");
+const listRuleVersions = database.prepare("SELECT * FROM decision_rule_versions WHERE rule_id = ? ORDER BY version DESC");
+const findRuleVersion = database.prepare("SELECT * FROM decision_rule_versions WHERE rule_id = ? AND version = ?");
 const insertRule = database.prepare(`
-  INSERT INTO decision_rules (application_id, variable_name, output_root_path, rule_name, description, rule_json, created_at, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  INSERT INTO decision_rules (application_id, variable_name, output_root_path, priority, version, rule_name, description, rule_json, created_at, updated_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const updateRule = database.prepare(`
-  UPDATE decision_rules SET variable_name = ?, output_root_path = ?, rule_name = ?, description = ?, rule_json = ?, updated_at = ? WHERE id = ?
+  UPDATE decision_rules SET variable_name = ?, output_root_path = ?, priority = ?, version = ?, rule_name = ?, description = ?, rule_json = ?, updated_at = ? WHERE id = ?
+`);
+const insertRuleVersion = database.prepare(`
+  INSERT INTO decision_rule_versions (rule_id, version, variable_name, output_root_path, priority, rule_name, description, rule_json, created_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const listInputAdapters = database.prepare("SELECT * FROM input_adapters WHERE application_id = ? ORDER BY id DESC");
 const findInputAdapter = database.prepare("SELECT id FROM input_adapters WHERE id = ? AND application_id = ?");
 const insertInputAdapter = database.prepare(`
-  INSERT INTO input_adapters (application_id, file_name, format, fields_json, records_json, created_at)
-  VALUES (?, ?, ?, ?, ?, ?)
+  INSERT INTO input_adapters (application_id, file_name, format, fields_json, records_json, output_root_paths_json, output_root_path_base, created_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const deleteInputAdapter = database.prepare("DELETE FROM input_adapters WHERE id = ? AND application_id = ?");
 const deleteInputAdapters = database.prepare("DELETE FROM input_adapters WHERE application_id = ?");
@@ -141,6 +185,8 @@ function serializeRule(row) {
     applicationId: row.application_id,
     variableName: row.variable_name,
     outputRootPath: row.output_root_path,
+    priority: row.priority,
+    version: row.version,
     ruleName: row.rule_name,
     description: row.description,
     ruleJson: JSON.parse(row.rule_json),
@@ -149,10 +195,43 @@ function serializeRule(row) {
   };
 }
 
+function serializeRuleVersion(row) {
+  return {
+    version: row.version,
+    variableName: row.variable_name,
+    outputRootPath: row.output_root_path,
+    priority: row.priority,
+    ruleName: row.rule_name,
+    description: row.description,
+    ruleJson: JSON.parse(row.rule_json),
+    createdAt: row.created_at,
+  };
+}
+
+for (const rule of database.prepare("SELECT * FROM decision_rules").all()) {
+  if (!findRuleVersion.get(rule.id, rule.version)) {
+    insertRuleVersion.run(
+      rule.id,
+      rule.version,
+      rule.variable_name,
+      rule.output_root_path,
+      rule.priority,
+      rule.rule_name,
+      rule.description,
+      rule.rule_json,
+      rule.updated_at,
+    );
+  }
+}
+
 function validOutputRootPath(path) {
   return path.length <= 500
     && (!path || /^[A-Za-z_][A-Za-z0-9_:-]*(?:\[\*\])?(?:\.[A-Za-z_][A-Za-z0-9_:-]*(?:\[\*\])?)*$/.test(path))
     && !path.split(".").some((part) => ["__proto__", "prototype", "constructor"].includes(part.replace(/\[\*\]$/, "")));
+}
+
+function validRulePriority(priority) {
+  return typeof priority === "number" && Number.isFinite(priority) && priority >= 1 && priority <= 1000;
 }
 
 function describeInputFields(records) {
@@ -184,6 +263,8 @@ function serializeInputAdapter(row) {
     format: row.format,
     fields: describeInputFields(records),
     records,
+    outputRootPaths: JSON.parse(row.output_root_paths_json),
+    outputRootPathBase: row.output_root_path_base,
     createdAt: row.created_at,
   };
 }
@@ -259,6 +340,7 @@ async function handleRequest(request, response) {
     const variableName = typeof body.variableName === "string" ? body.variableName.trim() : "";
     const ruleName = typeof body.ruleName === "string" ? body.ruleName.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : "";
+    const dateFormat = typeof body.dateFormat === "string" ? body.dateFormat.trim() : "";
     const inputFields = body.inputFields ?? [];
     if (!variableName || variableName.length > 256 || !ruleName || ruleName.length > 256 || !description || description.length > 5_000) {
       respond(response, 400, { error: "Variable name and rule name are required, and the description must be 5,000 characters or fewer." });
@@ -268,12 +350,21 @@ async function handleRequest(request, response) {
       respond(response, 400, { error: "Input fields must be a list of up to 500 field names, each 500 characters or fewer." });
       return;
     }
+    if (body.dateFormat != null && typeof body.dateFormat !== "string") {
+      respond(response, 400, { error: "Date format must be a string." });
+      return;
+    }
+    if (dateFormat.length > 100) {
+      respond(response, 400, { error: "Date format must be 100 characters or fewer." });
+      return;
+    }
     const ruleJson = await convertRuleWithCopilot({
       applicationName: application.name,
       category: application.category,
       variableName,
       ruleName,
       description,
+      dateFormat,
       inputFields,
     });
     respond(response, 200, { ruleJson });
@@ -421,8 +512,13 @@ async function handleRequest(request, response) {
       const outputRootPath = typeof body.outputRootPath === "string" ? body.outputRootPath.trim() : "";
       const ruleName = typeof body.ruleName === "string" ? body.ruleName.trim() : "";
       const description = typeof body.description === "string" ? body.description.trim() : "";
+      const priority = body.priority;
       if (!validOutputRootPath(outputRootPath)) {
         respond(response, 400, { error: "XML root path must be a dot-separated path of valid element names." });
+        return;
+      }
+      if (!validRulePriority(priority)) {
+        respond(response, 400, { error: "Rule priority must be a number from 1 (highest) to 1000 (lowest)." });
         return;
       }
       if (!variableName || !ruleName || !description || !body.ruleJson || typeof body.ruleJson !== "object" || Array.isArray(body.ruleJson)) {
@@ -430,10 +526,57 @@ async function handleRequest(request, response) {
         return;
       }
       const timestamp = new Date().toISOString();
-      const result = insertRule.run(applicationId, variableName, outputRootPath, ruleName, description, JSON.stringify(body.ruleJson), timestamp, timestamp);
-      respond(response, 201, serializeRule(findRule.get(result.lastInsertRowid)));
+      database.exec("BEGIN");
+      try {
+        const result = insertRule.run(applicationId, variableName, outputRootPath, priority, 1, ruleName, description, JSON.stringify(body.ruleJson), timestamp, timestamp);
+        const rule = findRule.get(result.lastInsertRowid);
+        insertRuleVersion.run(rule.id, rule.version, rule.variable_name, rule.output_root_path, rule.priority, rule.rule_name, rule.description, rule.rule_json, timestamp);
+        database.exec("COMMIT");
+        respond(response, 201, serializeRule(rule));
+      } catch (error) {
+        database.exec("ROLLBACK");
+        throw error;
+      }
       return;
     }
+  }
+  const ruleVersionsRoute = url.pathname.match(/^\/api\/rules\/(\d+)\/versions$/);
+  if (ruleVersionsRoute && request.method === "GET") {
+    const ruleId = Number(ruleVersionsRoute[1]);
+    if (!findRule.get(ruleId)) {
+      respond(response, 404, { error: "Rule not found." });
+      return;
+    }
+    respond(response, 200, listRuleVersions.all(ruleId).map(serializeRuleVersion));
+    return;
+  }
+  const restoreRuleVersionRoute = url.pathname.match(/^\/api\/rules\/(\d+)\/versions\/(\d+)\/restore$/);
+  if (restoreRuleVersionRoute && request.method === "POST") {
+    const ruleId = Number(restoreRuleVersionRoute[1]);
+    const current = findRule.get(ruleId);
+    if (!current) {
+      respond(response, 404, { error: "Rule not found." });
+      return;
+    }
+    const previous = findRuleVersion.get(ruleId, Number(restoreRuleVersionRoute[2]));
+    if (!previous) {
+      respond(response, 404, { error: "Rule version not found." });
+      return;
+    }
+    const timestamp = new Date().toISOString();
+    const version = current.version + 1;
+    database.exec("BEGIN");
+    try {
+      updateRule.run(previous.variable_name, previous.output_root_path, previous.priority, version, previous.rule_name, previous.description, previous.rule_json, timestamp, ruleId);
+      const restored = findRule.get(ruleId);
+      insertRuleVersion.run(restored.id, restored.version, restored.variable_name, restored.output_root_path, restored.priority, restored.rule_name, restored.description, restored.rule_json, timestamp);
+      database.exec("COMMIT");
+      respond(response, 200, serializeRule(restored));
+    } catch (error) {
+      database.exec("ROLLBACK");
+      throw error;
+    }
+    return;
   }
   const ruleRoute = url.pathname.match(/^\/api\/rules\/(\d+)$/);
   if (ruleRoute && request.method === "PUT") {
@@ -448,16 +591,32 @@ async function handleRequest(request, response) {
     const outputRootPath = typeof body.outputRootPath === "string" ? body.outputRootPath.trim() : "";
     const ruleName = typeof body.ruleName === "string" ? body.ruleName.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : "";
+    const priority = body.priority;
     if (!validOutputRootPath(outputRootPath)) {
       respond(response, 400, { error: "XML root path must be a dot-separated path of valid element names." });
+      return;
+    }
+    if (!validRulePriority(priority)) {
+      respond(response, 400, { error: "Rule priority must be a number from 1 (highest) to 1000 (lowest)." });
       return;
     }
     if (!variableName || !ruleName || !description || !body.ruleJson || typeof body.ruleJson !== "object" || Array.isArray(body.ruleJson)) {
       respond(response, 400, { error: "Variable name, rule name, description, and a JSON object are required." });
       return;
     }
-    updateRule.run(variableName, outputRootPath, ruleName, description, JSON.stringify(body.ruleJson), new Date().toISOString(), ruleId);
-    respond(response, 200, serializeRule(findRule.get(ruleId)));
+    const timestamp = new Date().toISOString();
+    const version = current.version + 1;
+    database.exec("BEGIN");
+    try {
+      updateRule.run(variableName, outputRootPath, priority, version, ruleName, description, JSON.stringify(body.ruleJson), timestamp, ruleId);
+      const updated = findRule.get(ruleId);
+      insertRuleVersion.run(updated.id, updated.version, updated.variable_name, updated.output_root_path, updated.priority, updated.rule_name, updated.description, updated.rule_json, timestamp);
+      database.exec("COMMIT");
+      respond(response, 200, serializeRule(updated));
+    } catch (error) {
+      database.exec("ROLLBACK");
+      throw error;
+    }
     return;
   }
   const inputAdaptersRoute = url.pathname.match(/^\/api\/applications\/(\d+)\/input-adapters$/);
@@ -485,8 +644,17 @@ async function handleRequest(request, response) {
         return typeof name === "string" && name.length > 0 && name.length <= 500
           && (typeof field === "string" || typeof field.isArray === "boolean");
       });
+      const outputRootPaths = body.format === "xml" ? body.outputRootPaths ?? [] : [];
+      const outputRootPathBase = body.format === "xml" ? body.outputRootPathBase ?? "" : "";
+      const validOutputRootPaths = Array.isArray(outputRootPaths)
+        && outputRootPaths.length <= 5_000
+        && outputRootPaths.every((path) => typeof path === "string" && validOutputRootPath(path));
       if (typeof body.fileName !== "string" || !body.fileName.trim() || body.fileName.length > 255 || !supportedFormats.has(body.format)) {
         respond(response, 400, { error: "Provide a file name and a supported input format." });
+        return;
+      }
+      if (!validOutputRootPaths || typeof outputRootPathBase !== "string" || !validOutputRootPath(outputRootPathBase)) {
+        respond(response, 400, { error: "XML root paths must be dot-separated paths of valid element names." });
         return;
       }
       if (!Array.isArray(body.fields) || !body.fields.length) {
@@ -506,7 +674,16 @@ async function handleRequest(request, response) {
         return;
       }
       const timestamp = new Date().toISOString();
-      const result = insertInputAdapter.run(applicationId, body.fileName.trim(), body.format, JSON.stringify(body.fields), JSON.stringify(body.records), timestamp);
+      const result = insertInputAdapter.run(
+        applicationId,
+        body.fileName.trim(),
+        body.format,
+        JSON.stringify(body.fields),
+        JSON.stringify(body.records),
+        JSON.stringify(outputRootPaths),
+        outputRootPathBase,
+        timestamp,
+      );
       const adapter = database.prepare("SELECT * FROM input_adapters WHERE id = ?").get(result.lastInsertRowid);
       respond(response, 201, serializeInputAdapter(adapter));
       return;

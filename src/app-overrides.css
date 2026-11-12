@@ -53,7 +53,30 @@
   min-width: 0;
 }
 
+.rule-editor,
+.rule-editor .field-row,
+.rule-editor .field-stack,
+.rule-editor .field {
+  min-width: 0;
+}
+
+.rule-editor .field-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.root-path-match {
+  display: block;
+  min-width: 0;
+  color: #43835c;
+  font-size: 11px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
 .root-path-suggestions {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
   position: absolute;
   z-index: 3;
   top: calc(100% + 4px);
@@ -67,35 +90,97 @@
   box-shadow: 0 5px 14px rgb(34 45 35 / 12%);
 }
 
-.root-path-suggestions ul {
+.root-path-option {
   display: grid;
+  width: 100%;
+  min-width: 0;
   gap: 2px;
-  margin: 0;
-  padding: 4px;
-  list-style: none;
-}
-
-.root-path-suggestions li {
-  padding: 7px 8px;
-  border-radius: 3px;
-  color: #303930;
-  background: transparent;
   text-align: left;
-  font-size: 11px;
-  cursor: pointer;
+  white-space: normal;
 }
 
-.root-path-suggestions li:hover,
-.root-path-suggestions li[aria-selected="true"] {
+.root-path-option strong {
+  color: #303930;
+  font-size: 11px;
+}
+
+.root-path-option span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.root-path-suggestions .field-chip[aria-selected="true"] {
+  border-color: #b6c1b6;
   background: #edf3e9;
 }
 
-.root-path-suggestions p {
-  margin: 0;
-  padding: 9px;
+.root-path-suggestions [role="status"] {
   color: var(--muted);
   font-size: 11px;
   font-weight: 400;
+}
+
+.validation-message {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.validation-explanation {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.processed-preview,
+.processed-preview-output {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.processed-preview {
+  overflow: hidden;
+}
+
+.rule-editor .processed-preview-output {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.rule-version-history {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: #59635a;
+  background: #fafbf9;
+  font-size: 11px;
+}
+
+.rule-version-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rule-version-item span {
+  color: var(--muted);
+  font-size: 10px;
+  height: 280px;
+  min-height: 280px;
+  max-height: 280px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  resize: none;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .input-field-catalog {
