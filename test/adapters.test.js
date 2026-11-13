@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { XMLParser } from "fast-xml-parser";
+import { exportProcessedXml, readInputFile } from "../src/adapters.js";
+import { processRules } from "../src/ruleEngine.js";
+
+test("ignores same-named dates outside the selected repeated XML path", async () => {
+  const rootPath = "DocumentGenerationEngineDataStructure.DocumentGenerationData.DocumentData.GenerationData.Claims.Claim.LeavePeriods.LeavePeriod";
+  const xml = `<DocumentGenerationEngineDataStructure>
+    <DocumentGenerationData><DocumentData><GenerationData><Claims>
+      <Claim><LeavePeriods>
+        <LeavePeriod><LeavePeriod_BeginDate>2026-06-27T00:00:00</LeavePeriod_BeginDate></LeavePeriod>
+        <LeavePeriod><LeavePeriod_BeginDate>2026-06-27T00:00:00</LeavePeriod_BeginDate></LeavePeriod>
+        <LeavePeriod><LeavePeriod_BeginDate>2026-06-27T00:00:00</LeavePeriod_BeginDate></LeavePeriod>
+        <LeavePeriod_BeginDate>2026-11-08T00:00:00</LeavePeriod_BeginDate>
+      </LeavePeriods></Claim>
+      <Claim><ClaimId>3</ClaimId></Claim>
+      <Claim><ClaimId>4</ClaimId></Claim>
+      <Claim><ClaimId>5</ClaimId></Claim>
+    </Claims></GenerationData></DocumentData></DocumentGenerationData>
+  </DocumentGenerationEngineDataStructure>`;
+  const file = new Blob([xml]);
+  Object.defineProperty(file, "name", { value: "claims.xml" });
+  const input = await readInputFile(file, "xml");
+  assert.equal(input.records.length, 4);
+  const field = "DocumentGenerationEngineDataStructure.DocumentGenerationData.DocumentData.GenerationData.Claims.Claim.LeavePeriods.LeavePeriod[*].LeavePeriod_BeginDate";
+  const result = processRules(
+    input.records,
+    [{
+      id: 1,
+      priority: 1,
+      variableName: "LP_MaxDate",
+      ruleName: "Max Date",
+      ruleJson: {
+        dateFormat: "yyyy-MM-dd'T'HH:mm:ss",
+        condition: {},
+        action: { type: "aggregate", operation: "max", field },
+      },
+    }],
+  );
+  assert.ok(result.records.every((record) => record.LP_MaxDate === "2026-06-27T00:00:00"));
+
+  const exported = await exportProcessedXml(
+    file,
+    result.records,
+    "LP_MaxDate",
+    rootPath,
+    [{ fieldName: "LP_MaxDate", rootPath }],
+  );
+  const parsed = new XMLParser({ ignoreAttributes: false, parseTagValue: false, trimValues: true }).parse(await exported.blob.text());
+  const leavePeriods = parsed.DocumentGenerationEngineDataStructure.DocumentGenerationData.DocumentData.GenerationData.Claims.Claim
+    .flatMap((claim) => claim.LeavePeriods?.LeavePeriod ?? []);
+
+  assert.equal(leavePeriods.length, 3);
+  assert.deepEqual(leavePeriods.map((period) => period.LP_MaxDate), Array(3).fill("2026-06-27T00:00:00"));
+});

@@ -31,13 +31,16 @@ function fieldMatches(record, fieldPath) {
   }
   if (matches.length) return matches;
 
-  const leafName = parts.filter((part) => part !== "*").at(-1);
+  const fieldParts = parts.filter((part) => part !== "*").map((part) => part.toLowerCase());
   function collect(value) {
     if (Array.isArray(value)) {
       value.forEach(collect);
     } else if (value && typeof value === "object") {
       for (const [key, nested] of Object.entries(value)) {
-        if (key.toLowerCase() === leafName.toLowerCase()) {
+        const keyParts = key.split(".").map((part) => part.toLowerCase());
+        const pathMatches = keyParts.length <= fieldParts.length
+          && keyParts.every((part, index) => part === fieldParts[fieldParts.length - keyParts.length + index]);
+        if (pathMatches) {
           const values = Array.isArray(nested) ? nested.flat(Infinity) : [nested];
           values.forEach((item) => matches.push({ value: item, indices: {} }));
         }
@@ -63,6 +66,7 @@ const dateFormatTokens = ["yyyy", "SSS", "XXX", "XX", "yy", "MM", "dd", "HH", "m
 
 function tokenizeDateFormat(format) {
   if (typeof format !== "string" || !format.trim()) return null;
+  if (/^yyyy-mm-dd$/i.test(format)) format = "yyyy-MM-dd";
   const parts = [];
   const fields = [];
   for (let index = 0; index < format.length;) {
@@ -97,6 +101,7 @@ export function isValidDateFormat(format) {
 function dateTimestampForFormat(value, format) {
   const parts = tokenizeDateFormat(format);
   if (!parts || typeof value !== "string") return undefined;
+  const dateOnly = !parts.some((part) => part.token && ["HH", "H", "mm", "m", "ss", "s", "SSS", "a", "XXX", "XX", "Z"].includes(part.token));
   const tokenPatterns = {
     yyyy: "\\d{4}", yy: "\\d{2}", MM: "\\d{1,2}", M: "\\d{1,2}", dd: "\\d{1,2}", d: "\\d{1,2}",
     HH: "\\d{1,2}", H: "\\d{1,2}", mm: "\\d{1,2}", m: "\\d{1,2}", ss: "\\d{1,2}", s: "\\d{1,2}",
@@ -112,6 +117,7 @@ function dateTimestampForFormat(value, format) {
       pattern += part.literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
   }
+  if (dateOnly) pattern += "(?:[T ]\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?(?:Z|[+-]\\d{2}:?\\d{2})?)?";
   const match = value.trim().match(new RegExp(`${pattern}$`, "i"));
   if (!match) return undefined;
   const parsed = {};

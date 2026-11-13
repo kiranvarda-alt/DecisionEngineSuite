@@ -21,6 +21,15 @@ database.exec(`
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS application_letters (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    application_id INTEGER NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    code TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE (application_id, code)
+  );
 `);
 
 database.exec(`
@@ -55,6 +64,7 @@ database.exec(`
     priority REAL NOT NULL DEFAULT 1000,
     version INTEGER NOT NULL DEFAULT 1,
     rule_name TEXT NOT NULL,
+    letter_code TEXT NOT NULL DEFAULT '',
     description TEXT NOT NULL,
     rule_json TEXT NOT NULL CHECK (json_valid(rule_json)),
     created_at TEXT NOT NULL,
@@ -68,6 +78,7 @@ database.exec(`
     output_root_path TEXT NOT NULL DEFAULT '',
     priority REAL NOT NULL DEFAULT 1000,
     rule_name TEXT NOT NULL,
+    letter_code TEXT NOT NULL DEFAULT '',
     description TEXT NOT NULL,
     rule_json TEXT NOT NULL CHECK (json_valid(rule_json)),
     created_at TEXT NOT NULL,
@@ -102,6 +113,13 @@ if (!ruleColumns.some((column) => column.name === "priority")) {
 }
 if (!ruleColumns.some((column) => column.name === "version")) {
   database.exec("ALTER TABLE decision_rules ADD COLUMN version INTEGER NOT NULL DEFAULT 1");
+}
+if (!ruleColumns.some((column) => column.name === "letter_code")) {
+  database.exec("ALTER TABLE decision_rules ADD COLUMN letter_code TEXT NOT NULL DEFAULT ''");
+}
+const ruleVersionColumns = database.prepare("PRAGMA table_info(decision_rule_versions)").all();
+if (!ruleVersionColumns.some((column) => column.name === "letter_code")) {
+  database.exec("ALTER TABLE decision_rule_versions ADD COLUMN letter_code TEXT NOT NULL DEFAULT ''");
 }
 const inputAdapterColumns = database.prepare("PRAGMA table_info(input_adapters)").all();
 if (!inputAdapterColumns.some((column) => column.name === "output_root_paths_json")) {
@@ -156,19 +174,25 @@ const updateApplication = database.prepare(`
 `);
 const findApplicationById = database.prepare("SELECT id FROM applications WHERE id = ?");
 const listRules = database.prepare("SELECT * FROM decision_rules WHERE application_id = ? ORDER BY priority ASC, id ASC");
+const listApplicationLetters = database.prepare("SELECT * FROM application_letters WHERE application_id = ? ORDER BY code ASC");
+const findApplicationLetter = database.prepare("SELECT * FROM application_letters WHERE application_id = ? AND code = ?");
+const findApplicationLetterById = database.prepare("SELECT * FROM application_letters WHERE id = ? AND application_id = ?");
+const insertApplicationLetter = database.prepare("INSERT INTO application_letters (application_id, name, code, created_at, updated_at) VALUES (?, ?, ?, ?, ?)");
+const countRulesForLetter = database.prepare("SELECT COUNT(*) AS count FROM decision_rules WHERE application_id = ? AND letter_code = ?");
+const deleteApplicationLetter = database.prepare("DELETE FROM application_letters WHERE id = ? AND application_id = ?");
 const findRule = database.prepare("SELECT * FROM decision_rules WHERE id = ?");
 const listRuleVersions = database.prepare("SELECT * FROM decision_rule_versions WHERE rule_id = ? ORDER BY version DESC");
 const findRuleVersion = database.prepare("SELECT * FROM decision_rule_versions WHERE rule_id = ? AND version = ?");
 const insertRule = database.prepare(`
-  INSERT INTO decision_rules (application_id, variable_name, output_root_path, priority, version, rule_name, description, rule_json, created_at, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  INSERT INTO decision_rules (application_id, variable_name, output_root_path, priority, version, rule_name, letter_code, description, rule_json, created_at, updated_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const updateRule = database.prepare(`
-  UPDATE decision_rules SET variable_name = ?, output_root_path = ?, priority = ?, version = ?, rule_name = ?, description = ?, rule_json = ?, updated_at = ? WHERE id = ?
+  UPDATE decision_rules SET variable_name = ?, output_root_path = ?, priority = ?, version = ?, rule_name = ?, letter_code = ?, description = ?, rule_json = ?, updated_at = ? WHERE id = ?
 `);
 const insertRuleVersion = database.prepare(`
-  INSERT INTO decision_rule_versions (rule_id, version, variable_name, output_root_path, priority, rule_name, description, rule_json, created_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  INSERT INTO decision_rule_versions (rule_id, version, variable_name, output_root_path, priority, rule_name, letter_code, description, rule_json, created_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const listInputAdapters = database.prepare("SELECT * FROM input_adapters WHERE application_id = ? ORDER BY id DESC");
 const findInputAdapter = database.prepare("SELECT id FROM input_adapters WHERE id = ? AND application_id = ?");
@@ -179,6 +203,17 @@ const insertInputAdapter = database.prepare(`
 const deleteInputAdapter = database.prepare("DELETE FROM input_adapters WHERE id = ? AND application_id = ?");
 const deleteInputAdapters = database.prepare("DELETE FROM input_adapters WHERE application_id = ?");
 
+function serializeApplicationLetter(row) {
+  return {
+    id: row.id,
+    applicationId: row.application_id,
+    name: row.name,
+    code: row.code,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
 function serializeRule(row) {
   return {
     id: row.id,
@@ -188,6 +223,7 @@ function serializeRule(row) {
     priority: row.priority,
     version: row.version,
     ruleName: row.rule_name,
+    letterCode: row.letter_code ?? "",
     description: row.description,
     ruleJson: JSON.parse(row.rule_json),
     createdAt: row.created_at,
@@ -202,6 +238,7 @@ function serializeRuleVersion(row) {
     outputRootPath: row.output_root_path,
     priority: row.priority,
     ruleName: row.rule_name,
+    letterCode: row.letter_code ?? "",
     description: row.description,
     ruleJson: JSON.parse(row.rule_json),
     createdAt: row.created_at,
@@ -217,6 +254,7 @@ for (const rule of database.prepare("SELECT * FROM decision_rules").all()) {
       rule.output_root_path,
       rule.priority,
       rule.rule_name,
+      rule.letter_code ?? "",
       rule.description,
       rule.rule_json,
       rule.updated_at,
@@ -232,6 +270,10 @@ function validOutputRootPath(path) {
 
 function validRulePriority(priority) {
   return typeof priority === "number" && Number.isFinite(priority) && priority >= 1 && priority <= 1000;
+}
+
+function validLetterCode(code) {
+  return /^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(code);
 }
 
 function describeInputFields(records) {
@@ -283,6 +325,7 @@ function formatUpdated(timestamp) {
 
 function serialize(row) {
   const metadata = JSON.parse(row.metadata);
+  if (metadata.owner === "Connected application") metadata.icon = row.name.slice(0, 2).toUpperCase();
   return {
     id: row.id,
     workspaceId: row.workspace_id,
@@ -495,6 +538,56 @@ async function handleRequest(request, response) {
     }
     return;
   }
+  const applicationLettersRoute = url.pathname.match(/^\/api\/applications\/(\d+)\/letters$/);
+  if (applicationLettersRoute) {
+    const applicationId = Number(applicationLettersRoute[1]);
+    if (!findApplicationById.get(applicationId)) {
+      respond(response, 404, { error: "Application not found." });
+      return;
+    }
+    if (request.method === "GET") {
+      respond(response, 200, listApplicationLetters.all(applicationId).map(serializeApplicationLetter));
+      return;
+    }
+    if (request.method === "POST") {
+      const body = await readJson(request);
+      const name = typeof body.name === "string" ? body.name.trim() : "";
+      const code = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
+      if (!name || name.length > 100 || !validLetterCode(code)) {
+        respond(response, 400, { error: "Enter a letter name (up to 100 characters) and a code containing 1-32 letters, numbers, underscores, or hyphens." });
+        return;
+      }
+      const timestamp = new Date().toISOString();
+      try {
+        const result = insertApplicationLetter.run(applicationId, name, code, timestamp, timestamp);
+        respond(response, 201, serializeApplicationLetter(findApplicationLetterById.get(result.lastInsertRowid, applicationId)));
+      } catch (error) {
+        if (error.code === "ERR_SQLITE_CONSTRAINT_UNIQUE") {
+          respond(response, 409, { error: "That letter code is already configured for this application." });
+          return;
+        }
+        throw error;
+      }
+      return;
+    }
+  }
+  const applicationLetterRoute = url.pathname.match(/^\/api\/applications\/(\d+)\/letters\/(\d+)$/);
+  if (applicationLetterRoute && request.method === "DELETE") {
+    const applicationId = Number(applicationLetterRoute[1]);
+    const letterId = Number(applicationLetterRoute[2]);
+    const letter = findApplicationLetterById.get(letterId, applicationId);
+    if (!letter) {
+      respond(response, 404, { error: "Letter code not found." });
+      return;
+    }
+    if (countRulesForLetter.get(applicationId, letter.code).count) {
+      respond(response, 409, { error: "This letter code is used by rules. Remove the tag from those rules before deleting it." });
+      return;
+    }
+    const result = deleteApplicationLetter.run(letterId, applicationId);
+    respond(response, 200, { deleted: result.changes });
+    return;
+  }
   const rulesRoute = url.pathname.match(/^\/api\/applications\/(\d+)\/rules$/);
   if (rulesRoute) {
     const applicationId = Number(rulesRoute[1]);
@@ -511,6 +604,7 @@ async function handleRequest(request, response) {
       const variableName = typeof body.variableName === "string" ? body.variableName.trim() : "";
       const outputRootPath = typeof body.outputRootPath === "string" ? body.outputRootPath.trim() : "";
       const ruleName = typeof body.ruleName === "string" ? body.ruleName.trim() : "";
+      const letterCode = typeof body.letterCode === "string" ? body.letterCode.trim().toUpperCase() : "";
       const description = typeof body.description === "string" ? body.description.trim() : "";
       const priority = body.priority;
       if (!validOutputRootPath(outputRootPath)) {
@@ -521,6 +615,10 @@ async function handleRequest(request, response) {
         respond(response, 400, { error: "Rule priority must be a number from 1 (highest) to 1000 (lowest)." });
         return;
       }
+      if (letterCode && !findApplicationLetter.get(applicationId, letterCode)) {
+        respond(response, 400, { error: "Choose a configured letter code for this application." });
+        return;
+      }
       if (!variableName || !ruleName || !description || !body.ruleJson || typeof body.ruleJson !== "object" || Array.isArray(body.ruleJson)) {
         respond(response, 400, { error: "Variable name, rule name, description, and a JSON object are required." });
         return;
@@ -528,9 +626,9 @@ async function handleRequest(request, response) {
       const timestamp = new Date().toISOString();
       database.exec("BEGIN");
       try {
-        const result = insertRule.run(applicationId, variableName, outputRootPath, priority, 1, ruleName, description, JSON.stringify(body.ruleJson), timestamp, timestamp);
+        const result = insertRule.run(applicationId, variableName, outputRootPath, priority, 1, ruleName, letterCode, description, JSON.stringify(body.ruleJson), timestamp, timestamp);
         const rule = findRule.get(result.lastInsertRowid);
-        insertRuleVersion.run(rule.id, rule.version, rule.variable_name, rule.output_root_path, rule.priority, rule.rule_name, rule.description, rule.rule_json, timestamp);
+        insertRuleVersion.run(rule.id, rule.version, rule.variable_name, rule.output_root_path, rule.priority, rule.rule_name, rule.letter_code, rule.description, rule.rule_json, timestamp);
         database.exec("COMMIT");
         respond(response, 201, serializeRule(rule));
       } catch (error) {
@@ -567,9 +665,9 @@ async function handleRequest(request, response) {
     const version = current.version + 1;
     database.exec("BEGIN");
     try {
-      updateRule.run(previous.variable_name, previous.output_root_path, previous.priority, version, previous.rule_name, previous.description, previous.rule_json, timestamp, ruleId);
+      updateRule.run(previous.variable_name, previous.output_root_path, previous.priority, version, previous.rule_name, previous.letter_code ?? "", previous.description, previous.rule_json, timestamp, ruleId);
       const restored = findRule.get(ruleId);
-      insertRuleVersion.run(restored.id, restored.version, restored.variable_name, restored.output_root_path, restored.priority, restored.rule_name, restored.description, restored.rule_json, timestamp);
+      insertRuleVersion.run(restored.id, restored.version, restored.variable_name, restored.output_root_path, restored.priority, restored.rule_name, restored.letter_code, restored.description, restored.rule_json, timestamp);
       database.exec("COMMIT");
       respond(response, 200, serializeRule(restored));
     } catch (error) {
@@ -590,6 +688,7 @@ async function handleRequest(request, response) {
     const variableName = typeof body.variableName === "string" ? body.variableName.trim() : "";
     const outputRootPath = typeof body.outputRootPath === "string" ? body.outputRootPath.trim() : "";
     const ruleName = typeof body.ruleName === "string" ? body.ruleName.trim() : "";
+    const letterCode = typeof body.letterCode === "string" ? body.letterCode.trim().toUpperCase() : "";
     const description = typeof body.description === "string" ? body.description.trim() : "";
     const priority = body.priority;
     if (!validOutputRootPath(outputRootPath)) {
@@ -600,6 +699,10 @@ async function handleRequest(request, response) {
       respond(response, 400, { error: "Rule priority must be a number from 1 (highest) to 1000 (lowest)." });
       return;
     }
+    if (letterCode && !findApplicationLetter.get(current.application_id, letterCode)) {
+      respond(response, 400, { error: "Choose a configured letter code for this application." });
+      return;
+    }
     if (!variableName || !ruleName || !description || !body.ruleJson || typeof body.ruleJson !== "object" || Array.isArray(body.ruleJson)) {
       respond(response, 400, { error: "Variable name, rule name, description, and a JSON object are required." });
       return;
@@ -608,9 +711,9 @@ async function handleRequest(request, response) {
     const version = current.version + 1;
     database.exec("BEGIN");
     try {
-      updateRule.run(variableName, outputRootPath, priority, version, ruleName, description, JSON.stringify(body.ruleJson), timestamp, ruleId);
+      updateRule.run(variableName, outputRootPath, priority, version, ruleName, letterCode, description, JSON.stringify(body.ruleJson), timestamp, ruleId);
       const updated = findRule.get(ruleId);
-      insertRuleVersion.run(updated.id, updated.version, updated.variable_name, updated.output_root_path, updated.priority, updated.rule_name, updated.description, updated.rule_json, timestamp);
+      insertRuleVersion.run(updated.id, updated.version, updated.variable_name, updated.output_root_path, updated.priority, updated.rule_name, updated.letter_code, updated.description, updated.rule_json, timestamp);
       database.exec("COMMIT");
       respond(response, 200, serializeRule(updated));
     } catch (error) {
@@ -724,6 +827,7 @@ async function handleRequest(request, response) {
     const metadata = body.metadata && typeof body.metadata === "object" && !Array.isArray(body.metadata)
       ? { ...currentMetadata, ...body.metadata }
       : currentMetadata;
+    if (name !== current.name) metadata.icon = name.slice(0, 2).toUpperCase();
     try {
       updateApplication.run(name, category.trim(), status, JSON.stringify(metadata), new Date().toISOString(), current.id);
       respond(response, 200, serialize(findApplication.get(current.id)));

@@ -173,8 +173,8 @@ function addFieldsAtPath(value, rootPath, fieldName, values) {
     if (!parents.length) throw new Error(`The XML root path "${rootPath}" was not found. Choose a path from the uploaded XML.`);
   }
   if (parents.length !== values.length) {
-    if (parents.length === 1 && values.length > 1 && values.every((value) => Object.is(value, values[0]))) {
-      addFieldAtPath(parents[0], "", fieldName, values[0]);
+    if (parents.length && values.length && values.every((value) => Object.is(value, values[0]))) {
+      parents.forEach((parent) => addFieldAtPath(parent, "", fieldName, values[0]));
       return parents;
     }
     throw new Error(`The XML root path "${rootPath}" matches ${parents.length} insertion points for ${values.length} records. Choose a root inside the repeated XML records.`);

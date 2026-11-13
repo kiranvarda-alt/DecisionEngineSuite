@@ -1,8 +1,24 @@
 import { useEffect, useMemo, useState } from "react";
 import { exportProcessedXml, exportRecords, getXmlRootPathSuggestions, readInputFile } from "./adapters.js";
 import { isValidDateFormat, processRules } from "./ruleEngine.js";
+import "./application-navigation.css";
 
-const tabs = ["Decision engine rules", "Input adapters", "Output adapters"];
+const tabs = [
+  { id: "rules", label: "Rules", icon: "rules" },
+  { id: "input", label: "Input adapters", icon: "input" },
+  { id: "output", label: "Output adapters", icon: "output" },
+  { id: "configuration", label: "Configuration", icon: "configuration" },
+];
+
+function WorkspaceTabIcon({ name }) {
+  const paths = {
+    rules: <><path d="M5 6h14M5 12h14M5 18h14" /><circle cx="8" cy="6" r="1.5" fill="currentColor" /><circle cx="15" cy="12" r="1.5" fill="currentColor" /><circle cx="10" cy="18" r="1.5" fill="currentColor" /></>,
+    input: <><path d="M12 15V3m0 0L7 8m5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></>,
+    output: <><path d="M12 9v12m0 0 5-5m-5 5-5-5" /><path d="M5 11V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6" /></>,
+    configuration: <><path d="m10.3 3.6.4-1.1h2.6l.4 1.1a2 2 0 0 0 2.8 1.2l1.1-.5 1.8 1.8-.5 1.1a2 2 0 0 0 1.2 2.8l1.1.4v2.6l-1.1.4a2 2 0 0 0-1.2 2.8l.5 1.1-1.8 1.8-1.1-.5a2 2 0 0 0-2.8 1.2l-.4 1.1h-2.6l-.4-1.1a2 2 0 0 0-2.8-1.2l-1.1.5-1.8-1.8.5-1.1a2 2 0 0 0-1.2-2.8L2.8 13V10.4l1.1-.4a2 2 0 0 0 1.2-2.8l-.5-1.1 1.8-1.8 1.1.5a2 2 0 0 0 2.8-1.2Z" /><circle cx="12" cy="11.7" r="3" /></>,
+  };
+  return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}
 
 function safeFileName(value) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "application";
@@ -49,8 +65,9 @@ function AdapterField({ field }) {
 
 function ApplicationWorkspace({ applicationId }) {
   const [application, setApplication] = useState(null);
-  const [activeTab, setActiveTab] = useState(tabs[0]);
+  const [activeTab, setActiveTab] = useState(tabs[0].id);
   const [rules, setRules] = useState([]);
+  const [letters, setLetters] = useState([]);
   const [ruleVersions, setRuleVersions] = useState([]);
   const [adapters, setAdapters] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -61,6 +78,9 @@ function ApplicationWorkspace({ applicationId }) {
   const [mode, setMode] = useState("new");
   const [selectedRule, setSelectedRule] = useState("");
   const [variableName, setVariableName] = useState("");
+  const [letterCode, setLetterCode] = useState("");
+  const [letterName, setLetterName] = useState("");
+  const [newLetterCode, setNewLetterCode] = useState("");
   const [priority, setPriority] = useState("1");
   const [outputRootPath, setOutputRootPath] = useState("");
   const [ruleName, setRuleName] = useState("");
@@ -138,16 +158,21 @@ function ApplicationWorkspace({ applicationId }) {
         if (!response.ok) throw new Error("Could not load decision rules.");
         return response.json();
       }),
+      fetch(`/api/applications/${applicationId}/letters`).then((response) => {
+        if (!response.ok) throw new Error("Could not load application letter codes.");
+        return response.json();
+      }),
       fetch(`/api/applications/${applicationId}/input-adapters`).then((response) => {
         if (!response.ok) throw new Error("Could not load input adapters.");
         return response.json();
       }),
-    ]).then(([applications, savedRules, savedAdapters]) => {
+    ]).then(([applications, savedRules, savedLetters, savedAdapters]) => {
       if (!active) return;
       const current = applications.find((item) => item.id === Number(applicationId));
       if (!current) throw new Error("This application could not be found.");
       setApplication(current);
       setRules(sortRulesByPriority(savedRules));
+      setLetters(savedLetters);
       setPriority(nextRulePriority(savedRules));
       setAdapters(savedAdapters);
       document.title = `${current.name} | Decision Engine Suite`;
@@ -171,6 +196,7 @@ function ApplicationWorkspace({ applicationId }) {
     if (nextMode === "new") {
       setSelectedRule("");
       setVariableName("");
+      setLetterCode("");
       setPriority(nextRulePriority(rules));
       setRuleVersions([]);
       setOutputRootPath("");
@@ -192,6 +218,7 @@ function ApplicationWorkspace({ applicationId }) {
     const rule = rules.find((item) => String(item.id) === id);
     if (!rule) return;
     setVariableName(rule.variableName);
+    setLetterCode(rule.letterCode ?? "");
     setPriority(String(rule.priority));
     setOutputRootPath(rule.outputRootPath ?? "");
     setRuleName(rule.ruleName);
@@ -208,12 +235,60 @@ function ApplicationWorkspace({ applicationId }) {
     }).catch((error) => setMessage(error.message));
   }
 
+  async function addLetter(event) {
+    event.preventDefault();
+    const name = letterName.trim();
+    const code = newLetterCode.trim().toUpperCase();
+    if (!name || !code) {
+      setMessage("Enter both a letter name and code.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch(`/api/applications/${applicationId}/letters`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, code }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Letter code could not be saved.");
+      setLetters((items) => [...items, result].sort((left, right) => left.code.localeCompare(right.code)));
+      setLetterName("");
+      setNewLetterCode("");
+      setMessage(`Added ${result.name} (${result.code}).`);
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeLetter(letter) {
+    if (rules.some((rule) => rule.letterCode === letter.code)) {
+      setMessage("Remove this letter tag from its rules before deleting the code.");
+      return;
+    }
+    if (!window.confirm(`Delete ${letter.name} (${letter.code})?`)) return;
+    setBusy(true);
+    try {
+      const response = await fetch(`/api/applications/${applicationId}/letters/${letter.id}`, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Letter code could not be deleted.");
+      setLetters((items) => items.filter((item) => item.id !== letter.id));
+      setMessage(`Deleted ${letter.name} (${letter.code}).`);
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function getDateFormatForRule() {
     if (!dateFormatRequired) return "";
     const format = dateFormat.trim();
     if (!format) throw new Error("Enter the input date format before converting this date rule.");
     if (!isValidDateFormat(format)) {
-      throw new Error("Use a supported date format with year, month, and day tokens, such as yyyy-MM-dd or dd/MM/yyyy.");
+      throw new Error("Use a supported date format with year, month, and day tokens, such as yyyy-MM-dd, yyyy-mm-dd, or dd/MM/yyyy.");
     }
     return format;
   }
@@ -397,6 +472,7 @@ function ApplicationWorkspace({ applicationId }) {
         id: selectedRule ? Number(selectedRule) : Number.MAX_SAFE_INTEGER,
         priority: Number(priority),
         variableName: outputField,
+        letterCode,
         outputRootPath: selectedRootPath || normalizedRootPathInput,
         ruleName: ruleName.trim(),
         ruleJson: parsed,
@@ -473,13 +549,14 @@ function ApplicationWorkspace({ applicationId }) {
       const response = await fetch(editing ? `/api/rules/${selectedRule}` : `/api/applications/${applicationId}/rules`, {
         method: editing ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ variableName, outputRootPath: selectedRootPath || normalizedRootPathInput, priority: numericPriority, ruleName, description, ruleJson: parsed }),
+        body: JSON.stringify({ variableName, letterCode, outputRootPath: selectedRootPath || normalizedRootPathInput, priority: numericPriority, ruleName, description, ruleJson: parsed }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Rule could not be saved.");
       setRules((items) => sortRulesByPriority(editing ? items.map((item) => item.id === result.id ? result : item) : [result, ...items]));
       setMode("existing");
       setSelectedRule(String(result.id));
+      setLetterCode(result.letterCode ?? "");
       setPriority(String(result.priority));
       const versionsResponse = await fetch(`/api/rules/${result.id}/versions`);
       const versions = await versionsResponse.json();
@@ -503,6 +580,7 @@ function ApplicationWorkspace({ applicationId }) {
       if (!response.ok) throw new Error(result.error || "Rule version could not be restored.");
       setRules((items) => sortRulesByPriority(items.map((item) => item.id === result.id ? result : item)));
       setVariableName(result.variableName);
+      setLetterCode(result.letterCode ?? "");
       setPriority(String(result.priority));
       setOutputRootPath(result.outputRootPath ?? "");
       setRuleName(result.ruleName);
@@ -648,12 +726,12 @@ function ApplicationWorkspace({ applicationId }) {
   return <main className="application-workspace">
     <header className="detail-topbar"><a className="detail-brand" href="/" target="_self"><span className="brand-mark">DE</span><span>Decision Engine Suite</span></a><div className="detail-breadcrumb"><a href="/">Applications</a><span>/</span><strong>{application.name}</strong></div><span className={`status ${application.status.toLowerCase()}`}>{application.status}</span></header>
     <section className="detail-content">
-      <div className="detail-heading"><div className="detail-app-icon">{application.icon}</div><div><div className="eyebrow">Application workspace</div><h1>{application.name}</h1><p>{application.category} · {application.owner}</p></div></div>
-      <div className="workspace-tabs" role="tablist" aria-label={`${application.name} settings`}>
-        {tabs.map((tab) => <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} className={`workspace-tab${activeTab === tab ? " active" : ""}`} onClick={() => setActiveTab(tab)}>{tab}</button>)}
-      </div>
-
-      {activeTab === tabs[0] && <section className="workspace-panel" role="tabpanel">
+      <div className="workspace-layout">
+        <nav className="workspace-tabs" role="tablist" aria-label={`${application.name} settings`}>
+          {tabs.map((tab) => <button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} className={`workspace-tab${activeTab === tab.id ? " active" : ""}`} onClick={() => setActiveTab(tab.id)}><span className="workspace-tab-icon"><WorkspaceTabIcon name={tab.icon} /></span><span>{tab.label}</span></button>)}
+        </nav>
+        <div className="workspace-tab-content">
+      {activeTab === "rules" && <section className="workspace-panel" role="tabpanel">
         <div className="panel-heading"><div><h2>Decision engine rules</h2><p>Define business rules and validate their JSON before saving.</p></div><span className="saved-count">{rules.length} saved</span></div>
         <form className="rule-layout" onSubmit={saveRule}>
           <div className="rule-editor">
@@ -662,10 +740,11 @@ function ApplicationWorkspace({ applicationId }) {
               <label className="field"><span>Priority <span className="muted-copy">(1 is highest, 1000 is lowest; decimals are allowed)</span></span><input type="number" min="1" max="1000" step="any" value={priority} onChange={(event) => { setPriority(event.target.value); setJsonRule(""); setValidation(null); setProcessedRecords(null); }} required disabled={converting || testing} /></label>
             </div>
             {mode === "existing" && <label className="field">Select rule<select value={selectedRule} onChange={(event) => selectRule(event.target.value)}>{rules.map((rule) => <option key={rule.id} value={rule.id}>Priority {rule.priority} · v{rule.version} · {rule.ruleName}</option>)}</select></label>}
-            {mode === "existing" && ruleVersions.length > 0 && <section className="rule-version-history" aria-label="Rule version history"><strong>Version history for {variableName}</strong>{ruleVersions.map((version) => <div className="rule-version-item" key={version.version}><span>v{version.version} · priority {version.priority} · {new Date(version.createdAt).toLocaleString()}</span>{version.version < (selectedSavedRule?.version ?? 1) && <button className="button-secondary" type="button" onClick={() => restoreRuleVersion(version.version)} disabled={busy}>Restore</button>}</div>)}</section>}
+            {mode === "existing" && ruleVersions.length > 0 && <section className="rule-version-history" aria-label="Rule version history"><strong>Version history for {variableName}</strong>{ruleVersions.map((version) => <div className="rule-version-item" key={version.version}><span>v{version.version} · priority {version.priority}{version.letterCode ? ` · ${version.letterCode}` : ""} · {new Date(version.createdAt).toLocaleString()}</span>{version.version < (selectedSavedRule?.version ?? 1) && <button className="button-secondary" type="button" onClick={() => restoreRuleVersion(version.version)} disabled={busy}>Restore</button>}</div>)}</section>}
             <div className="field-row"><div className="field-stack"><label className="field">New field name<input value={variableName} onChange={(event) => { setVariableName(event.target.value); setJsonRule(""); setValidation(null); setProcessedRecords(null); }} placeholder="e.g. decision_result" required disabled={converting || testing} /></label><label className="field">XML root path <span className="muted-copy">{rootPathHelp}</span><div className="root-path-combobox"><input role="combobox" aria-autocomplete="list" aria-expanded={rootPathSuggestionsOpen && outputRootPath.length > 0} aria-controls={`output-paths-${applicationId}`} aria-activedescendant={activeRootPathSuggestion >= 0 ? `output-path-option-${applicationId}-${activeRootPathSuggestion}` : undefined} value={outputRootPath} onFocus={() => setRootPathSuggestionsOpen(true)} onBlur={() => { setRootPathSuggestionsOpen(false); setActiveRootPathSuggestion(-1); }} onKeyDown={handleRootPathKeyDown} onChange={(event) => { setOutputRootPath(event.target.value); setRootPathSuggestionsOpen(true); setActiveRootPathSuggestion(-1); setValidation(null); setProcessedRecords(null); }} placeholder="Type to find an XML element" disabled={converting || testing} />{rootPathSuggestionsOpen && outputRootPath.length > 0 && <div id={`output-paths-${applicationId}`} className="field-match-list root-path-suggestions" role="listbox" aria-label="Matching XML paths">{visibleRootPathSuggestions.length ? visibleRootPathSuggestions.map((path, index) => <button className="field-chip root-path-option" key={path} id={`output-path-option-${applicationId}-${index}`} type="button" role="option" aria-selected={activeRootPathSuggestion === index} title={path} onMouseDown={(event) => event.preventDefault()} onClick={() => chooseRootPathSuggestion(path)}><strong>{path.split(".").at(-1).replace(/\[\*\]$/, "")}</strong><span>Full path: {path}</span></button>) : <span role="status">No matching XML paths.</span>}</div>}</div>{selectedRootPath && <span className="root-path-match" role="status"><strong>Selected element: {selectedRootPath.split(".").at(-1).replace(/\[\*\]$/, "")}</strong><span> · {selectedRootPath}</span>{rootPathInsertionNote}</span>}</label></div><label className="field">Rule name<input value={ruleName} onChange={(event) => { setRuleName(event.target.value); setJsonRule(""); setValidation(null); setProcessedRecords(null); }} placeholder="e.g. Approve qualified applicants" required disabled={converting || testing} /></label></div>
+            <label className="field">Letter tag<select value={letterCode} onChange={(event) => { setLetterCode(event.target.value); setValidation(null); setProcessedRecords(null); }} disabled={busy || converting || testing}><option value="">No letter</option>{letters.map((letter) => <option key={letter.id} value={letter.code}>{letter.name} ({letter.code})</option>)}</select><span className="muted-copy">Manage letter names and codes under Configuration.</span></label>
             <label className="field">Rule description<textarea value={description} onChange={(event) => changeDescription(event.target.value)} placeholder="Describe the rule in plain language, e.g. If credit_score is greater than 700 then approve." rows="3" required disabled={converting || testing} /></label>
-            {dateFormatRequired && <label className="field date-format-field">Input date format <span className="muted-copy">(required before conversion)</span><input value={dateFormat} onChange={(event) => { setDateFormat(event.target.value); setJsonRule(""); setValidation(null); setProcessedRecords(null); }} placeholder="yyyy-MM-dd'T'HH:mm:ss" required disabled={converting || testing} /><span className="muted-copy">Use tokens such as yyyy, MM, dd, HH, mm, ss; quote literal text such as 'T'. Example: 2026-11-08T00:00:00 uses yyyy-MM-dd'T'HH:mm:ss.</span></label>}
+            {dateFormatRequired && <label className="field date-format-field">Input date format <span className="muted-copy">(required before conversion)</span><input list="date-format-suggestions" value={dateFormat} onChange={(event) => { setDateFormat(event.target.value); setJsonRule(""); setValidation(null); setProcessedRecords(null); }} placeholder="yyyy-MM-dd" required disabled={converting || testing} /><datalist id="date-format-suggestions"><option value="yyyy-MM-dd" /><option value="yyyy-mm-dd" /><option value="dd/MM/yyyy" /><option value="MM/dd/yyyy" /><option value="yyyy-MM-dd'T'HH:mm:ss" /></datalist><span className="muted-copy">Choose or enter a format using yyyy, MM, and dd. Date-only formats compare the date portion and ignore a time suffix, such as 2026-11-08T00:00:00. Include time tokens only when the time should affect comparison.</span></label>}
             {descriptionFieldSuggestions.length > 0 && <div className="field-match-list" aria-label="Input field suggestions"><span>Input fields:</span>{descriptionFieldSuggestions.map((field) => <button className="field-chip" key={field} type="button" onClick={() => insertDescriptionField(field)} disabled={converting || testing}>{field}</button>)}</div>}
             <div className="rule-actions">
               <label className={`upload-button button-secondary${busy || converting || testing ? " upload-disabled" : ""}`}>{testFile ? "Replace XML file" : "Upload XML to test rule"}<input type="file" accept=".xml,application/xml,text/xml" onChange={selectTestFile} disabled={busy || converting || testing} /></label>
@@ -679,21 +758,35 @@ function ApplicationWorkspace({ applicationId }) {
             {validation?.valid && processedRecords?.[0] && processedPreview && <details className="processed-preview"><summary>Preview updated XML element</summary><textarea className="processed-preview-output" aria-label="Updated XML element preview" value={JSON.stringify(processedPreview, null, 2)} readOnly rows="12" spellCheck="false" /></details>}
             <div className="rule-footer"><button className="button-primary" type="submit" disabled={busy || converting || testing}>{busy ? "Saving..." : "Save rule to DB"}</button></div>
           </div>
-          <aside className="rule-aside"><h3>Rules by priority</h3>{rules.length ? <ul>{rules.map((rule) => <li key={rule.id}><button type="button" onClick={() => { chooseMode("existing"); selectRule(String(rule.id)); }}>{rule.ruleName}<span>Priority {rule.priority} · v{rule.version} · {rule.variableName}</span></button></li>)}</ul> : <p>No rules saved for this application yet.</p>}</aside>
+          <aside className="rule-aside"><h3>Rules by priority</h3>{rules.length ? <ul>{rules.map((rule) => <li key={rule.id}><button type="button" onClick={() => { chooseMode("existing"); selectRule(String(rule.id)); }}>{rule.ruleName}<span>Priority {rule.priority} · v{rule.version} · {rule.variableName}{rule.letterCode ? ` · ${rule.letterCode}` : ""}</span></button></li>)}</ul> : <p>No rules saved for this application yet.</p>}</aside>
         </form>
       </section>}
 
-      {activeTab === tabs[1] && <section className="workspace-panel" role="tabpanel">
+      {activeTab === "input" && <section className="workspace-panel" role="tabpanel">
         <div className="panel-heading"><div><h2>Input adapters</h2><p>Load files to extract their fields and save the records for later use.</p></div><div className="panel-actions">{adapters.length > 0 && <button className="button-secondary remove-adapters-button" type="button" onClick={removeAllAdapters} disabled={busy}>Remove all</button>}<span className="saved-count">{adapters.length} loaded</span></div></div>
         <div className="upload-zone"><div className="upload-controls"><label className="field upload-format">File type<select value={inputFormat} onChange={(event) => { setInputFormat(event.target.value); setParseError(""); }} disabled={busy}><option value="">Choose a file type</option><option value="xml">XML</option><option value="delimited">Delimited (CSV / TSV)</option><option value="json">JSON</option><option value="columnar">Columnar (Parquet / Arrow)</option></select></label><label className={`upload-button button-primary${!inputFormat || busy ? " upload-disabled" : ""}`}>{busy ? "Reading files..." : "Upload input files"}<input type="file" multiple accept={inputFormat === "xml" ? ".xml,.txt" : inputFormat === "delimited" ? ".csv,.tsv,.txt" : inputFormat === "json" ? ".json" : inputFormat === "columnar" ? ".parquet,.arrow,.feather" : ""} onChange={uploadFiles} disabled={busy || !inputFormat} /></label></div><span>Choose a file type before selecting files. Up to 5 MB and 10,000 rows per file.</span></div>
         {parseError && <p className="validation-message invalid" role="alert">{parseError}</p>}
         <div className="adapter-list">{adapters.length ? adapters.map((adapter) => <article className="adapter-item" key={adapter.id}><div className="adapter-item-head"><div><h3>{adapter.fileName}</h3><p><AdapterFormat format={adapter.format} /> · {adapter.records.length.toLocaleString()} rows · {adapter.fields.length} fields</p></div><div className="adapter-item-actions"><time>{new Date(adapter.createdAt).toLocaleDateString()}</time><button className="button-secondary remove-adapter-button" type="button" onClick={() => removeAdapter(adapter)} disabled={busy}>Remove</button></div></div><div className="field-chips" aria-label="Extracted fields">{adapter.fields.map((field) => <AdapterField key={typeof field === "string" ? field : field.name} field={field} />)}</div><details><summary>Preview first row</summary><pre>{JSON.stringify(adapter.records[0], null, 2)}</pre></details></article>) : <div className="adapter-empty">No input adapters loaded for this application.</div>}</div>
       </section>}
 
-      {activeTab === tabs[2] && <section className="workspace-panel" role="tabpanel">
+      {activeTab === "output" && <section className="workspace-panel" role="tabpanel">
         <div className="panel-heading"><div><h2>Output adapters</h2><p>Download the input records with the rule result field added.</p></div><span className="saved-count">{outputRecords.length.toLocaleString()} rows</span></div>
         <div className="output-form"><label className="field">Output format<select value={outputFormat} onChange={(event) => setOutputFormat(event.target.value)}><option value="json">JSON</option><option value="delimited">Delimited (CSV)</option><option value="xml">XML</option><option value="columnar">Columnar (Arrow IPC)</option></select></label><div className="output-summary"><span>Processed input</span><strong>{processedRecords ? `${testFile?.fileName ?? "XML test file"} · ${outputRecords.length.toLocaleString()} rows` : "Rule not yet validated"}</strong></div><button className="button-primary" type="button" onClick={generateOutput} disabled={!processedRecords?.length}>Generate output file</button>{!processedRecords && <p className="muted-copy">Upload an XML test file and validate the rule before generating output.</p>}</div>
       </section>}
+      {activeTab === "configuration" && <section className="workspace-panel" role="tabpanel">
+        <div className="panel-heading"><div><h2>Letter configuration</h2><p>Create letter names and codes to tag this application’s rules.</p></div><span className="saved-count">{letters.length} configured</span></div>
+        <form className="letter-form" onSubmit={addLetter}>
+          <label className="field">Letter name<input value={letterName} onChange={(event) => setLetterName(event.target.value)} placeholder="e.g. Leave approval" maxLength="100" required disabled={busy} /></label>
+          <label className="field">Letter code<input value={newLetterCode} onChange={(event) => setNewLetterCode(event.target.value.toUpperCase())} placeholder="e.g. LEAVE01" maxLength="32" pattern="[A-Za-z0-9][A-Za-z0-9_-]*" required disabled={busy} /></label>
+          <button className="button-primary" type="submit" disabled={busy}>{busy ? "Saving..." : "Add letter code"}</button>
+        </form>
+        <div className="letter-list">{letters.length ? letters.map((letter) => {
+          const usedByCount = rules.filter((rule) => rule.letterCode === letter.code).length;
+          return <article className="letter-item" key={letter.id}><div><strong>{letter.name}</strong><span className="letter-code">{letter.code}</span></div><div className="letter-item-actions"><span>{usedByCount ? `Used by ${usedByCount} rule${usedByCount === 1 ? "" : "s"}` : "Not used"}</span><button className="button-secondary" type="button" onClick={() => removeLetter(letter)} disabled={busy || usedByCount > 0}>Delete</button></div></article>;
+        }) : <div className="adapter-empty">No letters configured for this application yet.</div>}</div>
+      </section>}
+        </div>
+      </div>
     </section>
     {message && <div className="toast" role="status">{message}</div>}
   </main>;
