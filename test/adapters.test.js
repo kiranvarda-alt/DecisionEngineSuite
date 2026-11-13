@@ -4,6 +4,16 @@ import { XMLParser } from "fast-xml-parser";
 import { exportProcessedXml, readInputFile } from "../src/adapters.js";
 import { processRules } from "../src/ruleEngine.js";
 
+test("detects sample formats without a file-type selector", async () => {
+  const json = await readInputFile(new File(['[{"id":1}]'], "sample.json"));
+  const csv = await readInputFile(new File(["id,name\n1,Ada"], "sample.csv"));
+  const xml = await readInputFile(new File(["<record><id>1</id></record>"], "sample.txt"));
+  assert.equal(json.format, "json");
+  assert.equal(csv.format, "delimited");
+  assert.equal(xml.format, "xml");
+  await assert.rejects(() => readInputFile(new File(["data"], "sample.unknown")), /Unsupported file type/);
+});
+
 test("ignores same-named dates outside the selected repeated XML path", async () => {
   const rootPath = "DocumentGenerationEngineDataStructure.DocumentGenerationData.DocumentData.GenerationData.Claims.Claim.LeavePeriods.LeavePeriod";
   const xml = `<DocumentGenerationEngineDataStructure>

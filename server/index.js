@@ -1,12 +1,14 @@
 import { createServer } from "node:http";
+import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { convertRuleWithCopilot, explainRuleError, stopCopilot } from "./copilot.js";
+import { createInputSources } from "./input-sources.js";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const databasePath = join(root, "data", "applications.sqlite");
+const databasePath = process.env.DATABASE_PATH || join(root, "data", "applications.sqlite");
 mkdirSync(dirname(databasePath), { recursive: true });
 const database = new DatabaseSync(databasePath);
 database.exec("PRAGMA foreign_keys = ON");
@@ -117,6 +119,18 @@ if (!ruleColumns.some((column) => column.name === "version")) {
 if (!ruleColumns.some((column) => column.name === "letter_code")) {
   database.exec("ALTER TABLE decision_rules ADD COLUMN letter_code TEXT NOT NULL DEFAULT ''");
 }
+if (!ruleColumns.some((column) => column.name === "rule_uid")) {
+  database.exec("ALTER TABLE decision_rules ADD COLUMN rule_uid TEXT");
+}
+const assignUid = database.prepare("UPDATE decision_rules SET rule_uid = ? WHERE id = ?");
+for (const rule of database.prepare("SELECT id FROM decision_rules WHERE rule_uid IS NULL").all()) assignUid.run(randomUUID(), rule.id);
+database.exec("CREATE UNIQUE INDEX IF NOT EXISTS decision_rules_uid ON decision_rules (application_id, rule_uid)");
+if (!ruleColumns.some((column) => column.name === "approved_version")) {
+  database.exec("ALTER TABLE decision_rules ADD COLUMN approved_version INTEGER");
+}
+if (!ruleColumns.some((column) => column.name === "is_active")) {
+  database.exec("ALTER TABLE decision_rules ADD COLUMN is_active INTEGER NOT NULL DEFAULT 0 CHECK (is_active IN (0, 1))");
+}
 const ruleVersionColumns = database.prepare("PRAGMA table_info(decision_rule_versions)").all();
 if (!ruleVersionColumns.some((column) => column.name === "letter_code")) {
   database.exec("ALTER TABLE decision_rule_versions ADD COLUMN letter_code TEXT NOT NULL DEFAULT ''");
@@ -128,6 +142,7 @@ if (!inputAdapterColumns.some((column) => column.name === "output_root_paths_jso
 if (!inputAdapterColumns.some((column) => column.name === "output_root_path_base")) {
   database.exec("ALTER TABLE input_adapters ADD COLUMN output_root_path_base TEXT NOT NULL DEFAULT ''");
 }
+const inputSources = createInputSources(database, process.env.SECONDARY_SOURCE_DIRECTORY);
 
 const seedApplications = [
   { name: "Figma", owner: "Design & collaboration", icon: "F", color: "orange", category: "Design", status: "Active", members: 18 },
@@ -178,14 +193,19 @@ const listApplicationLetters = database.prepare("SELECT * FROM application_lette
 const findApplicationLetter = database.prepare("SELECT * FROM application_letters WHERE application_id = ? AND code = ?");
 const findApplicationLetterById = database.prepare("SELECT * FROM application_letters WHERE id = ? AND application_id = ?");
 const insertApplicationLetter = database.prepare("INSERT INTO application_letters (application_id, name, code, created_at, updated_at) VALUES (?, ?, ?, ?, ?)");
-const countRulesForLetter = database.prepare("SELECT COUNT(*) AS count FROM decision_rules WHERE application_id = ? AND letter_code = ?");
+const countRulesForLetter = database.prepare(`
+  SELECT COUNT(*) AS count FROM decision_rules r
+  LEFT JOIN decision_rule_versions v ON v.rule_id = r.id AND v.version = r.approved_version
+  WHERE r.application_id = ? AND (r.letter_code = ? OR v.letter_code = ?)
+`);
 const deleteApplicationLetter = database.prepare("DELETE FROM application_letters WHERE id = ? AND application_id = ?");
 const findRule = database.prepare("SELECT * FROM decision_rules WHERE id = ?");
+const findRuleByUid = database.prepare("SELECT * FROM decision_rules WHERE application_id = ? AND rule_uid = ?");
 const listRuleVersions = database.prepare("SELECT * FROM decision_rule_versions WHERE rule_id = ? ORDER BY version DESC");
 const findRuleVersion = database.prepare("SELECT * FROM decision_rule_versions WHERE rule_id = ? AND version = ?");
 const insertRule = database.prepare(`
-  INSERT INTO decision_rules (application_id, variable_name, output_root_path, priority, version, rule_name, letter_code, description, rule_json, created_at, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  INSERT INTO decision_rules (application_id, variable_name, output_root_path, priority, version, rule_name, letter_code, description, rule_json, created_at, updated_at, rule_uid)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 const updateRule = database.prepare(`
   UPDATE decision_rules SET variable_name = ?, output_root_path = ?, priority = ?, version = ?, rule_name = ?, letter_code = ?, description = ?, rule_json = ?, updated_at = ? WHERE id = ?
@@ -193,6 +213,10 @@ const updateRule = database.prepare(`
 const insertRuleVersion = database.prepare(`
   INSERT INTO decision_rule_versions (rule_id, version, variable_name, output_root_path, priority, rule_name, letter_code, description, rule_json, created_at)
   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+`);
+const updateRuleVersion = database.prepare(`
+  UPDATE decision_rule_versions SET variable_name = ?, output_root_path = ?, priority = ?, rule_name = ?, letter_code = ?, description = ?, rule_json = ?
+  WHERE rule_id = ? AND version = ?
 `);
 const listInputAdapters = database.prepare("SELECT * FROM input_adapters WHERE application_id = ? ORDER BY id DESC");
 const findInputAdapter = database.prepare("SELECT id FROM input_adapters WHERE id = ? AND application_id = ?");
@@ -222,6 +246,10 @@ function serializeRule(row) {
     outputRootPath: row.output_root_path,
     priority: row.priority,
     version: row.version,
+    ruleUid: row.rule_uid,
+    approvalStatus: row.approved_version === row.version ? "approved" : "draft",
+    approvedVersion: row.approved_version,
+    active: Boolean(row.is_active),
     ruleName: row.rule_name,
     letterCode: row.letter_code ?? "",
     description: row.description,
@@ -268,8 +296,55 @@ function validOutputRootPath(path) {
     && !path.split(".").some((part) => ["__proto__", "prototype", "constructor"].includes(part.replace(/\[\*\]$/, "")));
 }
 
+function saveInputAdapter(applicationId, body) {
+  const invalid = (message, status = 400) => Object.assign(new Error(message), { status });
+  const supportedFormats = new Set(["xml", "delimited", "columnar", "json"]);
+  if (!body || typeof body !== "object" || Array.isArray(body)
+    || typeof body.fileName !== "string" || !body.fileName.trim() || body.fileName.length > 255 || !supportedFormats.has(body.format)) {
+    throw invalid("Provide a file name and a supported input format.");
+  }
+  const validRows = Array.isArray(body.records) && body.records.length <= 10_000 && body.records.every((record) => record && typeof record === "object" && !Array.isArray(record));
+  const validFields = Array.isArray(body.fields) && body.fields.every((field) => {
+    const name = typeof field === "string" ? field : field?.name;
+    return typeof name === "string" && name.length > 0 && name.length <= 500
+      && (typeof field === "string" || typeof field.isArray === "boolean");
+  });
+  const outputRootPaths = body.format === "xml" ? body.outputRootPaths ?? [] : [];
+  const outputRootPathBase = body.format === "xml" ? body.outputRootPathBase ?? "" : "";
+  const validOutputRootPaths = Array.isArray(outputRootPaths)
+    && outputRootPaths.length <= 5_000
+    && outputRootPaths.every((path) => typeof path === "string" && validOutputRootPath(path));
+  if (!validOutputRootPaths || typeof outputRootPathBase !== "string" || !validOutputRootPath(outputRootPathBase)) {
+    throw invalid("XML root paths must be dot-separated paths of valid element names.");
+  }
+  if (!Array.isArray(body.fields) || !body.fields.length) throw invalid("The uploaded file did not produce any fields.");
+  if (body.fields.length > 500) throw invalid(`The uploaded file produced ${body.fields.length} top-level fields; the limit is 500. Repeated XML elements are stored as array fields and should not count once per item.`, 413);
+  if (!validFields) throw invalid("Each field must have a name and a valid array indicator.");
+  if (!validRows) throw invalid("The uploaded file must contain up to 10,000 parsed records.");
+  const result = insertInputAdapter.run(
+    applicationId, body.fileName.trim(), body.format, JSON.stringify(body.fields), JSON.stringify(body.records),
+    JSON.stringify(outputRootPaths), outputRootPathBase, new Date().toISOString(),
+  );
+  return database.prepare("SELECT * FROM input_adapters WHERE id = ?").get(result.lastInsertRowid);
+}
+
 function validRulePriority(priority) {
   return typeof priority === "number" && Number.isFinite(priority) && priority >= 1 && priority <= 1000;
+}
+
+function ruleLifecycleForSave(body, current = null) {
+  if (!Object.hasOwn(body, "approvalStatus") && !Object.hasOwn(body, "active")) return null;
+  if (!["draft", "approved"].includes(body.approvalStatus) || typeof body.active !== "boolean") {
+    throw Object.assign(new Error("Select a valid approval status and activation state."), { status: 400 });
+  }
+  if (current && (body.expectedVersion !== current.version || body.expectedApprovedVersion !== current.approved_version
+    || body.expectedActive !== Boolean(current.is_active))) {
+    throw Object.assign(new Error("The rule or its state changed. Reload it before saving."), { status: 409 });
+  }
+  if (body.active && body.approvalStatus === "draft" && current?.approved_version == null) {
+    throw Object.assign(new Error("Approve a rule version before activating it."), { status: 409 });
+  }
+  return { approvalStatus: body.approvalStatus, active: body.active };
 }
 
 function validLetterCode(code) {
@@ -580,12 +655,182 @@ async function handleRequest(request, response) {
       respond(response, 404, { error: "Letter code not found." });
       return;
     }
-    if (countRulesForLetter.get(applicationId, letter.code).count) {
+    if (countRulesForLetter.get(applicationId, letter.code, letter.code).count) {
       respond(response, 409, { error: "This letter code is used by rules. Remove the tag from those rules before deleting it." });
       return;
     }
     const result = deleteApplicationLetter.run(letterId, applicationId);
     respond(response, 200, { deleted: result.changes });
+    return;
+  }
+  const rulePackageRoute = url.pathname.match(/^\/api\/applications\/(\d+)\/rule-package$/);
+  if (rulePackageRoute) {
+    const applicationId = Number(rulePackageRoute[1]);
+    const application = findApplication.get(applicationId);
+    if (!application) {
+      respond(response, 404, { error: "Application not found." });
+      return;
+    }
+    if (request.method === "GET") {
+      const rules = listRules.all(applicationId).filter((rule) => rule.approved_version != null).map((rule) => {
+        const version = findRuleVersion.get(rule.id, rule.approved_version);
+        if (!version) throw new Error(`Approved version of rule ${rule.id} is missing.`);
+        const letter = version.letter_code ? findApplicationLetter.get(applicationId, version.letter_code) : null;
+        if (version.letter_code && !letter) throw new Error(`Letter code ${version.letter_code} is missing.`);
+        return {
+          ruleUid: rule.rule_uid,
+          ...serializeRuleVersion(version),
+          letter: letter ? { code: letter.code, name: letter.name } : null,
+        };
+      });
+      respond(response, 200, { format: "decision-engine-rules", formatVersion: 1, sourceApplication: application.name, rules });
+      return;
+    }
+    if (request.method === "POST") {
+      const body = await readJson(request);
+      if (!body || typeof body !== "object" || Array.isArray(body) || body.format !== "decision-engine-rules" || body.formatVersion !== 1
+        || typeof body.sourceApplication !== "string" || !body.sourceApplication.trim() || body.sourceApplication.length > 100
+        || !Array.isArray(body.rules) || !body.rules.length || body.rules.length > 1000) {
+        respond(response, 400, { error: "Choose a valid, non-empty rule package containing at most 1,000 rules." });
+        return;
+      }
+      const seen = new Set();
+      const packageLetters = new Map();
+      for (const rule of body.rules) {
+        if (!rule || typeof rule !== "object" || typeof rule.ruleUid !== "string"
+          || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(rule.ruleUid)
+          || seen.has(rule.ruleUid) || typeof rule.variableName !== "string" || !rule.variableName.trim()
+          || typeof rule.ruleName !== "string" || !rule.ruleName.trim()
+          || typeof rule.description !== "string" || !rule.description.trim()
+          || typeof rule.outputRootPath !== "string" || !validOutputRootPath(rule.outputRootPath)
+          || !validRulePriority(rule.priority) || typeof rule.letterCode !== "string"
+          || !rule.ruleJson || typeof rule.ruleJson !== "object" || Array.isArray(rule.ruleJson)
+          || !rule.ruleJson.condition || typeof rule.ruleJson.condition !== "object" || Array.isArray(rule.ruleJson.condition)
+          || !rule.ruleJson.action || typeof rule.ruleJson.action !== "object" || Array.isArray(rule.ruleJson.action)
+          || (rule.letterCode && (!validLetterCode(rule.letterCode) || !rule.letter || rule.letter.code !== rule.letterCode
+            || typeof rule.letter.name !== "string" || !rule.letter.name.trim() || rule.letter.name.length > 100))
+          || (!rule.letterCode && rule.letter !== null)) {
+          respond(response, 400, { error: "The rule package contains invalid or duplicate rule data." });
+          return;
+        }
+        seen.add(rule.ruleUid);
+        if (rule.letterCode) {
+          const previousName = packageLetters.get(rule.letterCode);
+          const existingLetter = findApplicationLetter.get(applicationId, rule.letterCode);
+          if ((previousName && previousName !== rule.letter.name) || (existingLetter && existingLetter.name !== rule.letter.name)) {
+            respond(response, 409, { error: `Letter code ${rule.letterCode} has a different name in the target application.` });
+            return;
+          }
+          packageLetters.set(rule.letterCode, rule.letter.name);
+        }
+      }
+      const timestamp = new Date().toISOString();
+      database.exec("BEGIN");
+      try {
+        for (const [code, name] of packageLetters) {
+          if (!findApplicationLetter.get(applicationId, code)) insertApplicationLetter.run(applicationId, name, code, timestamp, timestamp);
+        }
+        for (const rule of body.rules) {
+          const current = findRuleByUid.get(applicationId, rule.ruleUid);
+          const ruleJson = JSON.stringify(rule.ruleJson);
+          let id;
+          if (current) {
+            const approved = current.approved_version == null ? null : findRuleVersion.get(current.id, current.approved_version);
+            if (approved && approved.variable_name === rule.variableName && approved.output_root_path === rule.outputRootPath
+              && approved.priority === rule.priority && approved.rule_name === rule.ruleName && approved.letter_code === rule.letterCode
+              && approved.description === rule.description && approved.rule_json === ruleJson) continue;
+            id = current.id;
+            updateRule.run(rule.variableName, rule.outputRootPath, rule.priority, current.version + 1, rule.ruleName, rule.letterCode, rule.description, ruleJson, timestamp, id);
+          } else {
+            id = insertRule.run(applicationId, rule.variableName, rule.outputRootPath, rule.priority, 1, rule.ruleName, rule.letterCode, rule.description, ruleJson, timestamp, timestamp, rule.ruleUid).lastInsertRowid;
+          }
+          const imported = findRule.get(id);
+          insertRuleVersion.run(id, imported.version, imported.variable_name, imported.output_root_path, imported.priority, imported.rule_name, imported.letter_code, imported.description, imported.rule_json, timestamp);
+          database.prepare("UPDATE decision_rules SET approved_version = version WHERE id = ?").run(id);
+        }
+        database.exec("COMMIT");
+      } catch (error) {
+        database.exec("ROLLBACK");
+        throw error;
+      }
+      respond(response, 200, { rules: listRules.all(applicationId).map(serializeRule), letters: listApplicationLetters.all(applicationId).map(serializeApplicationLetter) });
+      return;
+    }
+  }
+  const ruleStateRoute = url.pathname.match(/^\/api\/rules\/(\d+)\/state$/);
+  if (ruleStateRoute && request.method === "PUT") {
+    const current = findRule.get(Number(ruleStateRoute[1]));
+    if (!current) {
+      respond(response, 404, { error: "Rule not found." });
+      return;
+    }
+    const body = await readJson(request);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      respond(response, 400, { error: "Rule state must be a JSON object." });
+      return;
+    }
+    if (body.version !== current.version) {
+      respond(response, 409, { error: "The rule changed. Reload it before changing its state." });
+      return;
+    }
+    if (body.status !== undefined) {
+      if (!["draft", "approved"].includes(body.status) || typeof body.active !== "boolean" || body.approve !== undefined
+        || !Object.hasOwn(body, "expectedApprovedVersion") || typeof body.expectedActive !== "boolean") {
+        respond(response, 400, { error: "Select a valid approval status and activation state." });
+        return;
+      }
+      if (body.expectedApprovedVersion !== current.approved_version || body.expectedActive !== Boolean(current.is_active)) {
+        respond(response, 409, { error: "The rule state changed. Reload it before saving." });
+        return;
+      }
+      if (body.active && body.status === "draft" && current.approved_version == null) {
+        respond(response, 409, { error: "Approve a rule version before activating it." });
+        return;
+      }
+      const timestamp = new Date().toISOString();
+      database.exec("BEGIN");
+      try {
+        if (body.status === "draft" && current.approved_version === current.version) {
+          updateRule.run(current.variable_name, current.output_root_path, current.priority, current.version + 1, current.rule_name, current.letter_code, current.description, current.rule_json, timestamp, current.id);
+          const draft = findRule.get(current.id);
+          insertRuleVersion.run(draft.id, draft.version, draft.variable_name, draft.output_root_path, draft.priority, draft.rule_name, draft.letter_code, draft.description, draft.rule_json, timestamp);
+        }
+        database.prepare("UPDATE decision_rules SET approved_version = ?, is_active = ?, updated_at = ? WHERE id = ?")
+          .run(body.status === "approved" ? current.version : current.approved_version, Number(body.active), timestamp, current.id);
+        database.exec("COMMIT");
+      } catch (error) {
+        database.exec("ROLLBACK");
+        throw error;
+      }
+    } else if (body.approve === true && body.active === undefined) {
+      database.prepare("UPDATE decision_rules SET approved_version = version, updated_at = ? WHERE id = ?").run(new Date().toISOString(), current.id);
+    } else if (typeof body.active === "boolean" && body.approve === undefined) {
+      if (body.active && current.approved_version == null) {
+        respond(response, 409, { error: "Approve a rule version before activating it." });
+        return;
+      }
+      database.prepare("UPDATE decision_rules SET is_active = ?, updated_at = ? WHERE id = ?").run(Number(body.active), new Date().toISOString(), current.id);
+    } else {
+      respond(response, 400, { error: "Specify either approval or activation." });
+      return;
+    }
+    respond(response, 200, serializeRule(findRule.get(current.id)));
+    return;
+  }
+  const activeRulesRoute = url.pathname.match(/^\/api\/applications\/(\d+)\/active-rules$/);
+  if (activeRulesRoute && request.method === "GET") {
+    const applicationId = Number(activeRulesRoute[1]);
+    if (!findApplicationById.get(applicationId)) {
+      respond(response, 404, { error: "Application not found." });
+      return;
+    }
+    const activeRules = listRules.all(applicationId).filter((rule) => rule.is_active && rule.approved_version != null).map((rule) => {
+      const version = findRuleVersion.get(rule.id, rule.approved_version);
+      if (!version) throw new Error(`Approved version of rule ${rule.id} is missing.`);
+      return { id: rule.id, ruleUid: rule.rule_uid, ...serializeRuleVersion(version) };
+    });
+    activeRules.sort((left, right) => left.priority - right.priority || left.id - right.id);
+    respond(response, 200, activeRules);
     return;
   }
   const rulesRoute = url.pathname.match(/^\/api\/applications\/(\d+)\/rules$/);
@@ -601,6 +846,11 @@ async function handleRequest(request, response) {
     }
     if (request.method === "POST") {
       const body = await readJson(request);
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        respond(response, 400, { error: "Rule must be a JSON object." });
+        return;
+      }
+      const lifecycle = ruleLifecycleForSave(body);
       const variableName = typeof body.variableName === "string" ? body.variableName.trim() : "";
       const outputRootPath = typeof body.outputRootPath === "string" ? body.outputRootPath.trim() : "";
       const ruleName = typeof body.ruleName === "string" ? body.ruleName.trim() : "";
@@ -626,9 +876,14 @@ async function handleRequest(request, response) {
       const timestamp = new Date().toISOString();
       database.exec("BEGIN");
       try {
-        const result = insertRule.run(applicationId, variableName, outputRootPath, priority, 1, ruleName, letterCode, description, JSON.stringify(body.ruleJson), timestamp, timestamp);
-        const rule = findRule.get(result.lastInsertRowid);
+        const result = insertRule.run(applicationId, variableName, outputRootPath, priority, 1, ruleName, letterCode, description, JSON.stringify(body.ruleJson), timestamp, timestamp, randomUUID());
+        let rule = findRule.get(result.lastInsertRowid);
         insertRuleVersion.run(rule.id, rule.version, rule.variable_name, rule.output_root_path, rule.priority, rule.rule_name, rule.letter_code, rule.description, rule.rule_json, timestamp);
+        if (lifecycle) {
+          database.prepare("UPDATE decision_rules SET approved_version = ?, is_active = ? WHERE id = ?")
+            .run(lifecycle.approvalStatus === "approved" ? rule.version : null, Number(lifecycle.active), rule.id);
+          rule = findRule.get(rule.id);
+        }
         database.exec("COMMIT");
         respond(response, 201, serializeRule(rule));
       } catch (error) {
@@ -646,6 +901,43 @@ async function handleRequest(request, response) {
       return;
     }
     respond(response, 200, listRuleVersions.all(ruleId).map(serializeRuleVersion));
+    return;
+  }
+  const createDraftRoute = url.pathname.match(/^\/api\/rules\/(\d+)\/versions\/(\d+)\/draft$/);
+  if (createDraftRoute && request.method === "POST") {
+    const ruleId = Number(createDraftRoute[1]);
+    const body = await readJson(request);
+    const current = findRule.get(ruleId);
+    if (!current) {
+      respond(response, 404, { error: "Rule not found." });
+      return;
+    }
+    if (!body || body.expectedVersion !== current.version || body.expectedUpdatedAt !== current.updated_at
+      || body.expectedApprovedVersion !== current.approved_version || body.expectedActive !== Boolean(current.is_active)) {
+      respond(response, 409, { error: "The rule changed. Reload it before creating a draft." });
+      return;
+    }
+    const source = findRuleVersion.get(ruleId, Number(createDraftRoute[2]));
+    if (!source) {
+      respond(response, 404, { error: "Rule version not found." });
+      return;
+    }
+    if (source.letter_code && !findApplicationLetter.get(current.application_id, source.letter_code)) {
+      respond(response, 409, { error: "The selected version uses a letter code that is no longer configured." });
+      return;
+    }
+    const timestamp = new Date().toISOString();
+    database.exec("BEGIN");
+    try {
+      updateRule.run(source.variable_name, source.output_root_path, source.priority, current.version + 1, source.rule_name, source.letter_code, source.description, source.rule_json, timestamp, ruleId);
+      const draft = findRule.get(ruleId);
+      insertRuleVersion.run(draft.id, draft.version, draft.variable_name, draft.output_root_path, draft.priority, draft.rule_name, draft.letter_code, draft.description, draft.rule_json, timestamp);
+      database.exec("COMMIT");
+      respond(response, 201, serializeRule(draft));
+    } catch (error) {
+      database.exec("ROLLBACK");
+      throw error;
+    }
     return;
   }
   const restoreRuleVersionRoute = url.pathname.match(/^\/api\/rules\/(\d+)\/versions\/(\d+)\/restore$/);
@@ -679,12 +971,25 @@ async function handleRequest(request, response) {
   const ruleRoute = url.pathname.match(/^\/api\/rules\/(\d+)$/);
   if (ruleRoute && request.method === "PUT") {
     const ruleId = Number(ruleRoute[1]);
+    const body = await readJson(request);
     const current = findRule.get(ruleId);
     if (!current) {
       respond(response, 404, { error: "Rule not found." });
       return;
     }
-    const body = await readJson(request);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      respond(response, 400, { error: "Rule must be a JSON object." });
+      return;
+    }
+    const lifecycle = ruleLifecycleForSave(body, current);
+    if (body.saveDraft !== undefined && body.saveDraft !== true) {
+      respond(response, 400, { error: "Invalid draft save request." });
+      return;
+    }
+    if (body.saveDraft && (!lifecycle || current.approved_version === current.version || body.expectedUpdatedAt !== current.updated_at)) {
+      respond(response, 409, { error: "This draft changed or is already approved. Reload it before saving." });
+      return;
+    }
     const variableName = typeof body.variableName === "string" ? body.variableName.trim() : "";
     const outputRootPath = typeof body.outputRootPath === "string" ? body.outputRootPath.trim() : "";
     const ruleName = typeof body.ruleName === "string" ? body.ruleName.trim() : "";
@@ -707,18 +1012,91 @@ async function handleRequest(request, response) {
       respond(response, 400, { error: "Variable name, rule name, description, and a JSON object are required." });
       return;
     }
-    const timestamp = new Date().toISOString();
-    const version = current.version + 1;
+    const timestamp = body.saveDraft
+      ? new Date(Math.max(Date.now(), Date.parse(current.updated_at) + 1)).toISOString()
+      : new Date().toISOString();
+    const version = body.saveDraft ? current.version : current.version + 1;
     database.exec("BEGIN");
     try {
       updateRule.run(variableName, outputRootPath, priority, version, ruleName, letterCode, description, JSON.stringify(body.ruleJson), timestamp, ruleId);
-      const updated = findRule.get(ruleId);
-      insertRuleVersion.run(updated.id, updated.version, updated.variable_name, updated.output_root_path, updated.priority, updated.rule_name, updated.letter_code, updated.description, updated.rule_json, timestamp);
+      let updated = findRule.get(ruleId);
+      if (body.saveDraft) {
+        updateRuleVersion.run(updated.variable_name, updated.output_root_path, updated.priority, updated.rule_name, updated.letter_code, updated.description, updated.rule_json, updated.id, updated.version);
+      } else {
+        insertRuleVersion.run(updated.id, updated.version, updated.variable_name, updated.output_root_path, updated.priority, updated.rule_name, updated.letter_code, updated.description, updated.rule_json, timestamp);
+      }
+      if (lifecycle) {
+        database.prepare("UPDATE decision_rules SET approved_version = ?, is_active = ? WHERE id = ?")
+          .run(lifecycle.approvalStatus === "approved" ? version : current.approved_version, Number(lifecycle.active), ruleId);
+        updated = findRule.get(ruleId);
+      }
       database.exec("COMMIT");
       respond(response, 200, serializeRule(updated));
     } catch (error) {
       database.exec("ROLLBACK");
       throw error;
+    }
+    return;
+  }
+  const inputSourcesRoute = url.pathname.match(/^\/api\/applications\/(\d+)\/input-sources$/);
+  if (inputSourcesRoute) {
+    const applicationId = Number(inputSourcesRoute[1]);
+    if (!findApplicationById.get(applicationId)) {
+      respond(response, 404, { error: "Application not found." });
+      return;
+    }
+    if (request.method === "GET") {
+      respond(response, 200, inputSources.get(applicationId));
+      return;
+    }
+    if (request.method === "POST") {
+      respond(response, 201, await inputSources.add(applicationId, await readJson(request)));
+      return;
+    }
+  }
+  const primaryInputRoute = url.pathname.match(/^\/api\/applications\/(\d+)\/primary-input$/);
+  if (primaryInputRoute && request.method === "PUT") {
+    const applicationId = Number(primaryInputRoute[1]);
+    if (!findApplicationById.get(applicationId)) {
+      respond(response, 404, { error: "Application not found." });
+      return;
+    }
+    const body = await readJson(request);
+    if (!body || (!Object.hasOwn(body, "adapterId") && !Object.hasOwn(body, "sample"))) {
+      respond(response, 400, { error: "Choose a primary input sample." });
+      return;
+    }
+    if (Object.hasOwn(body, "sample") && !Object.hasOwn(body, "type")) {
+      respond(response, 400, { error: "Choose a primary adapter type." });
+      return;
+    }
+    const settings = Object.hasOwn(body, "type") ? { type: body.type, hotDirectory: body.hotDirectory } : undefined;
+    let uploadedSample;
+    database.exec("BEGIN");
+    try {
+      uploadedSample = body.sample === undefined ? null : saveInputAdapter(applicationId, body.sample);
+      inputSources.setPrimary(applicationId, uploadedSample?.id ?? body.adapterId, settings);
+      database.exec("COMMIT");
+    } catch (error) {
+      database.exec("ROLLBACK");
+      throw error;
+    }
+    respond(response, 200, { ...inputSources.get(applicationId), ...(uploadedSample ? { sample: serializeInputAdapter(uploadedSample) } : {}) });
+    return;
+  }
+  const secondaryInputRoute = url.pathname.match(/^\/api\/applications\/(\d+)\/input-sources\/(\d+)$/);
+  if (secondaryInputRoute && ["PUT", "DELETE"].includes(request.method)) {
+    const applicationId = Number(secondaryInputRoute[1]);
+    const id = Number(secondaryInputRoute[2]);
+    if (!findApplicationById.get(applicationId)) {
+      respond(response, 404, { error: "Application not found." });
+      return;
+    }
+    if (request.method === "PUT") {
+      respond(response, 200, await inputSources.update(applicationId, id, await readJson(request)));
+    } else {
+      inputSources.remove(applicationId, id);
+      respond(response, 200, { deleted: 1 });
     }
     return;
   }
@@ -734,60 +1112,15 @@ async function handleRequest(request, response) {
       return;
     }
     if (request.method === "DELETE") {
+      const selectedPrimary = inputSources.get(applicationId).primaryAdapterId;
+      if (selectedPrimary != null) inputSources.assertCanRemoveAdapter(applicationId, selectedPrimary);
       const result = deleteInputAdapters.run(applicationId);
       respond(response, 200, { deleted: result.changes });
       return;
     }
     if (request.method === "POST") {
       const body = await readJson(request);
-      const supportedFormats = new Set(["xml", "delimited", "columnar", "json"]);
-      const validRows = Array.isArray(body.records) && body.records.length <= 10_000 && body.records.every((record) => record && typeof record === "object" && !Array.isArray(record));
-      const validFields = Array.isArray(body.fields) && body.fields.every((field) => {
-        const name = typeof field === "string" ? field : field?.name;
-        return typeof name === "string" && name.length > 0 && name.length <= 500
-          && (typeof field === "string" || typeof field.isArray === "boolean");
-      });
-      const outputRootPaths = body.format === "xml" ? body.outputRootPaths ?? [] : [];
-      const outputRootPathBase = body.format === "xml" ? body.outputRootPathBase ?? "" : "";
-      const validOutputRootPaths = Array.isArray(outputRootPaths)
-        && outputRootPaths.length <= 5_000
-        && outputRootPaths.every((path) => typeof path === "string" && validOutputRootPath(path));
-      if (typeof body.fileName !== "string" || !body.fileName.trim() || body.fileName.length > 255 || !supportedFormats.has(body.format)) {
-        respond(response, 400, { error: "Provide a file name and a supported input format." });
-        return;
-      }
-      if (!validOutputRootPaths || typeof outputRootPathBase !== "string" || !validOutputRootPath(outputRootPathBase)) {
-        respond(response, 400, { error: "XML root paths must be dot-separated paths of valid element names." });
-        return;
-      }
-      if (!Array.isArray(body.fields) || !body.fields.length) {
-        respond(response, 400, { error: "The uploaded file did not produce any fields." });
-        return;
-      }
-      if (body.fields.length > 500) {
-        respond(response, 413, { error: `The uploaded file produced ${body.fields.length} top-level fields; the limit is 500. Repeated XML elements are stored as array fields and should not count once per item.` });
-        return;
-      }
-      if (!validFields) {
-        respond(response, 400, { error: "Each field must have a name and a valid array indicator." });
-        return;
-      }
-      if (!validRows) {
-        respond(response, 400, { error: "The uploaded file must contain up to 10,000 parsed records." });
-        return;
-      }
-      const timestamp = new Date().toISOString();
-      const result = insertInputAdapter.run(
-        applicationId,
-        body.fileName.trim(),
-        body.format,
-        JSON.stringify(body.fields),
-        JSON.stringify(body.records),
-        JSON.stringify(outputRootPaths),
-        outputRootPathBase,
-        timestamp,
-      );
-      const adapter = database.prepare("SELECT * FROM input_adapters WHERE id = ?").get(result.lastInsertRowid);
+      const adapter = saveInputAdapter(applicationId, body);
       respond(response, 201, serializeInputAdapter(adapter));
       return;
     }
@@ -804,6 +1137,7 @@ async function handleRequest(request, response) {
       respond(response, 404, { error: "Input adapter not found." });
       return;
     }
+    inputSources.assertCanRemoveAdapter(applicationId, adapterId);
     deleteInputAdapter.run(adapterId, applicationId);
     respond(response, 200, { deleted: 1 });
     return;
@@ -854,7 +1188,8 @@ const port = Number(process.env.API_PORT || 3001);
 server.listen(port, "0.0.0.0", () => console.log(`Applications API listening on ${port}; database: ${databasePath}`));
 function shutdown() {
   server.close(() => {
-    stopCopilot().catch((error) => console.error(error)).finally(() => database.close());
+    Promise.all([inputSources.stop(), stopCopilot().catch((error) => console.error(error))])
+      .catch((error) => console.error(error)).finally(() => database.close());
   });
 }
 process.on("SIGINT", shutdown);

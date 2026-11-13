@@ -294,7 +294,7 @@ export async function readInputFile(file, selectedFormat = "") {
     }
     parsed = normalizeRecords(rows);
   } else {
-    throw new Error("Choose XML, Delimited, JSON, or Columnar as the file type.");
+    throw new Error("Unsupported file type. Use XML, CSV, TSV, JSON, Parquet, or Arrow.");
   }
 
   if (parsed.records.length > 10_000) throw new Error(`${file.name} has more than 10,000 rows.`);

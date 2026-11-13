@@ -1,4 +1,5 @@
 .application-workspace .detail-content {
+  width: min(1440px, 100%);
   margin-right: auto;
   margin-left: 0;
 }
@@ -23,28 +24,28 @@
 
 .workspace-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: 180px minmax(0, 1fr);
+  align-items: start;
   gap: 20px;
 }
 
 .workspace-layout .workspace-tabs {
   display: flex;
-  width: 100%;
-  justify-content: flex-start;
+  flex-direction: column;
+  align-items: stretch;
   gap: 4px;
-  overflow-x: auto;
+  overflow: visible;
   margin: 0;
-  padding: 0;
-  border-right: 0;
-  border-bottom: 1px solid var(--line);
+  padding: 0 12px 0 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 0;
 }
 
 .workspace-layout .workspace-tab {
   display: grid;
-  width: auto;
+  width: 100%;
   flex: 0 0 auto;
-  grid-auto-flow: column;
-  grid-template-columns: 17px max-content;
+  grid-template-columns: 17px minmax(0, 1fr);
   align-items: center;
   justify-items: start;
   column-gap: 8px;
@@ -70,12 +71,12 @@
 }
 
 .workspace-layout .workspace-tab.active:after {
-  top: auto;
-  right: 8px;
-  bottom: -1px;
-  left: 8px;
-  width: auto;
-  height: 2px;
+  top: 8px;
+  right: auto;
+  bottom: 8px;
+  left: 0;
+  width: 2px;
+  height: auto;
 }
 
 .workspace-tab-content {
@@ -84,6 +85,44 @@
 
 .workspace-tab-content .workspace-panel {
   padding-top: 0;
+}
+
+.rule-package-actions,
+.rule-lifecycle-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+
+.rule-package-actions {
+  margin-bottom: 16px;
+}
+
+.rule-lifecycle-controls .field {
+  min-width: 120px;
+}
+
+.rule-version-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+
+.rule-version-controls .field {
+  min-width: 180px;
+}
+
+.rule-editor.is-readonly .field input[readonly],
+.rule-editor.is-readonly .field textarea[readonly],
+.rule-editor.is-readonly .rule-letter-tag select,
+.rule-editor.is-readonly .rule-lifecycle-controls select {
+  border-color: #b83e35;
+}
+
+.rule-editor > .rule-actions {
+  align-items: flex-end;
 }
 
 .letter-form {
@@ -168,6 +207,15 @@
     margin-left: 0;
   }
 
+  .workspace-layout {
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .workspace-layout .workspace-tabs {
+    padding-right: 8px;
+  }
+
   .workspace-layout .workspace-tab {
     gap: 7px;
     padding: 10px;
@@ -184,6 +232,15 @@
 }
 
 @media (max-width: 460px) {
+  .rule-editor .field-row.root-letter-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-layout {
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 8px;
+  }
+
   .workspace-layout .workspace-tab {
     gap: 6px;
     padding: 8px;
@@ -202,4 +259,37 @@
     align-items: flex-start;
     flex-direction: column;
   }
+}
+.input-sources {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+}
+
+.input-sources h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.input-sources p {
+  margin: 0;
+}
+
+.source-form {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fbfcf9;
+}
+
+.secondary-rule-fields summary {
+  color: #59635a;
+  font-size: 11px;
+  cursor: pointer;
 }

@@ -39,11 +39,6 @@
   background: #edf3e9;
 }
 
-.field-stack {
-  display: grid;
-  gap: 14px;
-}
-
 .rule-editor .field-row > .field {
   align-self: start;
 }
@@ -55,7 +50,6 @@
 
 .rule-editor,
 .rule-editor .field-row,
-.rule-editor .field-stack,
 .rule-editor .field {
   min-width: 0;
 }
@@ -151,37 +145,6 @@
   width: 100%;
 }
 
-.rule-version-history {
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  color: #59635a;
-  background: #fafbf9;
-  font-size: 11px;
-}
-
-.rule-version-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.rule-version-item span {
-  color: var(--muted);
-  font-size: 10px;
-  height: 280px;
-  min-height: 280px;
-  max-height: 280px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overflow-wrap: anywhere;
-  resize: none;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
 
 .input-field-catalog {
   padding-top: 12px;
