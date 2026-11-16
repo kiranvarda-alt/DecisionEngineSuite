@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { createServer } from "node:net";
 import { DatabaseSync } from "node:sqlite";
 import { once } from "node:events";
+import { randomUUID } from "node:crypto";
 
 async function unusedPort() {
   const server = createServer();
@@ -171,6 +172,180 @@ test("rule approval, regional activation, and package promotion preserve approve
     const approved = await request(source.base, updatePath, "PUT", {
       ...update, approvalStatus: "approved", active: false, expectedVersion: draft.body.version,
       expectedApprovedVersion: draft.body.approvedVersion, expectedActive: draft.body.active,
+    });
+
+    await test("full-history packages filter statuses, copy activation, and reject or rename conflicts atomically", async () => {
+      const dir = mkdtempSync(join(tmpdir(), "decision-full-package-"));
+      const servers = [];
+      try {
+        const source = await startApi(join(dir, "source.sqlite"));
+        servers.push(source);
+        const target = await startApi(join(dir, "target.sqlite"));
+        servers.push(target);
+        const rulesPath = "/api/applications/1/rules";
+        const packagePath = "/api/applications/1/rule-package";
+        const baseRule = {
+          variableName: "result", outputRootPath: "", priority: 1, ruleName: "Initial",
+          description: "Description", ruleJson: { condition: {}, action: {} },
+        };
+        const created = await request(source.base, rulesPath, "POST", { ...baseRule, approvalStatus: "approved", active: true });
+        assert.equal(created.status, 201);
+        const draft = await request(source.base, `/api/rules/${created.body.id}`, "PUT", { ...baseRule, ruleName: "Draft" });
+        assert.equal(draft.body.approvalStatus, "draft");
+        const inactiveApproved = await request(source.base, rulesPath, "POST", {
+          ...baseRule, ruleName: "Inactive approved", priority: 2, approvalStatus: "approved", active: false,
+        });
+        const inactiveDraft = await request(source.base, rulesPath, "POST", {
+          ...baseRule, ruleName: "Inactive draft", priority: 3, approvalStatus: "draft", active: false,
+        });
+        const activeApproved = await request(source.base, rulesPath, "POST", {
+          ...baseRule, ruleName: "Active approved", priority: 4, approvalStatus: "approved", active: true,
+        });
+        assert.deepEqual([inactiveApproved.status, inactiveDraft.status, activeApproved.status], [201, 201, 201]);
+
+        const packageV2 = await request(source.base, `${packagePath}?formatVersion=2`);
+        assert.equal(packageV2.status, 200);
+        assert.equal(packageV2.body.rules.length, 4);
+        assert.deepEqual(packageV2.body.rules[0].versions.map((version) => version.version), [2, 1]);
+        const filtered = await request(source.base, `${packagePath}?formatVersion=2&approval=draft&state=active`);
+        assert.deepEqual(filtered.body.rules.map((rule) => rule.ruleUid), [draft.body.ruleUid]);
+        const inactive = await request(source.base, `${packagePath}?formatVersion=2&approval=approved&state=inactive`);
+        assert.deepEqual(inactive.body.rules.map((rule) => rule.ruleUid), [inactiveApproved.body.ruleUid]);
+        assert.equal((await request(source.base, `${packagePath}?formatVersion=2&approval=bad`)).status, 400);
+        assert.equal((await request(source.base, packagePath)).body.formatVersion, 1);
+
+        const imported = await request(target.base, packagePath, "POST", packageV2.body);
+        assert.equal(imported.status, 200);
+        const importedDraft = imported.body.rules.find((rule) => rule.ruleUid === draft.body.ruleUid);
+        assert.equal(importedDraft.approvalStatus, "draft");
+        assert.equal(importedDraft.approvedVersion, 1);
+        assert.equal(importedDraft.active, true);
+        assert.equal((await request(target.base, "/api/applications/1/active-rules")).body.find((rule) => rule.id === importedDraft.id).ruleName, "Initial");
+        assert.deepEqual((await request(target.base, `/api/rules/${importedDraft.id}/versions`)).body,
+          (await request(source.base, `/api/rules/${draft.body.id}/versions`)).body);
+        const repeated = await request(target.base, packagePath, "POST", packageV2.body);
+        assert.equal(repeated.status, 200);
+        assert.equal(repeated.body.rules.find((rule) => rule.id === importedDraft.id).updatedAt, importedDraft.updatedAt);
+        assert.equal((await request(target.base, `/api/rules/${importedDraft.id}/state`, "PUT", { version: importedDraft.version, active: false })).status, 200);
+        const restoredState = await request(target.base, packagePath, "POST", packageV2.body);
+        assert.equal(restoredState.body.rules.find((rule) => rule.id === importedDraft.id).active, true);
+
+        const invalid = structuredClone(packageV2.body);
+        invalid.rules[2].active = true;
+        assert.equal((await request(target.base, packagePath, "POST", invalid)).status, 400);
+        const local = await request(target.base, `/api/rules/${importedDraft.id}`, "PUT", { ...baseRule, ruleName: "Local edit" });
+        assert.equal(local.status, 200);
+        const historyBefore = (await request(target.base, `/api/rules/${importedDraft.id}/versions`)).body;
+        const rejected = await request(target.base, packagePath, "POST", packageV2.body);
+        assert.equal(rejected.status, 409);
+        assert.deepEqual(rejected.body.conflicts, [{ ruleUid: draft.body.ruleUid, ruleName: "Draft", reason: "history" }]);
+        assert.deepEqual((await request(target.base, `/api/rules/${importedDraft.id}/versions`)).body, historyBefore);
+        const renamed = await request(target.base, packagePath, "POST", {
+          ...packageV2.body, renames: { [draft.body.ruleUid]: "Imported copy" },
+        });
+        assert.equal(renamed.status, 200);
+        const copy = renamed.body.rules.find((rule) => rule.ruleName === "Imported copy");
+        assert.ok(copy);
+        assert.notEqual(copy.ruleUid, draft.body.ruleUid);
+        assert.equal(copy.version, 3);
+        assert.equal(copy.approvedVersion, 1);
+        assert.equal(copy.active, true);
+        assert.deepEqual((await request(target.base, `/api/rules/${importedDraft.id}/versions`)).body, historyBefore);
+        const copyHistory = (await request(target.base, `/api/rules/${copy.id}/versions`)).body;
+        assert.equal(copyHistory[0].ruleName, "Imported copy");
+        assert.deepEqual(copyHistory.slice(1), (await request(source.base, `/api/rules/${draft.body.id}/versions`)).body);
+
+        const targetDuplicate = await request(target.base, rulesPath, "POST", { ...baseRule, ruleName: "Duplicate name" });
+        const sourceDuplicate = await request(source.base, rulesPath, "POST", {
+          ...baseRule, ruleName: "Duplicate name", approvalStatus: "approved", active: true,
+        });
+        const allRules = (await request(source.base, `${packagePath}?formatVersion=2`)).body;
+        const duplicatePackage = { ...allRules, rules: allRules.rules.filter((rule) => rule.ruleUid === sourceDuplicate.body.ruleUid) };
+        const nameConflict = await request(target.base, packagePath, "POST", duplicatePackage);
+        assert.equal(nameConflict.status, 409);
+        assert.deepEqual(nameConflict.body.conflicts, [{ ruleUid: sourceDuplicate.body.ruleUid, ruleName: "Duplicate name", reason: "name" }]);
+        const nameResolved = await request(target.base, packagePath, "POST", {
+          ...duplicatePackage, renames: { [sourceDuplicate.body.ruleUid]: "Separate approved copy" },
+        });
+        assert.equal(nameResolved.status, 200);
+        assert.ok(nameResolved.body.rules.some((rule) => rule.id === targetDuplicate.body.id && rule.ruleName === "Duplicate name"));
+        const approvedCopy = nameResolved.body.rules.find((rule) => rule.ruleName === "Separate approved copy");
+        assert.equal(approvedCopy.approvedVersion, approvedCopy.version);
+        assert.equal(approvedCopy.active, true);
+
+        const time = new Date().toISOString();
+        const bulk = {
+          format: "decision-engine-rules", formatVersion: 2, sourceApplication: "Bulk",
+          rules: Array.from({ length: 1001 }, (_, index) => ({
+            ruleUid: randomUUID(), version: 1, approvedVersion: null, active: false, createdAt: time,
+            versions: [{
+              version: 1, variableName: "result", outputRootPath: "", priority: 1,
+              ruleName: `Bulk ${index}`, letterCode: "", description: "Description",
+              ruleJson: { condition: {}, action: {} }, createdAt: time, letter: null,
+            }],
+          })),
+        };
+        assert.equal((await request(source.base, packagePath, "POST", bulk)).status, 200);
+        const exportedBulk = (await request(source.base, `${packagePath}?formatVersion=2&approval=draft&state=inactive`)).body;
+        const ids = new Set(bulk.rules.map((rule) => rule.ruleUid));
+        exportedBulk.rules = exportedBulk.rules.filter((rule) => ids.has(rule.ruleUid));
+        assert.equal(exportedBulk.rules.length, 1001);
+        const importedBulk = await request(target.base, packagePath, "POST", exportedBulk);
+        assert.equal(importedBulk.status, 200);
+        assert.equal(importedBulk.body.rules.filter((rule) => ids.has(rule.ruleUid)).length, 1001);
+
+        assert.equal(packageV2.body.application.name, "Figma");
+        assert.equal(packageV2.body.application.category, "Design");
+        const applicationInput = { ...packageV2.body.application, name: "Figma" };
+        const appRequest = { workspaceId: 1, application: applicationInput, package: packageV2.body };
+        const existingName = await request(target.base, "/api/import-application", "POST", appRequest);
+        assert.equal(existingName.status, 409);
+        assert.equal(existingName.body.applicationConflict, true);
+
+        const duplicateRules = structuredClone(packageV2.body);
+        duplicateRules.rules[1].versions.find((version) => version.version === duplicateRules.rules[1].version).ruleName = "Draft";
+        const duplicateRequest = {
+          workspaceId: 1, application: { ...applicationInput, name: "Imported application" }, package: duplicateRules,
+        };
+        const duplicateResponse = await request(target.base, "/api/import-application", "POST", duplicateRequest);
+        assert.equal(duplicateResponse.status, 409);
+        assert.equal(duplicateResponse.body.conflicts[0].reason, "name");
+        assert.ok(!(await request(target.base, "/api/applications")).body.some((item) => item.name === "Imported application"));
+        const duplicateUid = duplicateResponse.body.conflicts[0].ruleUid;
+        const newApp = await request(target.base, "/api/import-application", "POST", {
+          ...duplicateRequest, renames: { [duplicateUid]: "Renamed rule" },
+        });
+        assert.equal(newApp.status, 201);
+        assert.equal(newApp.body.application.name, "Imported application");
+        assert.equal(newApp.body.application.category, "Design");
+        assert.equal(newApp.body.rules.length, 4);
+        assert.equal(newApp.body.rules.find((rule) => rule.ruleUid === draft.body.ruleUid).active, true);
+        assert.ok(newApp.body.rules.some((rule) => rule.ruleName === "Renamed rule"));
+        assert.equal((await request(target.base, `/api/applications/${newApp.body.application.id}/active-rules`)).status, 200);
+
+        const invalidApp = await request(target.base, "/api/import-application", "POST", {
+          ...appRequest, application: { ...applicationInput, name: "Must roll back" },
+          package: { ...packageV2.body, rules: [] },
+        });
+        assert.equal(invalidApp.status, 400);
+        assert.ok(!(await request(target.base, "/api/applications")).body.some((item) => item.name === "Must roll back"));
+
+        const legacyPackage = (await request(source.base, packagePath)).body;
+        const legacyApp = await request(target.base, "/api/import-application", "POST", {
+          workspaceId: 1, application: { name: "Legacy imported", category: "Other", status: "Active" },
+          package: legacyPackage,
+        });
+        assert.equal(legacyApp.status, 201);
+        assert.ok(legacyApp.body.rules.every((rule) => rule.approvalStatus === "approved" && !rule.active));
+      } finally {
+        for (const { child } of servers) {
+          if (child.exitCode === null) {
+            child.kill("SIGTERM");
+            await once(child, "exit");
+          }
+        }
+        rmSync(dir, { recursive: true, force: true });
+      }
     });
     assert.equal(approved.status, 200);
     assert.equal(approved.body.approvalStatus, "approved");

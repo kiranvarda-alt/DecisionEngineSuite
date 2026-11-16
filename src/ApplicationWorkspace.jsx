@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { exportProcessedXml, exportRecords, getXmlRootPathSuggestions, readInputFile } from "./adapters.js";
 import { isValidDateFormat, processRules } from "./ruleEngine.js";
-import RuleImporter from "./RuleImporter.jsx";
 import InputSources from "./InputSources.jsx";
 import { filterRulesByLetter, NO_LETTER_FILTER } from "./ruleFilters.js";
 import "./application-navigation.css";
@@ -10,7 +9,6 @@ const tabs = [
   { id: "rules", label: "Rules", icon: "rules" },
   { id: "input", label: "Input adapters", icon: "input" },
   { id: "output", label: "Output adapters", icon: "output" },
-  { id: "importer", label: "Importer", icon: "importer" },
   { id: "configuration", label: "Configuration", icon: "configuration" },
 ];
 
@@ -19,7 +17,6 @@ function WorkspaceTabIcon({ name }) {
     rules: <><path d="M5 6h14M5 12h14M5 18h14" /><circle cx="8" cy="6" r="1.5" fill="currentColor" /><circle cx="15" cy="12" r="1.5" fill="currentColor" /><circle cx="10" cy="18" r="1.5" fill="currentColor" /></>,
     input: <><path d="M12 15V3m0 0L7 8m5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></>,
     output: <><path d="M12 9v12m0 0 5-5m-5 5-5-5" /><path d="M5 11V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6" /></>,
-    importer: <><path d="M4 8h13m0 0-3-3m3 3-3 3M20 16H7m0 0 3-3m-3 3 3 3" /></>,
     configuration: <><path d="m10.3 3.6.4-1.1h2.6l.4 1.1a2 2 0 0 0 2.8 1.2l1.1-.5 1.8 1.8-.5 1.1a2 2 0 0 0 1.2 2.8l1.1.4v2.6l-1.1.4a2 2 0 0 0-1.2 2.8l.5 1.1-1.8 1.8-1.1-.5a2 2 0 0 0-2.8 1.2l-.4 1.1h-2.6l-.4-1.1a2 2 0 0 0-2.8-1.2l-1.1.5-1.8-1.8.5-1.1a2 2 0 0 0-1.2-2.8L2.8 13V10.4l1.1-.4a2 2 0 0 0 1.2-2.8l-.5-1.1 1.8-1.8 1.1.5a2 2 0 0 0 2.8-1.2Z" /><circle cx="12" cy="11.7" r="3" /></>,
   };
   return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
@@ -696,13 +693,6 @@ function ApplicationWorkspace({ applicationId }) {
     }
   }
 
-  function applyImportedRules(result) {
-    chooseMode("new", true);
-    setRules(sortRulesByPriority(result.rules));
-    setLetters(result.letters);
-    setPriority(nextRulePriority(result.rules));
-  }
-
   function applyPrimarySource(result, file, parsed) {
     setInputSources(result);
     if (result.sample) setAdapters((items) => [result.sample, ...items]);
@@ -859,7 +849,6 @@ function ApplicationWorkspace({ applicationId }) {
         <div className="panel-heading"><div><h2>Output adapters</h2><p>Download the input records with the rule result field added.</p></div><span className="saved-count">{outputRecords.length.toLocaleString()} rows</span></div>
         <div className="output-form"><label className="field">Output format<select value={outputFormat} onChange={(event) => setOutputFormat(event.target.value)}><option value="json">JSON</option><option value="delimited">Delimited (CSV)</option><option value="xml">XML</option><option value="columnar">Columnar (Arrow IPC)</option></select></label><div className="output-summary"><span>Processed input</span><strong>{processedRecords ? `${testFile?.fileName ?? "XML test file"} · ${outputRecords.length.toLocaleString()} rows` : "Rule not yet validated"}</strong></div><button className="button-primary" type="button" onClick={generateOutput} disabled={!processedRecords?.length}>Generate output file</button>{!processedRecords && <p className="muted-copy">Upload an XML test file and validate the rule before generating output.</p>}</div>
       </section>}
-      {activeTab === "importer" && <RuleImporter application={application} applicationFileName={safeFileName(application.name)} busy={busy || converting || testing} setBusy={setBusy} onImported={applyImportedRules} onMessage={setMessage} />}
       {activeTab === "configuration" && <section className="workspace-panel" role="tabpanel">
         <div className="panel-heading"><div><h2>Letter configuration</h2><p>Create letter names and codes to tag this application’s rules.</p></div><span className="saved-count">{letters.length} configured</span></div>
         <form className="letter-form" onSubmit={addLetter}>

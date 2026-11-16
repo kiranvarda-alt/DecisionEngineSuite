@@ -6,12 +6,14 @@ import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { convertRuleWithCopilot, explainRuleError, stopCopilot } from "./copilot.js";
 import { createInputSources } from "./input-sources.js";
+import { createRulePackagesV2 } from "./rule-packages-v2.js";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const databasePath = process.env.DATABASE_PATH || join(root, "data", "applications.sqlite");
 mkdirSync(dirname(databasePath), { recursive: true });
 const database = new DatabaseSync(databasePath);
 database.exec("PRAGMA foreign_keys = ON");
+database.exec("PRAGMA busy_timeout = 10000");
 
 database.exec(`
   CREATE TABLE IF NOT EXISTS applications (
@@ -351,6 +353,12 @@ function validLetterCode(code) {
   return /^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(code);
 }
 
+const rulePackagesV2 = createRulePackagesV2(database, {
+  listRules, findRuleByUid, listRuleVersions, findApplicationLetter,
+  insertApplicationLetter, insertRule, updateRule, insertRuleVersion, serializeRule, serializeRuleVersion,
+  serializeApplicationLetter, listApplicationLetters, validOutputRootPath, validRulePriority, validLetterCode,
+});
+
 function describeInputFields(records) {
   const descriptors = new Map();
 
@@ -445,6 +453,56 @@ async function handleRequest(request, response) {
   const url = new URL(request.url, "http://localhost");
   if (url.pathname === "/api/health" && request.method === "GET") {
     respond(response, 200, { status: "ok" });
+    return;
+  }
+  if (url.pathname === "/api/import-application" && request.method === "POST") {
+    const body = await readJson(request);
+    const details = body?.application;
+    const name = typeof details?.name === "string" ? details.name.trim() : "";
+    const category = typeof details?.category === "string" ? details.category.trim() : "";
+    const status = details?.status;
+    const workspaceId = body?.workspaceId;
+    if (!Number.isSafeInteger(workspaceId) || !findWorkspace.get(workspaceId)
+      || !name || name.length > 100 || !category || category.length > 60 || !validStatus(status)
+      || (details.metadata !== undefined && (!details.metadata || typeof details.metadata !== "object" || Array.isArray(details.metadata)))) {
+      respond(response, 400, { error: "Provide a valid workspace, application name, category, status, and metadata." });
+      return;
+    }
+    let rulePackage = body.package;
+    if (rulePackage?.formatVersion === 1 && Array.isArray(rulePackage.rules)) {
+      rulePackage = {
+        ...rulePackage,
+        formatVersion: 2,
+        rules: rulePackage.rules.map((rule) => ({
+          ruleUid: rule?.ruleUid, version: rule?.version, approvedVersion: rule?.version,
+          active: false, createdAt: rule?.createdAt, versions: [rule],
+        })),
+      };
+    }
+    if (!rulePackage || typeof rulePackage !== "object" || Array.isArray(rulePackage)) {
+      respond(response, 400, { error: "Choose a valid rule package." });
+      return;
+    }
+    const metadata = {
+      owner: "Connected application", icon: name.slice(0, 2).toUpperCase(), color: "green", members: 0,
+      ...details.metadata,
+    };
+    if (name !== rulePackage.sourceApplication) metadata.icon = name.slice(0, 2).toUpperCase();
+    const timestamp = new Date().toISOString();
+    database.exec("BEGIN IMMEDIATE");
+    try {
+      if (database.prepare("SELECT id FROM applications WHERE name = ?").get(name)) {
+        throw Object.assign(new Error("An application with that name already exists."), { status: 409, applicationConflict: true });
+      }
+      const result = insertApplication.run(name, category, status, JSON.stringify(metadata), timestamp, timestamp, workspaceId);
+      const imported = rulePackagesV2.importPackage(result.lastInsertRowid, { ...rulePackage, renames: body.renames ?? {} }, { withinTransaction: true });
+      const application = serialize(findApplication.get(result.lastInsertRowid));
+      database.exec("COMMIT");
+      respond(response, 201, { application, ...imported });
+    } catch (error) {
+      database.exec("ROLLBACK");
+      throw error;
+    }
     return;
   }
   const convertRuleRoute = url.pathname.match(/^\/api\/applications\/(\d+)\/convert-rule$/);
@@ -672,6 +730,10 @@ async function handleRequest(request, response) {
       return;
     }
     if (request.method === "GET") {
+      if (url.searchParams.get("formatVersion") === "2") {
+        respond(response, 200, rulePackagesV2.exportPackage(applicationId, application, url.searchParams));
+        return;
+      }
       const rules = listRules.all(applicationId).filter((rule) => rule.approved_version != null).map((rule) => {
         const version = findRuleVersion.get(rule.id, rule.approved_version);
         if (!version) throw new Error(`Approved version of rule ${rule.id} is missing.`);
@@ -688,6 +750,10 @@ async function handleRequest(request, response) {
     }
     if (request.method === "POST") {
       const body = await readJson(request);
+      if (body?.formatVersion === 2) {
+        respond(response, 200, rulePackagesV2.importPackage(applicationId, body));
+        return;
+      }
       if (!body || typeof body !== "object" || Array.isArray(body) || body.format !== "decision-engine-rules" || body.formatVersion !== 1
         || typeof body.sourceApplication !== "string" || !body.sourceApplication.trim() || body.sourceApplication.length > 100
         || !Array.isArray(body.rules) || !body.rules.length || body.rules.length > 1000) {
@@ -1179,7 +1245,11 @@ async function handleRequest(request, response) {
 
 const server = createServer((request, response) => {
   handleRequest(request, response).catch((error) => {
-    respond(response, error.status ?? 500, { error: error.status ? error.message : "Internal server error." });
+    respond(response, error.status ?? 500, {
+      error: error.status ? error.message : "Internal server error.",
+      ...(error.conflicts ? { conflicts: error.conflicts } : {}),
+      ...(error.applicationConflict ? { applicationConflict: true } : {}),
+    });
     if (!error.status) console.error(error);
   });
 });

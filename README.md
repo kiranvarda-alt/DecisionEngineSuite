@@ -9,6 +9,26 @@ npm install
 npm run dev
 ```
 
+### Incremental Python migration
+
+The default command continues to use the Node.js API. To try the first migration
+step, install Python 3.11 or newer and start the hybrid development server
+(the commands below are for Linux/macOS):
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+npm run dev:python
+```
+
+In this mode, workspace and application listing, creation, and editing, active
+rule listing, and rule version history use FastAPI. All other API routes
+continue to use Node.js. Both use the same SQLite database. FastAPI
+listens on `127.0.0.1:3002` (set `PYTHON_API_PORT` to change it); Vite routes
+the workspace requests to it and all remaining requests to Node.js. Keep both
+servers running. Use `npm run test:python` for the migration integration tests.
+The migration does not itself guarantee faster responses.
+
 Workspaces, applications, rules, and adapter data are stored in `data/applications.sqlite`. The database is created and seeded with the initial applications in the `Northstar Studio` workspace the first time the API starts. Existing databases migrate their applications into that workspace without changing application IDs. Workspace and application names, status, category, and JSON metadata persist across restarts.
 
 Add or rename workspaces from the sidebar, then add, rename, and manage applications within the selected workspace. Selecting an application opens its rules and adapter workspace in the same window. Decision rules and imported adapter schemas and rows are stored in SQLite alongside the application. Sample files support XML, CSV/TSV, JSON, Parquet, and Arrow (5 MB and 10,000 rows maximum per file). Output adapters generate JSON, CSV, XML, and Arrow IPC downloads.
@@ -31,7 +51,7 @@ Only direct file names in that directory are accepted, not paths or symbolic lin
 
 Secondary fields appear under the rule description as `secondary.SourceName.field` and are included in conversion suggestions. This is configuration and caching only: the API does not accept live primary data, and secondary lookups are **not implemented** in rule validation or execution. Rules referring to these fields cannot be validated yet.
 
-In an application workspace, use the left sidebar to switch between Rules, Input adapters, Output adapters, Importer, and Configuration.
+In an application workspace, use the left sidebar to switch between Rules, Input adapters, Output adapters, and Configuration.
 
 Maximum and minimum rules compare all values for the selected field across the uploaded XML; recognized date values are compared chronologically. Set an optional XML root path below the new field name to choose where that field is added. XML root-path suggestions come from the loaded XML input adapter and remain available after reloading the application; upload an XML sample through **Input adapters** to populate them. XML adapters uploaded before root-path metadata was added must be re-uploaded once. Type an element name such as `DocumentData` or `LeavePeriod`, then choose its full XML path from the suggestions, just as with the rule-description field suggestions. Paths use dots or backslashes between elements, and tags such as `<LeavePeriod>` are accepted. Paths at or below repeated XML record elements are suggested; the full path is used for insertion, and a mismatch between insertion points and processed records is reported rather than silently placing the result elsewhere. The selected path is saved with the rule. Upload XML to test a rule separately when you want to validate it and download an updated copy. For `DocumentGenerationEngineDataStructure` XML, a top-level `<Recipients>` element is nested under `DocumentGenerationData` during export; export reports an error if both locations already contain `Recipients`.
 
@@ -45,7 +65,13 @@ Each application has a Configuration tab for adding letter names and unique code
 
 Rules have separate approval status and regional activation state. Existing and newly created rules start as draft and inactive. Choose status and state when creating or editing a draft and save them together with the rule. A rule can only be active if it has an approved version. Creating a draft retains the previously approved version, which remains active if the rule is active. Testing can still run draft and inactive rules. Historical approval status is shown as "Not recorded" when it cannot be determined; activation state is regional and applies to the rule rather than to individual versions.
 
-Use **Importer** to export the latest approved version of each rule, including priority, rule name, XML path, JSON, description, and letter code and name. Import that package into the corresponding application in a higher region. New imported rules start inactive; matching rules are updated while retaining the target region's activation state. Imports can replace local drafts, and conflicting letter names for the same code are rejected. Matching uses a stable rule identifier, not the rule name; independently created rules will not be matched automatically. Re-importing the same approved content does not overwrite a local draft.
+Use **Importer** in the main workspace sidebar to select an application and export or import its rules. Select one or both approval statuses (Draft, Approved) and one or both activation states (Active, Inactive); both filters must match the rule's latest status and regional state. Each selected rule includes all available version history and its approved-version pointer, even when its latest version is a draft. History does not record approval changes for older versions, and deleted historical letter names cannot be recovered.
+
+Packages must be 10 MB or smaller. If a package is too large, export smaller selections by status and activation state.
+
+Import into an existing application in the selected workspace. Version 2 packages copy the source activation state, so imported rules may become active immediately. Matching uses a stable rule identifier, not the rule name. If matching histories differ or an incoming rule's name conflicts with another rule, the import is rejected without changing anything; enter a new name when prompted to import the source as a separate rule, or cancel the import. The renamed copy retains the original history and adds a renamed version; older approved versions retain their original names. Both the existing rule and the renamed copy may be active. Conflicting letter names for the same code are rejected. Re-importing an unchanged, non-conflicting package does not create new versions.
+
+Legacy version 1 packages remain importable: they contain approved versions only, do not include activation states or full history, keep the target activation state, and create new rules inactive. Select both activation states to import them. Matching legacy imports may replace local drafts.
 
 The API endpoint `/api/applications/{id}/active-rules` returns only active approved versions, ordered by their approved priorities. The application currently provides testing and this endpoint, not a separate production rule-execution service. Approval and package import are not security controls: user authentication, authorization, and package authenticity checks are not yet implemented, so only trusted users and packages should be allowed access.
 

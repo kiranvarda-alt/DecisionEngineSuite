@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm:server\" \"vite --host 0.0.0.0\"",
+    "dev:python": "concurrently -k -n api,python,web \"npm:server\" \"npm:python-server\" \"vite --host 0.0.0.0 --mode python\"",
     "server": "node server/index.js",
+    "python-server": ".venv/bin/python -m server_python",
     "build": "vite build",
     "test": "node --test",
+    "test:python": ".venv/bin/python -m unittest discover -s test -p 'test_*.py'",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {

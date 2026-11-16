@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import RuleImporter from "./RuleImporter.jsx";
 
 const ApplicationWorkspace = lazy(() => import("./ApplicationWorkspace.jsx"));
 
@@ -15,6 +16,7 @@ function Icon({ name, size = 17 }) {
     orbit: <path d="M4 13.2 9.2 5l2.7 5.2L20 7l-5.3 12-3-5.3L4 13.2Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />,
     applications: <><rect x="4" y="4" width="6.5" height="6.5" rx="1.4" stroke="currentColor" strokeWidth="1.7" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" stroke="currentColor" strokeWidth="1.7" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" stroke="currentColor" strokeWidth="1.7" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" stroke="currentColor" strokeWidth="1.7" /></>,
     groups: <path d="M16 20v-1.6a3.4 3.4 0 0 0-3.4-3.4H7.4A3.4 3.4 0 0 0 4 18.4V20m12-13.7a3.1 3.1 0 0 1 0 6M20 20v-1.6a3.4 3.4 0 0 0-2.6-3.3M10 12a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />,
+    importer: <path d="M4 8h13m0 0-3-3m3 3-3 3M20 16H7m0 0 3-3m-3 3 3 3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />,
     help: <><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" /><path d="M9.6 9a2.5 2.5 0 1 1 4.1 1.9c-1.1.9-1.7 1.3-1.7 2.6m0 3h.01" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></>,
     chevron: <path d="m7 10 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />,
     search: <><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.7" /><path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></>,
@@ -31,7 +33,7 @@ function Icon({ name, size = 17 }) {
 }
 
 function Sidebar({ view, setView, applicationCount, groupCount, workspaces, workspaceId, onSelectWorkspace, onAddWorkspace, onRenameWorkspace }) {
-  const links = [{ id: "applications", label: "Applications", count: applicationCount }, { id: "groups", label: "Access Groups", count: groupCount }];
+  const links = [{ id: "applications", label: "Applications", count: applicationCount }, { id: "groups", label: "Access Groups", count: groupCount }, { id: "importer", label: "Importer" }];
   return (
     <aside className="sidebar">
       <div className="brand"><span className="brand-mark"><Icon name="orbit" size={19} /></span><span>Decision Engine Suite</span></div>
@@ -39,7 +41,7 @@ function Sidebar({ view, setView, applicationCount, groupCount, workspaces, work
       <div className="workspace-select-wrap"><span className="workspace-avatar">{workspaces.find((workspace) => workspace.id === workspaceId)?.name.slice(0, 1).toUpperCase() ?? "W"}</span><select className="workspace-select" value={workspaceId ?? ""} onChange={(event) => onSelectWorkspace(Number(event.target.value))} aria-label="Select workspace">{workspaces.map((workspace) => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}</select><button className="workspace-edit" type="button" title="Rename workspace" aria-label="Rename workspace" disabled={!workspaceId} onClick={onRenameWorkspace}><Icon name="edit" size={14} /></button></div>
       <button className="workspace-add" type="button" onClick={onAddWorkspace}><Icon name="add" size={13} />Add workspace</button>
       <div className="nav-label">Manage</div>
-      <nav aria-label="Workspace management">{links.map((link) => <button className={`nav-link${view === link.id ? " active" : ""}`} key={link.id} type="button" aria-current={view === link.id ? "page" : undefined} onClick={() => setView(link.id)}><Icon name={link.id} /><span>{link.label}</span><span className="nav-count">{String(link.count).padStart(2, "0")}</span></button>)}</nav>
+      <nav aria-label="Workspace management">{links.map((link) => <button className={`nav-link${view === link.id ? " active" : ""}`} key={link.id} type="button" aria-current={view === link.id ? "page" : undefined} onClick={() => setView(link.id)}><Icon name={link.id} /><span>{link.label}</span>{link.count != null && <span className="nav-count">{String(link.count).padStart(2, "0")}</span>}</button>)}</nav>
       <div className="sidebar-bottom"><div className="help-link"><Icon name="help" size={16} />Help &amp; support</div><div className="profile"><span className="profile-avatar">JL</span><div className="profile-info"><div className="profile-name">Jordan Lee</div><div className="profile-email">jordan@northstar.studio</div></div><Icon name="more" size={15} /></div></div>
     </aside>
   );
@@ -99,6 +101,7 @@ function ApplicationsDashboard() {
   const [renamingApplication, setRenamingApplication] = useState(null);
   const [applicationsLoading, setApplicationsLoading] = useState(true);
   const [applicationsError, setApplicationsError] = useState("");
+  const [applicationsRevision, setApplicationsRevision] = useState(0);
   const [view, setView] = useState("applications");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
@@ -109,6 +112,7 @@ function ApplicationsDashboard() {
   const applicationNameDialogRef = useRef(null);
   const currentWorkspace = workspaces.find((workspace) => workspace.id === workspaceId) ?? null;
   const isApplications = view === "applications";
+  const viewTitle = isApplications ? "Applications" : view === "importer" ? "Importer" : "Access Groups";
   const data = isApplications ? applications : groups;
   const activeCount = applications.filter((item) => item.status === "Active").length;
   const filteredItems = data.filter((item) => {
@@ -169,7 +173,7 @@ function ApplicationsDashboard() {
         if (active) setApplicationsLoading(false);
       });
     return () => { active = false; };
-  }, [workspaceId]);
+  }, [workspaceId, applicationsRevision]);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -273,15 +277,17 @@ function ApplicationsDashboard() {
   }
 
   return <div className="shell">
-    <Sidebar view={view} setView={changeView} applicationCount={applications.length} groupCount={groups.length} workspaces={workspaces} workspaceId={workspaceId} onSelectWorkspace={(id) => { setWorkspaceId(id); setQuery(""); setFilter("all"); }} onAddWorkspace={() => openWorkspaceDialog("create")} onRenameWorkspace={() => openWorkspaceDialog("rename")} />
+    <Sidebar view={view} setView={changeView} applicationCount={applications.length} groupCount={groups.length} workspaces={workspaces} workspaceId={workspaceId} onSelectWorkspace={(id) => { if (id !== workspaceId) { setApplications([]); setApplicationsLoading(true); } setWorkspaceId(id); setQuery(""); setFilter("all"); }} onAddWorkspace={() => openWorkspaceDialog("create")} onRenameWorkspace={() => openWorkspaceDialog("rename")} />
     <main className="main">
-      <header className="topbar"><div className="breadcrumbs"><span>{currentWorkspace?.name ?? "Workspace"}</span><span>/</span><strong>{isApplications ? "Applications" : "Access Groups"}</strong></div><div className="top-actions"><span className="environment"><span className="environment-dot" />All systems normal</span><button className="icon-button" type="button" aria-label="Notifications" title="Notifications"><Icon name="notification" /></button></div></header>
+      <header className="topbar"><div className="breadcrumbs"><span>{currentWorkspace?.name ?? "Workspace"}</span><span>/</span><strong>{viewTitle}</strong></div><div className="top-actions"><span className="environment"><span className="environment-dot" />All systems normal</span><button className="icon-button" type="button" aria-label="Notifications" title="Notifications"><Icon name="notification" /></button></div></header>
       <section className="content" aria-labelledby="page-title">
+        {view === "importer" ? <RuleImporter key={workspaceId} applications={applications} workspaceId={workspaceId} workspaceName={currentWorkspace?.name} loading={applicationsLoading} applicationsError={applicationsError} onImported={() => setApplicationsRevision((value) => value + 1)} /> : <>
         <div className="page-heading"><div><div className="eyebrow">Workspace settings</div><h1 id="page-title">{isApplications ? "Applications" : "Access Groups"}</h1><p className="subtitle">{isApplications ? "Manage connected apps and their access to your workspace." : "Organize people and control what they can access."}</p></div><button className="button-primary" type="button" onClick={() => dialogRef.current?.showModal()}><Icon name="add" size={15} />{isApplications ? "Add application" : "Create group"}</button></div>
         {isApplications && <div className="stats"><div className="stat"><div className="stat-label">Connected applications</div><div className="stat-row"><span className="stat-value">{String(applications.length).padStart(2, "0")}</span><span className="stat-note good">All up to date</span></div></div><div className="stat"><div className="stat-label">Active this month</div><div className="stat-row"><span className="stat-value">{String(activeCount).padStart(2, "0")}</span><span className="stat-note">of {String(applications.length).padStart(2, "0")} applications</span></div></div><div className="stat"><div className="stat-label">Pending review</div><div className="stat-row"><span className="stat-value">{String(applications.length - activeCount).padStart(2, "0")}</span><span className="stat-note">Needs your attention</span></div></div></div>}
         <div className="toolbar"><label className="search"><Icon name="search" size={15} /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${isApplications ? "applications" : "access groups"}...`} aria-label={`Search ${isApplications ? "applications" : "access groups"}`} /></label><div className="toolbar-actions"><label className="button-secondary filter-control"><Icon name="filter" size={14} /><select aria-label="Filter results" value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">Filter</option>{isApplications ? <><option value="active">Active</option><option value="pending">Pending</option></> : <option value="5">5+ members</option>}</select></label><button className="button-secondary" type="button" aria-pressed={sortNewest} onClick={() => { setSortNewest((value) => !value); setToast(sortNewest ? "Sort order reset" : "Sorted by recent activity"); }}><Icon name="sort" size={14} />Sort</button></div></div>
         {isApplications && applicationsError && <p className="load-error" role="alert">{applicationsError}</p>}
         <div className="table-wrap"><table><thead><tr>{headings.map((heading) => <th key={heading}>{heading}</th>)}<th><span className="visually-hidden">Actions</span></th></tr></thead><tbody>{isApplications && applicationsLoading ? <tr><td colSpan="6"><div className="empty-state">Loading applications...</div></td></tr> : visibleItems.length ? visibleItems.map((item) => isApplications ? <ApplicationRow key={item.id} item={item} onRename={setRenamingApplication} onStatusChange={changeApplicationStatus} onOpen={(id) => window.location.assign(`/?applicationId=${id}`)} /> : <GroupRow key={item.name} item={item} onMore={(name) => setToast(`Actions for ${name} are ready`)} />) : <tr><td colSpan="6"><div className="empty-state">No {isApplications ? "applications" : "access groups"} match your search.</div></td></tr>}</tbody></table><div className="table-footer"><span>Showing {visibleItems.length} of {data.length} {isApplications ? "applications" : "groups"}</span><div className="pagination"><button className="page-button" type="button" aria-label="Previous page" disabled>‹</button><button className="page-button current" type="button" aria-current="page">1</button><button className="page-button" type="button" aria-label="Next page" disabled>›</button></div></div></div>
+        </>}
       </section>
     </main>
     <CreateDialog dialogRef={dialogRef} view={view} onCreate={createItem} />
