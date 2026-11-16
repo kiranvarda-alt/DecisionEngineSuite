@@ -171,6 +171,62 @@
   gap: 9px;
 }
 
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.row-action.delete-action {
+  color: #a14634;
+}
+
+.row-action.delete-action:hover {
+  background: #fff2ef;
+}
+
+.row-action:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.delete-confirmation {
+  margin: 0;
+  padding: 18px 21px;
+  color: #59635a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.delete-confirmation strong {
+  color: #303930;
+}
+
+.button-danger {
+  display: inline-flex;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 1px solid #a14634;
+  border-radius: 5px;
+  color: #fff;
+  background: #a14634;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button-danger:hover {
+  border-color: #893a2d;
+  background: #893a2d;
+}
+
+.button-danger:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
 .adapter-item-actions {
   flex: 0 0 auto;
 }

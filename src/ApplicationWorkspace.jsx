@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { exportProcessedXml, exportRecords, getXmlRootPathSuggestions, readInputFile } from "./adapters.js";
+import { exportProcessedXml, getXmlRootPathSuggestions, readInputFile } from "./adapters.js";
 import { isValidDateFormat, processRules } from "./ruleEngine.js";
+import { containsSecondaryReference } from "./execution.js";
+import ExecutionTab from "./ExecutionTab.jsx";
 import InputSources from "./InputSources.jsx";
+import OutputAdapters from "./OutputAdapters.jsx";
 import { filterRulesByLetter, NO_LETTER_FILTER } from "./ruleFilters.js";
 import "./application-navigation.css";
 
 const tabs = [
   { id: "rules", label: "Rules", icon: "rules" },
+  { id: "execute", label: "Execute", icon: "execute" },
   { id: "input", label: "Input adapters", icon: "input" },
   { id: "output", label: "Output adapters", icon: "output" },
   { id: "configuration", label: "Configuration", icon: "configuration" },
@@ -15,15 +19,12 @@ const tabs = [
 function WorkspaceTabIcon({ name }) {
   const paths = {
     rules: <><path d="M5 6h14M5 12h14M5 18h14" /><circle cx="8" cy="6" r="1.5" fill="currentColor" /><circle cx="15" cy="12" r="1.5" fill="currentColor" /><circle cx="10" cy="18" r="1.5" fill="currentColor" /></>,
+    execute: <path d="m8 5 11 7-11 7z" />,
     input: <><path d="M12 15V3m0 0L7 8m5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></>,
     output: <><path d="M12 9v12m0 0 5-5m-5 5-5-5" /><path d="M5 11V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6" /></>,
     configuration: <><path d="m10.3 3.6.4-1.1h2.6l.4 1.1a2 2 0 0 0 2.8 1.2l1.1-.5 1.8 1.8-.5 1.1a2 2 0 0 0 1.2 2.8l1.1.4v2.6l-1.1.4a2 2 0 0 0-1.2 2.8l.5 1.1-1.8 1.8-1.1-.5a2 2 0 0 0-2.8 1.2l-.4 1.1h-2.6l-.4-1.1a2 2 0 0 0-2.8-1.2l-1.1.5-1.8-1.8.5-1.1a2 2 0 0 0-1.2-2.8L2.8 13V10.4l1.1-.4a2 2 0 0 0 1.2-2.8l-.5-1.1 1.8-1.8 1.1.5a2 2 0 0 0 2.8-1.2Z" /><circle cx="12" cy="11.7" r="3" /></>,
   };
   return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
-}
-
-function safeFileName(value) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "application";
 }
 
 function needsDateFormat(description, fields) {
@@ -53,14 +54,6 @@ function normalizeXmlRootPath(value) {
     const tag = part.match(/^<([^<>]+)>(\[\*\])?$/);
     return tag ? `${tag[1]}${tag[2] ?? ""}` : part;
   }).join(".");
-}
-
-function containsSecondaryReference(value) {
-  if (!value || typeof value !== "object") return false;
-  if (Array.isArray(value)) return value.some(containsSecondaryReference);
-  return Object.entries(value).some(([key, item]) =>
-    ((key === "field" || key === "variable") && typeof item === "string" && item.startsWith("secondary."))
-    || containsSecondaryReference(item));
 }
 
 function ApplicationWorkspace({ applicationId }) {
@@ -96,12 +89,12 @@ function ApplicationWorkspace({ applicationId }) {
   const [jsonRule, setJsonRule] = useState("");
   const [showJson, setShowJson] = useState(false);
   const [testFile, setTestFile] = useState(null);
-  const [outputFormat, setOutputFormat] = useState("json");
   const [validation, setValidation] = useState(null);
   const [processedRecords, setProcessedRecords] = useState(null);
   const [processedPreview, setProcessedPreview] = useState(null);
   const records = useMemo(() => adapters.flatMap((adapter) => adapter.records), [adapters]);
   const outputRecords = processedRecords ?? records;
+  const primaryAdapter = adapters.find((adapter) => adapter.id === inputSources?.primaryAdapterId);
   const inputFields = useMemo(() => [...new Set(adapters.flatMap((adapter) => adapter.fields.map((field) => typeof field === "string" ? field : field.name)))].sort(), [adapters]);
   const secondaryFields = useMemo(() => (inputSources?.secondarySources ?? []).flatMap((source) =>
     source.fields.map((field) => `secondary.${source.name}.${typeof field === "string" ? field : field.name}`)), [inputSources]);
@@ -744,22 +737,6 @@ function ApplicationWorkspace({ applicationId }) {
     }
   }
 
-  async function generateOutput() {
-    try {
-      if (!processedRecords) throw new Error("Upload an XML test file and validate a rule before generating output.");
-      const output = await exportRecords(outputRecords, outputFormat);
-      const url = URL.createObjectURL(output.blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `${safeFileName(application?.name ?? "application")}-output.${output.extension}`;
-      anchor.click();
-      URL.revokeObjectURL(url);
-      setMessage(`${outputRecords.length} processed records exported.`);
-    } catch (error) {
-      setMessage(error.message);
-    }
-  }
-
   async function downloadProcessedXml() {
     try {
       if (!processedRecords || !testFile) throw new Error("Validate a rule against an uploaded XML file first.");
@@ -840,15 +817,13 @@ function ApplicationWorkspace({ applicationId }) {
         </form>
       </section>}
 
+      {activeTab === "execute" && <ExecutionTab applicationId={applicationId} applicationName={application.name} rules={rules} letters={letters} />}
       {activeTab === "input" && <section className="workspace-panel" role="tabpanel">
         <div className="panel-heading"><div><h2>Input adapters</h2><p>Configure a primary adapter and optional secondary directory sources.</p></div></div>
         {inputSources && <InputSources applicationId={applicationId} adapters={adapters} sources={inputSources} onChange={setInputSources} onPrimarySaved={applyPrimarySource} onRemoveAdapter={removeAdapter} onRemoveAll={removeAllAdapters} busy={busy} setBusy={setBusy} />}
       </section>}
 
-      {activeTab === "output" && <section className="workspace-panel" role="tabpanel">
-        <div className="panel-heading"><div><h2>Output adapters</h2><p>Download the input records with the rule result field added.</p></div><span className="saved-count">{outputRecords.length.toLocaleString()} rows</span></div>
-        <div className="output-form"><label className="field">Output format<select value={outputFormat} onChange={(event) => setOutputFormat(event.target.value)}><option value="json">JSON</option><option value="delimited">Delimited (CSV)</option><option value="xml">XML</option><option value="columnar">Columnar (Arrow IPC)</option></select></label><div className="output-summary"><span>Processed input</span><strong>{processedRecords ? `${testFile?.fileName ?? "XML test file"} · ${outputRecords.length.toLocaleString()} rows` : "Rule not yet validated"}</strong></div><button className="button-primary" type="button" onClick={generateOutput} disabled={!processedRecords?.length}>Generate output file</button>{!processedRecords && <p className="muted-copy">Upload an XML test file and validate the rule before generating output.</p>}</div>
-      </section>}
+      {activeTab === "output" && <section className="workspace-panel" role="tabpanel"><OutputAdapters applicationId={applicationId} applicationName={application.name} records={outputRecords} inputFormat={primaryAdapter?.format} canGenerate={Boolean(processedRecords?.length)} /></section>}
       {activeTab === "configuration" && <section className="workspace-panel" role="tabpanel">
         <div className="panel-heading"><div><h2>Letter configuration</h2><p>Create letter names and codes to tag this application’s rules.</p></div><span className="saved-count">{letters.length} configured</span></div>
         <form className="letter-form" onSubmit={addLetter}>

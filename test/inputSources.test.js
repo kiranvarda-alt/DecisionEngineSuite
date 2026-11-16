@@ -1,12 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, symlinkSync, writeFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
 import { once } from "node:events";
-import { DatabaseSync } from "node:sqlite";
 
 async function unusedPort() {
   const listener = createServer();
@@ -27,12 +26,17 @@ async function request(base, path, method = "GET", body) {
 test("primary sample and scheduled secondary files are persisted and isolated", { timeout: 25000 }, async () => {
   const dir = mkdtempSync(join(tmpdir(), "decision-input-sources-"));
   const dbPath = join(dir, "app.sqlite");
-  const legacyDb = new DatabaseSync(dbPath);
-  legacyDb.exec(`CREATE TABLE primary_input_sources (
+  const legacySchema = `CREATE TABLE primary_input_sources (
     application_id INTEGER PRIMARY KEY REFERENCES applications(id) ON DELETE CASCADE,
     adapter_id INTEGER NOT NULL REFERENCES input_adapters(id) ON DELETE CASCADE
-  )`);
-  legacyDb.close();
+  )`;
+  const legacy = spawnSync(".venv/bin/python", [
+    "-c",
+    "import sqlite3, sys; connection = sqlite3.connect(sys.argv[1]); connection.execute(sys.argv[2]); connection.close()",
+    dbPath,
+    legacySchema,
+  ], { encoding: "utf8" });
+  assert.equal(legacy.status, 0, legacy.stderr);
   const file = join(dir, "lookup.json");
   writeFileSync(file, JSON.stringify([{ id: "1", value: "first" }]));
   writeFileSync(join(dir, "large.json"), Buffer.alloc(5_000_001));
@@ -43,7 +47,7 @@ test("primary sample and scheduled secondary files are persisted and isolated", 
   let child;
   let output = "";
   async function startServer() {
-    child = spawn(process.execPath, ["server/index.js"], {
+    child = spawn(".venv/bin/python", ["-m", "server_python"], {
       env: { ...process.env, API_PORT: String(port), DATABASE_PATH: dbPath, SECONDARY_SOURCE_DIRECTORY: dir },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -136,9 +140,14 @@ test("primary sample and scheduled secondary files are persisted and isolated", 
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     assert.equal(source.rowCount, 2);
-    const db = new DatabaseSync(dbPath, { readOnly: true });
-    const cached = JSON.parse(db.prepare("SELECT records_json FROM secondary_file_sources WHERE id = ?").get(source.id).records_json);
-    db.close();
+    const stored = spawnSync(".venv/bin/python", [
+      "-c",
+      "import sqlite3, sys; connection = sqlite3.connect(sys.argv[1]); print(connection.execute('SELECT records_json FROM secondary_file_sources WHERE id = ?', (int(sys.argv[2]),)).fetchone()[0]); connection.close()",
+      dbPath,
+      String(source.id),
+    ], { encoding: "utf8" });
+    assert.equal(stored.status, 0, stored.stderr);
+    const cached = JSON.parse(stored.stdout);
     assert.equal(cached[0].value, "updated");
     unlinkSync(file);
     for (let attempt = 0; attempt < 80; attempt += 1) {

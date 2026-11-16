@@ -1,11 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
-import { DatabaseSync } from "node:sqlite";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 
@@ -17,10 +16,10 @@ async function unusedPort() {
   return port;
 }
 
-async function startApi(databasePath) {
+async function startApi(databasePath, extraEnv = {}) {
   const port = await unusedPort();
-  const child = spawn(process.execPath, ["server/index.js"], {
-    env: { ...process.env, API_PORT: String(port), DATABASE_PATH: databasePath },
+  const child = spawn(".venv/bin/python", ["-m", "server_python"], {
+    env: { ...process.env, API_PORT: String(port), DATABASE_PATH: databasePath, ...extraEnv },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let output = "";
@@ -51,8 +50,10 @@ async function request(base, path, method = "GET", body) {
 test("rule approval, regional activation, and package promotion preserve approved versions", async () => {
   const dir = mkdtempSync(join(tmpdir(), "decision-rules-test-"));
   const sourcePath = join(dir, "source.sqlite");
-  const legacy = new DatabaseSync(sourcePath);
-  legacy.exec(`
+  const legacySchema = `
+    import sqlite3, sys
+    connection = sqlite3.connect(sys.argv[1])
+    connection.executescript("""
     CREATE TABLE decision_rules (
       id INTEGER PRIMARY KEY AUTOINCREMENT, application_id INTEGER NOT NULL,
       variable_name TEXT NOT NULL, output_root_path TEXT NOT NULL DEFAULT '',
@@ -62,8 +63,11 @@ test("rule approval, regional activation, and package promotion preserve approve
     );
     INSERT INTO decision_rules VALUES (1, 1, 'result', '', 1, 1, 'Original', '', 'Description',
       '{"condition":{},"action":{}}', '2026-01-01', '2026-01-01');
-  `);
-  legacy.close();
+    """)
+    connection.close()
+  `.trim().replace(/^ {4}/gm, "");
+  const legacy = spawnSync(".venv/bin/python", ["-c", legacySchema, sourcePath], { encoding: "utf8" });
+  assert.equal(legacy.status, 0, legacy.stderr);
   const servers = [];
   try {
     const source = await startApi(sourcePath);
@@ -325,7 +329,7 @@ test("rule approval, regional activation, and package promotion preserve approve
 
         const invalidApp = await request(target.base, "/api/import-application", "POST", {
           ...appRequest, application: { ...applicationInput, name: "Must roll back" },
-          package: { ...packageV2.body, rules: [] },
+          package: { ...packageV2.body, formatVersion: 99 },
         });
         assert.equal(invalidApp.status, 400);
         assert.ok(!(await request(target.base, "/api/applications")).body.some((item) => item.name === "Must roll back"));
@@ -337,6 +341,152 @@ test("rule approval, regional activation, and package promotion preserve approve
         });
         assert.equal(legacyApp.status, 201);
         assert.ok(legacyApp.body.rules.every((rule) => rule.approvalStatus === "approved" && !rule.active));
+      } finally {
+        for (const { child } of servers) {
+          if (child.exitCode === null) {
+            child.kill("SIGTERM");
+            await once(child, "exit");
+          }
+        }
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+
+    await test("application export includes its definition and optionally round-trips input adapters", async () => {
+      const dir = mkdtempSync(join(tmpdir(), "decision-application-export-"));
+      const servers = [];
+      try {
+        writeFileSync(join(dir, "lookup.json"), JSON.stringify([{ id: 1, label: "Cached" }]));
+        const sourceOptions = { SECONDARY_SOURCE_DIRECTORY: dir };
+        const source = await startApi(join(dir, "source.sqlite"), sourceOptions);
+        servers.push(source);
+        const targetPath = join(dir, "target.sqlite");
+        const target = await startApi(targetPath, sourceOptions);
+        servers.push(target);
+        const applicationPath = "/api/applications/1";
+        const packagePath = `${applicationPath}/rule-package?formatVersion=2`;
+
+        assert.equal((await request(source.base, `${applicationPath}/letters`, "POST", {
+          name: "Unused letter", code: "UNUSED",
+        })).status, 201);
+        assert.equal((await request(source.base, `${applicationPath}/letters`, "POST", {
+          name: "Leave", code: "LEAVE",
+        })).status, 201);
+        const rule = await request(source.base, `${applicationPath}/rules`, "POST", {
+          variableName: "result", outputRootPath: "", priority: 1, ruleName: "Leave rule",
+          letterCode: "LEAVE", description: "Application export test",
+          ruleJson: { condition: { field: "id", operator: "eq", value: 1 }, action: { value: true } },
+          approvalStatus: "approved", active: true,
+        });
+        assert.equal(rule.status, 201);
+        const draftV2 = await request(source.base, `/api/rules/${rule.body.id}`, "PUT", {
+          variableName: "result", outputRootPath: "", priority: 1, ruleName: "Leave rule v2",
+          letterCode: "LEAVE", description: "Application export test",
+          ruleJson: { condition: { field: "id", operator: "eq", value: 1 }, action: { value: true } },
+        });
+        assert.equal(draftV2.body.version, 2);
+        const draftV3 = await request(source.base, `/api/rules/${rule.body.id}`, "PUT", {
+          variableName: "result", outputRootPath: "", priority: 1, ruleName: "Leave rule v3",
+          letterCode: "LEAVE", description: "Application export test",
+          ruleJson: { condition: { field: "id", operator: "eq", value: 1 }, action: { value: true } },
+        });
+        assert.equal(draftV3.body.version, 3);
+
+        const sample = await request(source.base, `${applicationPath}/input-adapters`, "POST", {
+          fileName: "sample.json", format: "json", fields: [{ name: "id", isArray: false }],
+          records: [{ id: 1 }],
+        });
+        assert.equal(sample.status, 201);
+        assert.equal((await request(source.base, `${applicationPath}/primary-input`, "PUT", {
+          adapterId: sample.body.id, type: "hot_directory", hotDirectory: dir,
+        })).status, 200);
+        assert.equal((await request(source.base, `${applicationPath}/input-sources`, "POST", {
+          name: "Lookup", fileName: "lookup.json", primaryKey: "id", secondaryKey: "id", intervalSeconds: 3600,
+        })).status, 201);
+
+        const withoutAdapters = await request(source.base, packagePath);
+        assert.equal(withoutAdapters.status, 200);
+        assert.equal(withoutAdapters.body.rules.length, 1);
+        assert.deepEqual(withoutAdapters.body.rules[0].versions.map((version) => version.version), [3, 2, 1]);
+        assert.ok(withoutAdapters.body.application.letters.some((letter) => letter.code === "UNUSED"));
+        assert.equal(withoutAdapters.body.application.input, undefined);
+        const draftActive = await request(source.base, `${packagePath}&approval=draft&state=active`);
+        assert.deepEqual(draftActive.body.rules.map((item) => item.ruleUid), [rule.body.ruleUid]);
+        const approvedOnly = await request(source.base, `${packagePath}&approval=approved&state=active`);
+        assert.deepEqual(approvedOnly.body.rules, []);
+        const inactiveOnly = await request(source.base, `${packagePath}&approval=draft&state=inactive`);
+        assert.deepEqual(inactiveOnly.body.rules, []);
+        const withAdapters = await request(source.base, `${packagePath}&includeAdapters=true`);
+        assert.equal(withAdapters.status, 200);
+        assert.equal(withAdapters.body.application.input.adapters.length, 1);
+        assert.equal(withAdapters.body.application.input.primaryAdapterKey, 0);
+        assert.equal(withAdapters.body.application.input.secondarySources.length, 1);
+        assert.equal(JSON.stringify(withAdapters.body.application.input).includes(dir), false);
+        const latestOnly = await request(source.base, `${packagePath}&includeAdapters=true&history=latest`);
+        assert.deepEqual(latestOnly.body.rules[0].versions.map((version) => version.version), [3, 1]);
+
+        const imported = await request(target.base, "/api/import-application", "POST", {
+          workspaceId: 1,
+          application: { ...withAdapters.body.application, name: "Imported Figma" },
+          package: withAdapters.body,
+        });
+        assert.equal(imported.status, 201);
+        const importedApplicationId = imported.body.application.id;
+        const importedAdapters = await request(target.base, `/api/applications/${importedApplicationId}/input-adapters`);
+        assert.equal(importedAdapters.body.length, 1);
+        assert.deepEqual(importedAdapters.body[0].records, [{ id: 1 }]);
+        const inputSources = await request(target.base, `/api/applications/${importedApplicationId}/input-sources`);
+        assert.equal(inputSources.body.primaryAdapterId, importedAdapters.body[0].id);
+        assert.equal(inputSources.body.primaryType, null);
+        assert.equal(inputSources.body.hotDirectory, "");
+        assert.equal(inputSources.body.secondarySources[0].name, "Lookup");
+        assert.equal(inputSources.body.secondarySources[0].rowCount, 1);
+        const importedLetters = await request(target.base, `/api/applications/${importedApplicationId}/letters`);
+        assert.ok(importedLetters.body.some((letter) => letter.code === "UNUSED"));
+        const importedRule = imported.body.rules[0];
+        assert.deepEqual((await request(target.base, `/api/rules/${importedRule.id}/versions`)).body.map((version) => version.version), [3, 2, 1]);
+
+        const latestImport = await request(target.base, "/api/import-application", "POST", {
+          workspaceId: 1,
+          application: { ...latestOnly.body.application, name: "Latest Figma" },
+          package: latestOnly.body,
+        });
+        assert.equal(latestImport.status, 201);
+        assert.deepEqual((await request(target.base, `/api/rules/${latestImport.body.rules[0].id}/versions`)).body.map((version) => version.version), [3, 1]);
+
+        const emptySource = await request(source.base, "/api/applications", "POST", {
+          workspaceId: 1, name: "Empty source", category: "Other", status: "Active",
+        });
+        const emptyPackage = await request(source.base, `/api/applications/${emptySource.body.id}/rule-package?formatVersion=2`);
+        assert.deepEqual(emptyPackage.body.rules, []);
+        const emptyImport = await request(target.base, "/api/import-application", "POST", {
+          workspaceId: 1, application: { ...emptyPackage.body.application, name: "Empty imported" },
+          package: emptyPackage.body,
+        });
+        assert.equal(emptyImport.status, 201);
+        assert.deepEqual(emptyImport.body.rules, []);
+
+        const importedRuleIds = (await request(target.base, `/api/applications/${importedApplicationId}/rules`))
+          .body.map((item) => item.id);
+        const deletion = await request(target.base, `/api/applications/${importedApplicationId}`, "DELETE");
+        assert.deepEqual(deletion, { status: 200, body: { deleted: 1 } });
+        assert.equal((await request(target.base, `/api/applications/${importedApplicationId}/rules`)).status, 404);
+        assert.equal((await request(target.base, `/api/applications/${importedApplicationId}`, "DELETE")).status, 404);
+        const cascade = spawnSync(".venv/bin/python", ["-c", `
+import sqlite3, sys
+connection = sqlite3.connect(sys.argv[1])
+application_id = int(sys.argv[2])
+rule_ids = [int(value) for value in sys.argv[3:]]
+tables = ("application_letters", "decision_rules", "input_adapters", "primary_input_sources", "secondary_file_sources")
+count = sum(connection.execute(f"SELECT COUNT(*) FROM {table} WHERE application_id = ?", (application_id,)).fetchone()[0] for table in tables)
+if rule_ids:
+    placeholders = ",".join("?" for _ in rule_ids)
+    count += connection.execute(f"SELECT COUNT(*) FROM decision_rule_versions WHERE rule_id IN ({placeholders})", rule_ids).fetchone()[0]
+print(count)
+connection.close()
+`.trim(), targetPath, String(importedApplicationId), ...importedRuleIds], { encoding: "utf8" });
+        assert.equal(cascade.status, 0, cascade.stderr);
+        assert.equal(cascade.stdout.trim(), "0");
       } finally {
         for (const { child } of servers) {
           if (child.exitCode === null) {

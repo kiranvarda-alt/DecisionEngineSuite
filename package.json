@@ -5,24 +5,21 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm:server\" \"vite --host 0.0.0.0\"",
-    "dev:python": "concurrently -k -n api,python,web \"npm:server\" \"npm:python-server\" \"vite --host 0.0.0.0 --mode python\"",
-    "server": "node server/index.js",
-    "python-server": ".venv/bin/python -m server_python",
+    "server": ".venv/bin/python -m server_python",
     "build": "vite build",
-    "test": "node --test",
+    "test": "node --test && npm run test:python",
     "test:python": ".venv/bin/python -m unittest discover -s test -p 'test_*.py'",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
-    "@github/copilot-sdk": "^1.0.30",
     "@vitejs/plugin-react": "latest",
-    "vite": "latest",
-    "react": "latest",
-    "react-dom": "latest",
+    "apache-arrow": "latest",
     "concurrently": "latest",
-    "papaparse": "latest",
     "fast-xml-parser": "latest",
     "hyparquet": "latest",
-    "apache-arrow": "latest"
+    "papaparse": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "vite": "latest"
   }
 }

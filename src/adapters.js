@@ -301,6 +301,32 @@ export async function readInputFile(file, selectedFormat = "") {
   return { fileName: file.name, format, ...parsed };
 }
 
+export function redactXmlTemplate(xmlText) {
+  if (typeof xmlText !== "string" || !xmlText.trim()) throw new Error("Choose a non-empty XML sample.");
+  if (/<!DOCTYPE|<!ENTITY/i.test(xmlText)) throw new Error("XML document types and entities are not supported for AI scenario generation.");
+  const parsed = new XMLParser({ ignoreAttributes: false, parseTagValue: false, trimValues: true }).parse(xmlText);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("The XML sample has no document structure.");
+
+  function redact(value) {
+    if (Array.isArray(value)) return value.map((item) => redact(item));
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value).filter(([childKey]) => !childKey.startsWith("?")).map(([childKey, childValue]) => {
+        if (childKey === "#text") return [childKey, ""];
+        if (/^@_xmlns(?::|$)/.test(childKey)) {
+          return [childKey, childKey === "@_xmlns:xml" ? "http://www.w3.org/XML/1998/namespace" : "urn:decision-engine-template"];
+        }
+        if (childKey.startsWith("@_")) return [childKey, ""];
+        return [childKey, redact(childValue)];
+      }));
+    }
+    return "";
+  }
+
+  const template = new XMLBuilder({ format: true, ignoreAttributes: false }).build(redact(parsed));
+  if (template.length > 100_000) throw new Error("The XML structure is too large for AI scenario generation (100,000 characters maximum).");
+  return template;
+}
+
 export async function exportRecords(records, format) {
   if (!records.length) throw new Error("Load an input adapter before generating an output file.");
   if (format === "json") return { blob: new Blob([JSON.stringify(records, null, 2)], { type: "application/json" }), extension: "json" };

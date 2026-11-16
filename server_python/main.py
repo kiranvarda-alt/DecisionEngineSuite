@@ -1,45 +1,52 @@
 import logging
+import os
 import sqlite3
 from contextlib import asynccontextmanager, closing
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
 
 from .applications import router as applications_router
-from .common import DATABASE_PATH, connect, error, js_length, read_json, timestamp
+from .common import ApiError, connect, error, js_length, read_json, timestamp
+from .database import initialize_database
 from .rules import router as rules_router
+from .ai_routes import router as ai_router
+from .copilot import stop_copilot
+from .input_sources import InputSourceManager, router as input_sources_router
+from .execution_outputs import router as execution_outputs_router
+from .output_adapters import router as output_adapters_router
 
 
 @asynccontextmanager
 async def lifespan(app):
-    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with closing(connect()) as connection, connection:
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS workspaces (
-              id INTEGER PRIMARY KEY AUTOINCREMENT,
-              name TEXT NOT NULL UNIQUE,
-              created_at TEXT NOT NULL,
-              updated_at TEXT NOT NULL
-            )
-        """)
-        now = timestamp()
-        connection.execute(
-            "INSERT OR IGNORE INTO workspaces (name, created_at, updated_at) VALUES (?, ?, ?)",
-            ("Northstar Studio", now, now),
-        )
-        app.state.default_workspace_id = connection.execute(
-            "SELECT id FROM workspaces WHERE name = ?", ("Northstar Studio",)
-        ).fetchone()["id"]
-    yield
+    app.state.default_workspace_id = initialize_database()
+    app.state.input_sources = InputSourceManager(os.environ.get("SECONDARY_SOURCE_DIRECTORY"))
+    try:
+        yield
+    finally:
+        await app.state.input_sources.stop()
+        await stop_copilot()
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(applications_router)
 app.include_router(rules_router)
+app.include_router(ai_router)
+app.include_router(input_sources_router)
+app.include_router(execution_outputs_router)
+app.include_router(output_adapters_router)
 
 
 @app.exception_handler(Exception)
 async def internal_error(request: Request, exc: Exception):
+    if isinstance(exc, ApiError):
+        body = {"error": str(exc)}
+        if exc.conflicts is not None:
+            body["conflicts"] = exc.conflicts
+        if exc.application_conflict:
+            body["applicationConflict"] = True
+        return JSONResponse(status_code=exc.status, content=body)
     logging.getLogger(__name__).error(
         "Unhandled API error", exc_info=(type(exc), exc, exc.__traceback__)
     )
@@ -131,3 +138,8 @@ def update_workspace(workspace_id, name):
         if exc.sqlite_errorcode == sqlite3.SQLITE_CONSTRAINT_UNIQUE:
             return error(409, "A workspace with that name already exists.")
         raise
+
+
+@app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+def api_route_not_found(path: str):
+    return error(404, "Route not found.")

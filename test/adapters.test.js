@@ -4,7 +4,7 @@ import { XMLParser } from "fast-xml-parser";
 import { exportProcessedXml, readInputFile } from "../src/adapters.js";
 import { processRules } from "../src/ruleEngine.js";
 
-test("detects sample formats without a file-type selector", async () => {
+test("detects sample formats when no override is provided", async () => {
   const json = await readInputFile(new File(['[{"id":1}]'], "sample.json"));
   const csv = await readInputFile(new File(["id,name\n1,Ada"], "sample.csv"));
   const xml = await readInputFile(new File(["<record><id>1</id></record>"], "sample.txt"));
@@ -12,6 +12,12 @@ test("detects sample formats without a file-type selector", async () => {
   assert.equal(csv.format, "delimited");
   assert.equal(xml.format, "xml");
   await assert.rejects(() => readInputFile(new File(["data"], "sample.unknown")), /Unsupported file type/);
+});
+
+test("a manually chosen input format overrides the file extension", async () => {
+  const parsed = await readInputFile(new File(["id,name\n1,Ada"], "sample.json"), "delimited");
+  assert.equal(parsed.format, "delimited");
+  assert.deepEqual(parsed.records, [{ id: "1", name: "Ada" }]);
 });
 
 test("ignores same-named dates outside the selected repeated XML path", async () => {

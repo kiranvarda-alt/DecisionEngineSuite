@@ -23,3 +23,24 @@ test("legacy packages require both activation states because they do not contain
   assert.throws(() => filterRulePackage(payload, ["draft"], ["active", "inactive"]), /No rules/);
   assert.deepEqual(filterRulePackage(payload, ["approved"], ["active", "inactive"]).rules, payload.rules);
 });
+
+test("application packages may contain no rules but reject filters that exclude every rule", () => {
+  const payload = {
+    format: "decision-engine-rules", formatVersion: 2, sourceApplication: "Empty application",
+    application: { name: "Empty application" }, rules: [],
+  };
+  assert.deepEqual(filterRulePackage(payload, ["draft", "approved"], ["active", "inactive"]).rules, []);
+  const populated = { ...payload, rules: [{ version: 1, approvedVersion: 1, active: true, versions: [1] }] };
+  assert.throws(() => filterRulePackage(populated, ["draft"], ["active"]), /No rules/);
+});
+
+test("latest-version imports retain the latest and approved versions while full history is optional", () => {
+  const rule = { version: 3, approvedVersion: 1, active: true, versions: [{ version: 3 }, { version: 2 }, { version: 1 }] };
+  const payload = {
+    format: "decision-engine-rules", formatVersion: 2, sourceApplication: "Source", rules: [rule],
+  };
+  const latest = filterRulePackage(payload, ["draft"], ["active"], false);
+  assert.deepEqual(latest.rules[0].versions.map((version) => version.version), [3, 1]);
+  assert.deepEqual(filterRulePackage(payload, ["draft"], ["active"]).rules[0].versions, rule.versions);
+  assert.deepEqual(rule.versions.map((version) => version.version), [3, 2, 1]);
+});

@@ -15,9 +15,12 @@ export default function InputSources({ applicationId, adapters, sources, onChang
   const [hotDirectory, setHotDirectory] = useState(sources.hotDirectory);
   const [sampleId, setSampleId] = useState(sources.primaryAdapterId ? String(sources.primaryAdapterId) : "");
   const [sampleFile, setSampleFile] = useState(null);
+  const [sampleFormat, setSampleFormat] = useState("");
   const sampleInput = useRef(null);
   const path = `/api/applications/${applicationId}/input-sources`;
   const primary = adapters.find((adapter) => adapter.id === sources.primaryAdapterId);
+  const selectedSample = adapters.find((adapter) => String(adapter.id) === sampleId);
+  const displayedSampleFormat = sampleFile ? sampleFormat : selectedSample?.format ?? "";
   const primaryConfigured = Boolean(primary && sources.primaryType);
 
   useEffect(() => {
@@ -48,7 +51,8 @@ export default function InputSources({ applicationId, adapters, sources, onChang
     setError("");
     try {
       if (!sampleFile && !adapters.some((adapter) => String(adapter.id) === sampleId)) throw new Error("Upload a sample file or select an existing sample.");
-      const parsed = sampleFile ? await readInputFile(sampleFile) : null;
+      if (sampleFile && !sampleFormat) throw new Error("Choose the input file format.");
+      const parsed = sampleFile ? await readInputFile(sampleFile, sampleFormat) : null;
       const result = await send(`/api/applications/${applicationId}/primary-input`, "PUT", {
         type: primaryType,
         hotDirectory: primaryType === "hot_directory" ? hotDirectory : "",
@@ -126,7 +130,8 @@ export default function InputSources({ applicationId, adapters, sources, onChang
       </label>
       {primaryType === "hot_directory" && <label className="field">Hot directory on the server<input value={hotDirectory} onChange={(event) => setHotDirectory(event.target.value)} placeholder="/absolute/path/to/input-directory" required disabled={busy} /><span className="muted-copy">Saved for future use; the directory is not monitored yet.</span></label>}
       {primaryType === "rest_api" && <p className="muted-copy">The application is intended to receive POST data through a published URL. Publishing and execution are not available yet.</p>}
-      <label className="field">Sample input file<input ref={sampleInput} type="file" accept=".xml,.txt,.csv,.tsv,.json,.parquet,.arrow,.feather" onChange={(event) => { setSampleFile(event.target.files?.[0] ?? null); if (event.target.files?.length) setSampleId(""); }} disabled={busy} /><span className="muted-copy">XML, CSV/TSV, JSON, Parquet, or Arrow; maximum 5 MB and 10,000 rows. File type is detected automatically.</span></label>
+      <label className="field">Sample input file<input ref={sampleInput} type="file" accept=".xml,.txt,.csv,.tsv,.json,.parquet,.arrow,.feather" onChange={(event) => { setSampleFile(event.target.files?.[0] ?? null); setSampleFormat(""); if (event.target.files?.length) setSampleId(""); }} disabled={busy} /><span className="muted-copy">XML, CSV/TSV, JSON, Parquet, or Arrow; maximum 5 MB and 10,000 rows.</span></label>
+      <label className="field">Input file format<select value={displayedSampleFormat} onChange={(event) => setSampleFormat(event.target.value)} required={Boolean(sampleFile)} disabled={busy || !sampleFile}><option value="">Choose a sample file first</option><option value="xml">XML</option><option value="delimited">CSV / TSV</option><option value="json">JSON</option><option value="columnar">Columnar (Parquet / Arrow)</option></select><span className="muted-copy">Choose the format explicitly; generated output will use this format.</span></label>
       {adapters.length > 0 && <label className="field">Or use an existing sample<select value={sampleId} onChange={(event) => { setSampleId(event.target.value); setSampleFile(null); if (sampleInput.current) sampleInput.current.value = ""; }} disabled={busy}><option value="">Choose an existing sample</option>{adapters.map((adapter) => <option key={adapter.id} value={adapter.id}>{adapter.fileName} (#{adapter.id})</option>)}</select></label>}
       <div className="rule-actions"><button className="button-primary" type="submit" disabled={busy}>{primaryConfigured ? "Save primary adapter" : "Add primary adapter"}</button></div>
       {primary && <p className="muted-copy">Current sample: {primary.fileName}{sources.primaryType ? ` · ${sources.primaryType === "hot_directory" ? "Hot directory" : "REST API"}` : " · choose an adapter type to finish configuration"}</p>}

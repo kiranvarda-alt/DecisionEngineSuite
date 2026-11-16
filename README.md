@@ -1,45 +1,36 @@
 # DecisionEngineSuite
 
-Decision Engine workspace access console built with React, Vite, and SQLite.
+Decision Engine workspace access console built with React, Vite, FastAPI, and SQLite.
 
 ## Development
 
 ```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 npm install
 npm run dev
 ```
 
-### Incremental Python migration
-
-The default command continues to use the Node.js API. To try the first migration
-step, install Python 3.11 or newer and start the hybrid development server
-(the commands below are for Linux/macOS):
-
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-npm run dev:python
-```
-
-In this mode, workspace and application listing, creation, and editing, active
-rule listing, and rule version history use FastAPI. All other API routes
-continue to use Node.js. Both use the same SQLite database. FastAPI
-listens on `127.0.0.1:3002` (set `PYTHON_API_PORT` to change it); Vite routes
-the workspace requests to it and all remaining requests to Node.js. Keep both
-servers running. Use `npm run test:python` for the migration integration tests.
-The migration does not itself guarantee faster responses.
+Python 3.11 or newer runs the API, Copilot SDK, and server-side adapter refresh.
+The API listens on `127.0.0.1:3001` by default; set `API_PORT` to change it.
+Vite proxies all `/api` requests to FastAPI. `npm run build` builds the React
+frontend, and `npm test` runs the JavaScript and Python test suites.
 
 Workspaces, applications, rules, and adapter data are stored in `data/applications.sqlite`. The database is created and seeded with the initial applications in the `Northstar Studio` workspace the first time the API starts. Existing databases migrate their applications into that workspace without changing application IDs. Workspace and application names, status, category, and JSON metadata persist across restarts.
 
-Add or rename workspaces from the sidebar, then add, rename, and manage applications within the selected workspace. Selecting an application opens its rules and adapter workspace in the same window. Decision rules and imported adapter schemas and rows are stored in SQLite alongside the application. Sample files support XML, CSV/TSV, JSON, Parquet, and Arrow (5 MB and 10,000 rows maximum per file). Output adapters generate JSON, CSV, XML, and Arrow IPC downloads.
+Add or rename workspaces from the sidebar, then add, rename, manage, or delete applications within the selected workspace. Deleting an application from the main page requires confirmation and permanently removes its rules and history, letters, and input data. Selecting an application opens its rules and adapter workspace in the same window. Decision rules and imported adapter schemas and rows are stored in SQLite alongside the application. Sample files support XML, CSV/TSV, JSON, Parquet, and Arrow (5 MB and 10,000 rows maximum per file).
 
 On Input adapters, expand **Show fields** to view the fields extracted from a file.
 
 ### Primary and secondary input sources
 
-Under Input adapters, select **Hot directory** or **REST API** as the application's one primary adapter, then upload a sample input file or select a previously saved sample. For a hot directory, enter an absolute path on the server. The sample's type is detected from its extension (XML is also recognized in `.txt` files). Existing primary samples remain available; choose an adapter type and save to finish configuring them. These options save configuration only: hot directories are not monitored, and published REST URLs, POST processing, and rule execution are not implemented yet.
+Under Input adapters, select **Hot directory** or **REST API** as the application's one primary adapter, then upload a sample input file or select a previously saved sample. When uploading a sample, choose its format explicitly. For a hot directory, enter an absolute path on the server. Existing primary samples remain available; choose an adapter type and save to finish configuring them. These options save configuration only: hot directories are not monitored, and published REST URLs, POST processing, and rule execution are not implemented yet.
 
 After saving the primary adapter, add **Directory** secondary adapters by entering a unique source name, a server file name, matching fields from the primary and secondary data, and a refresh interval (5–86,400 seconds). The file format is detected automatically. The server immediately parses and stores each file's fields and rows in SQLite, then refreshes them periodically and on server startup. A failed refresh retains the last successful cache and displays the error; use **Refresh status** to see current results. Edit a source to change its settings. Remove dependent secondary sources before removing or clearing the primary sample. The usual 5 MB and 10,000-row file limits apply.
+
+### Output destinations
+
+Choose the primary sample's format explicitly under **Input adapters**; generated records use that format (CSV/TSV exports as CSV, and Parquet/Arrow exports as Arrow IPC). Under **Output adapters**, save processed output to a server directory, FTPS, SFTP, or AWS S3. Directory paths are relative to `OUTPUT_DIRECTORY`, which defaults to `data/exports`. FTPS uses TLS, and SFTP requires the server's SHA256 host-key fingerprint and supports password or private-key authentication. FTP/SFTP passwords and keys and AWS credentials are requested for each upload and are not saved in the application database. Output files are limited to 6 MB. This application has no authentication; allow only trusted users to configure destinations or submit output, and use HTTPS when credentials are sent over a network.
 
 Configure an absolute, dedicated directory on the **API server** before starting it:
 
@@ -65,13 +56,13 @@ Each application has a Configuration tab for adding letter names and unique code
 
 Rules have separate approval status and regional activation state. Existing and newly created rules start as draft and inactive. Choose status and state when creating or editing a draft and save them together with the rule. A rule can only be active if it has an approved version. Creating a draft retains the previously approved version, which remains active if the rule is active. Testing can still run draft and inactive rules. Historical approval status is shown as "Not recorded" when it cannot be determined; activation state is regional and applies to the rule rather than to individual versions.
 
-Use **Importer** in the main workspace sidebar to select an application and export or import its rules. Select one or both approval statuses (Draft, Approved) and one or both activation states (Active, Inactive); both filters must match the rule's latest status and regional state. Each selected rule includes all available version history and its approved-version pointer, even when its latest version is a draft. History does not record approval changes for older versions, and deleted historical letter names cannot be recovered.
+Use **Importer** in the main workspace sidebar to import a package, and **Exporter** to export an application. Export includes the application's details and configured letters, plus only the rules matching the selected approval status (Draft or Approved) and activation state (Active or Inactive). Select an application from the workspace and optionally choose a different name for the exported application; this does not rename the source application. The **Include full version history** option defaults on. When off, each rule keeps its latest version and its approved version if different, preserving the current lifecycle state. The same approval and activation filters can be used when importing a package. History does not record approval changes for older versions, and deleted historical letter names cannot be recovered.
 
-Packages must be 10 MB or smaller. If a package is too large, export smaller selections by status and activation state.
+Application packages must be 10 MB or smaller. Turn off adapter inclusion if an export exceeds the limit.
 
-Import into an existing application in the selected workspace. Version 2 packages copy the source activation state, so imported rules may become active immediately. Matching uses a stable rule identifier, not the rule name. If matching histories differ or an incoming rule's name conflicts with another rule, the import is rejected without changing anything; enter a new name when prompted to import the source as a separate rule, or cancel the import. The renamed copy retains the original history and adds a renamed version; older approved versions retain their original names. Both the existing rule and the renamed copy may be active. Conflicting letter names for the same code are rejected. Re-importing an unchanged, non-conflicting package does not create new versions.
+Import creates a new application in the selected workspace. Choose the package and enter the name for the imported application before importing. Application names must be unique across workspaces; when a name is taken, enter a different name. The **Include full version history** option defaults on; when off, imported rules keep their latest and approved versions only. The application and its included data are created together, so a conflict or invalid item leaves no partial application. Select **Include input samples and cached secondary-source data in exports** to package saved input adapters and cached secondary source data/configuration as well. This data can include sensitive records. Machine-specific hot-directory paths are not exported; reconfigure them on the target server. Version 2 packages copy the source activation state, so imported rules may become active immediately. If rule names conflict, enter a new name when prompted or cancel the whole import. The renamed rule retains its original history and adds a renamed version; older approved versions retain their original names. Conflicting letter names for the same code are rejected.
 
-Legacy version 1 packages remain importable: they contain approved versions only, do not include activation states or full history, keep the target activation state, and create new rules inactive. Select both activation states to import them. Matching legacy imports may replace local drafts.
+Legacy version 1 packages remain importable as new applications: they contain approved versions only, do not include activation states or full history, and create rules inactive. Select both activation states to import them. Older packages without application details prompt for the new application's category and status.
 
 The API endpoint `/api/applications/{id}/active-rules` returns only active approved versions, ordered by their approved priorities. The application currently provides testing and this endpoint, not a separate production rule-execution service. Approval and package import are not security controls: user authentication, authorization, and package authenticity checks are not yet implemented, so only trusted users and packages should be allowed access.
 
@@ -79,4 +70,6 @@ Rule descriptions are sent to Copilot as entered, including non-English or nativ
 
 Rule descriptions are sent to GitHub Copilot through the Copilot SDK running in the API server. The SDK uses the DecisionEngineSuite project directory, application name and category, rule description, and imported input fields as context; Copilot tools are disabled for this conversion. Authenticate the CLI in the same environment as the API with `copilot login`, then restart `npm run dev` before using **Validate** or **View JSON**. VS Code's sign-in is not directly available to the separate API process; `copilot login` stores its token in the system credential store (or the CLI's user config if no credential store is available). Rule descriptions support per-record conditions such as where/equal/equals/greater than/greaterthan/less than/lessthan, retrieval such as `Get EmployerPreference_Value where EmployerPreference_Name is FitForDutyTo`, and min/minimum or max/maximum aggregation over a matching imported field. Retrieval returns the selected field's value from the matching XML element. The variable name is the new output field, not an input field. Upload an XML file and select **Validate** to convert and run the rule against its records. Download the updated XML to get the new field in the original document structure. Rule descriptions and field names are sent to Copilot for conversion.
 
-Create a production frontend build with `npm run build`. The API requires Node.js 24 or newer for its built-in SQLite module.
+The application **Execute** tab is independent of **Output adapters**. Choose a per-application relative folder in Execute; files are written under `EXECUTION_OUTPUT_DIRECTORY`, which defaults to `data/execution-exports`. Manual execution supports XML, JSON, CSV/TSV, Parquet, and Arrow samples, and saves the processed file to that folder. Select a letter to filter rules, then select one or more rules. The AI agent generates one or two XML scenarios per selected rule (up to 100 scenarios per generation), validates every selected rule against every generated scenario, and presents per-rule match counts and errors in a results table. AI scenario generation sends the selected rule names, descriptions and definitions plus an XML structure whose text and attribute values are redacted and namespace URIs are replaced; the original sample values remain in the browser. Enable **Save AI-generated input XML and processed output XML files** to save those files in the same execution folder.
+
+Create a production frontend build with `npm run build`. Node.js is used only for the React/Vite frontend tooling; the application API and Copilot integration run in Python.

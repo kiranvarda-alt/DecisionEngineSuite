@@ -256,7 +256,7 @@ function extractionValues(record, condition, fieldPath, dateFormat) {
   ))).map(({ value }) => value);
 }
 
-export function evaluateCondition(record, condition, dateFormat = "") {
+function evaluateCondition(record, condition, dateFormat = "") {
   if (!condition || typeof condition !== "object" || Array.isArray(condition)) throw new Error("Rule condition must be an object.");
   if (Array.isArray(condition.all)) return condition.all.every((item) => evaluateCondition(record, item, dateFormat));
   if (Array.isArray(condition.any)) return condition.any.some((item) => evaluateCondition(record, item, dateFormat));
