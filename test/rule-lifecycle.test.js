@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { createServer } from "node:net";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
+import { confirmDraftSave } from "../src/draftSave.js";
 
 async function unusedPort() {
   const server = createServer();
@@ -46,6 +47,34 @@ async function request(base, path, method = "GET", body) {
   });
   return { status: response.status, body: await response.json() };
 }
+
+test("confirmed unvalidated draft saves inactive and persists in the database", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "decision-draft-save-test-"));
+  let server;
+  try {
+    server = await startApi(join(dir, "draft.sqlite"));
+    const active = confirmDraftSave({
+      approvalStatus: "draft", active: true, approvedVersion: null, validated: false,
+    }, () => true);
+    const path = "/api/applications/1/rules";
+    const saved = await request(server.base, path, "POST", {
+      variableName: "decision", outputRootPath: "", priority: 1, ruleName: "Unvalidated draft",
+      letterCode: "", description: "Manual review", ruleJson: { condition: {}, action: {} },
+      approvalStatus: "draft", active,
+    });
+    assert.equal(saved.status, 201);
+    assert.equal(saved.body.approvalStatus, "draft");
+    assert.equal(saved.body.active, false);
+    assert.ok((await request(server.base, path)).body.some((rule) => rule.id === saved.body.id));
+    assert.deepEqual((await request(server.base, "/api/applications/1/active-rules")).body, []);
+  } finally {
+    if (server && server.child.exitCode === null) {
+      server.child.kill("SIGTERM");
+      await once(server.child, "exit");
+    }
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 test("rule approval, regional activation, and package promotion preserve approved versions", async () => {
   const dir = mkdtempSync(join(tmpdir(), "decision-rules-test-"));

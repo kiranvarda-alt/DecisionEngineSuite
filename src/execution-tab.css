@@ -222,6 +222,71 @@
   overflow-wrap: anywhere;
 }
 
+.execution-history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.execution-history-filters .field {
+  display: grid;
+  min-width: 190px;
+  gap: 7px;
+  color: #59635a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.execution-history-filters input,
+.execution-history-filters select {
+  height: 37px;
+  padding: 8px 10px;
+  border: 1px solid #dfe4dd;
+  border-radius: 5px;
+  color: #303930;
+  background: #fff;
+  font: inherit;
+}
+
+.execution-history-runs {
+  display: grid;
+  gap: 14px;
+}
+
+.execution-history-run {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+}
+
+.execution-history-run-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.execution-history-run-heading h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.execution-history-run-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.execution-history-run > .muted-copy {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 720px) {
   .execution-selection {
     padding: 12px;
@@ -229,5 +294,9 @@
 
   .execution-section-heading {
     flex-direction: column;
+  }
+
+  .execution-history-run {
+    padding: 12px;
   }
 }

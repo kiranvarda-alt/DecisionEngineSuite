@@ -55,6 +55,14 @@ test("the dashboard separates application import and export pages", async () => 
     assert.match(execution, /Execute and save output/);
     assert.doesNotMatch(execution, /Configure output destination/);
 
+    const { default: ExecutionHistoryTab } = await vite.ssrLoadModule("/src/ExecutionHistoryTab.jsx");
+    const executionHistory = renderToStaticMarkup(React.createElement(ExecutionHistoryTab, { applicationId: 1 }));
+    assert.match(executionHistory, /Execution history/);
+    assert.match(executionHistory, /Filter by run date \(UTC\)/);
+    for (const label of ["All dates", "Today", "This week", "This month", "Custom date range"]) {
+      assert.match(executionHistory, new RegExp(label));
+    }
+
     const { default: RuleImporter } = await vite.ssrLoadModule("/src/RuleImporter.jsx");
     const props = {
       applications: [{ id: 1, name: "Application A" }], loading: false, applicationsError: "",

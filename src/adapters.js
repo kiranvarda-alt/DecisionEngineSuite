@@ -349,7 +349,9 @@ export async function exportProcessedXml(file, records, outputField, outputRootP
   nestDocumentGenerationRecipients(parsed);
   const bestArray = findBestXmlRecordArray(parsed).sort((left, right) => right.score - left.score)[0];
   let previewRecord;
+  let previewElementName;
   const targets = outputFields.length ? outputFields : [{ fieldName: outputField, rootPath: outputRootPath }];
+  const previewTarget = targets.find((target) => target.fieldName === outputField) ?? targets[0];
   if (bestArray) {
     let parent = parsed;
     for (const part of bestArray.path.slice(0, -1)) parent = parent[part];
@@ -360,10 +362,16 @@ export async function exportProcessedXml(file, records, outputField, outputRootP
     for (const target of targets) {
       if (target.rootPath) {
         const inserted = addFieldsAtPath(parsed, target.rootPath, target.fieldName, records.map((record) => record[target.fieldName]))[0];
-        previewRecord ??= inserted;
+        if (target === previewTarget) {
+          previewRecord = inserted;
+          previewElementName = target.rootPath.split(".").at(-1).replace(/\[\*\]$/, "");
+        }
       } else {
         parent[key] = parent[key].map((record, index) => addFieldAtPath(record, "", target.fieldName, records[index][target.fieldName]));
-        previewRecord ??= parent[key][0];
+        if (target === previewTarget) {
+          previewRecord = parent[key][0];
+          previewElementName = key;
+        }
       }
     }
   } else {
@@ -373,14 +381,19 @@ export async function exportProcessedXml(file, records, outputField, outputRootP
     for (const target of targets) {
       if (target.rootPath) {
         const inserted = addFieldsAtPath(parsed, target.rootPath, target.fieldName, [records[0][target.fieldName]])[0];
-        previewRecord ??= inserted;
+        if (target === previewTarget) {
+          previewRecord = inserted;
+          previewElementName = target.rootPath.split(".").at(-1).replace(/\[\*\]$/, "");
+        }
       } else {
         const inserted = addFieldAtPath(parsed, "", target.fieldName, records[0][target.fieldName]);
-        previewRecord ??= inserted;
+        if (target === previewTarget) previewRecord = inserted;
       }
     }
   }
 
-  const xml = new XMLBuilder({ format: true, ignoreAttributes: false }).build(parsed);
-  return { blob: new Blob([xml], { type: "application/xml" }), extension: "xml", previewRecord };
+  const builder = new XMLBuilder({ format: true, ignoreAttributes: false });
+  const xml = builder.build(parsed);
+  const previewXml = builder.build(previewElementName ? { [previewElementName]: previewRecord } : previewRecord);
+  return { blob: new Blob([xml], { type: "application/xml" }), extension: "xml", previewRecord, previewXml };
 }

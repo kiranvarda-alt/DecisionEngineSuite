@@ -20,6 +20,34 @@ test("a manually chosen input format overrides the file extension", async () => 
   assert.deepEqual(parsed.records, [{ id: "1", name: "Ada" }]);
 });
 
+test("XML preview shows the selected rule's first updated element, including later additions", async () => {
+  const file = new File([
+    "<root><record><other><id>1</id></other><target><name>First</name></target></record><record><other><id>2</id></other><target><name>Second</name></target></record></root>",
+  ], "sample.xml");
+  const records = [
+    { earlier: "outside", decision: "A & B", later: "also added" },
+    { earlier: "outside 2", decision: "second", later: "second addition" },
+  ];
+  const output = await exportProcessedXml(file, records, "decision", "root.record.target", [
+    { fieldName: "earlier", rootPath: "root.record.other" },
+    { fieldName: "decision", rootPath: "root.record.target" },
+    { fieldName: "later", rootPath: "root.record.target" },
+  ]);
+  assert.match(output.previewXml, /^<target>/);
+  assert.match(output.previewXml, /<decision>A &amp; B<\/decision>/);
+  assert.match(output.previewXml, /<later>also added<\/later>/);
+  assert.doesNotMatch(output.previewXml, /outside|second/);
+  assert.match(await output.blob.text(), /<decision>second<\/decision>/);
+});
+
+test("XML preview includes the record element when the output path is blank", async () => {
+  const file = new File(["<root><record><id>1</id></record><record><id>2</id></record></root>"], "sample.xml");
+  const output = await exportProcessedXml(file, [{ decision: "yes" }, { decision: "no" }], "decision");
+  assert.match(output.previewXml, /^<record>/);
+  assert.match(output.previewXml, /<decision>yes<\/decision>/);
+  assert.doesNotMatch(output.previewXml, /<decision>no<\/decision>/);
+});
+
 test("ignores same-named dates outside the selected repeated XML path", async () => {
   const rootPath = "DocumentGenerationEngineDataStructure.DocumentGenerationData.DocumentData.GenerationData.Claims.Claim.LeavePeriods.LeavePeriod";
   const xml = `<DocumentGenerationEngineDataStructure>

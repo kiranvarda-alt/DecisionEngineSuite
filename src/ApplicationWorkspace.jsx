@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { exportProcessedXml, getXmlRootPathSuggestions, readInputFile } from "./adapters.js";
 import { isValidDateFormat, processRules } from "./ruleEngine.js";
 import { containsSecondaryReference } from "./execution.js";
+import { confirmDraftSave } from "./draftSave.js";
+import { safeFileName } from "./fileNames.js";
 import ExecutionTab from "./ExecutionTab.jsx";
+import ExecutionHistoryTab from "./ExecutionHistoryTab.jsx";
 import InputSources from "./InputSources.jsx";
 import OutputAdapters from "./OutputAdapters.jsx";
 import { filterRulesByLetter, NO_LETTER_FILTER } from "./ruleFilters.js";
@@ -11,6 +14,7 @@ import "./application-navigation.css";
 const tabs = [
   { id: "rules", label: "Rules", icon: "rules" },
   { id: "execute", label: "Execute", icon: "execute" },
+  { id: "execution-history", label: "Execution history", icon: "history" },
   { id: "input", label: "Input adapters", icon: "input" },
   { id: "output", label: "Output adapters", icon: "output" },
   { id: "configuration", label: "Configuration", icon: "configuration" },
@@ -20,6 +24,7 @@ function WorkspaceTabIcon({ name }) {
   const paths = {
     rules: <><path d="M5 6h14M5 12h14M5 18h14" /><circle cx="8" cy="6" r="1.5" fill="currentColor" /><circle cx="15" cy="12" r="1.5" fill="currentColor" /><circle cx="10" cy="18" r="1.5" fill="currentColor" /></>,
     execute: <path d="m8 5 11 7-11 7z" />,
+    history: <><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8" /><path d="M3 3v5h5m4-1v5l3 2" /></>,
     input: <><path d="M12 15V3m0 0L7 8m5-5 5 5" /><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></>,
     output: <><path d="M12 9v12m0 0 5-5m-5 5-5-5" /><path d="M5 11V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6" /></>,
     configuration: <><path d="m10.3 3.6.4-1.1h2.6l.4 1.1a2 2 0 0 0 2.8 1.2l1.1-.5 1.8 1.8-.5 1.1a2 2 0 0 0 1.2 2.8l1.1.4v2.6l-1.1.4a2 2 0 0 0-1.2 2.8l.5 1.1-1.8 1.8-1.1-.5a2 2 0 0 0-2.8 1.2l-.4 1.1h-2.6l-.4-1.1a2 2 0 0 0-2.8-1.2l-1.1.5-1.8-1.8.5-1.1a2 2 0 0 0-1.2-2.8L2.8 13V10.4l1.1-.4a2 2 0 0 0 1.2-2.8l-.5-1.1 1.8-1.8 1.1.5a2 2 0 0 0 2.8-1.2Z" /><circle cx="12" cy="11.7" r="3" /></>,
@@ -54,6 +59,16 @@ function normalizeXmlRootPath(value) {
     const tag = part.match(/^<([^<>]+)>(\[\*\])?$/);
     return tag ? `${tag[1]}${tag[2] ?? ""}` : part;
   }).join(".");
+}
+
+export async function downloadProcessedXml(file, fileName, records, outputField, rootPath, outputTargets) {
+  const output = await exportProcessedXml(file, records, outputField, rootPath, outputTargets);
+  const url = URL.createObjectURL(output.blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `${safeFileName(fileName.replace(/\.xml$/i, ""))}-updated.xml`;
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 function ApplicationWorkspace({ applicationId }) {
@@ -559,7 +574,7 @@ function ApplicationWorkspace({ applicationId }) {
       }
       const result = processRules(testFile.records, rulesToRun);
       const xmlPreview = await exportProcessedXml(testFile.file, result.records, outputField, resolvedOutputRootPath, outputTargets);
-      setProcessedPreview(xmlPreview.previewRecord);
+      setProcessedPreview(xmlPreview.previewXml);
       setProcessedRecords(result.records);
       let explanation;
       if (result.matched === 0) {
@@ -614,6 +629,13 @@ function ApplicationWorkspace({ applicationId }) {
       const names = duplicateVariableRules.map((rule) => `${rule.ruleName} (priority ${rule.priority})`).join(", ");
       if (!window.confirm(`"${variableName.trim()}" is already created by ${names}. If multiple matching rules write this variable, the highest-priority matching rule wins. Save another rule for it?`)) return;
     }
+    const active = confirmDraftSave({
+      approvalStatus,
+      active: activationState === "active",
+      approvedVersion: editing ? currentRule?.approvedVersion : null,
+      validated: validation?.valid === true,
+    }, (message) => window.confirm(message));
+    if (active === null) return;
     setBusy(true);
     try {
       const response = await fetch(editing ? `/api/rules/${selectedRule}` : `/api/applications/${applicationId}/rules`, {
@@ -621,7 +643,7 @@ function ApplicationWorkspace({ applicationId }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           variableName, letterCode, outputRootPath: selectedRootPath || normalizedRootPathInput, priority: numericPriority, ruleName, description, ruleJson: parsed,
-          approvalStatus, active: activationState === "active",
+          approvalStatus, active,
           ...(editing && currentRule ? {
             saveDraft: true, expectedVersion: currentRule.version, expectedUpdatedAt: currentRule.updatedAt,
             expectedApprovedVersion: currentRule.approvedVersion, expectedActive: currentRule.active,
@@ -737,16 +759,10 @@ function ApplicationWorkspace({ applicationId }) {
     }
   }
 
-  async function downloadProcessedXml() {
+  async function handleDownloadProcessedXml() {
     try {
       if (!processedRecords || !testFile) throw new Error("Validate a rule against an uploaded XML file first.");
-      const output = await exportProcessedXml(testFile.file, processedRecords, variableName.trim(), resolvedOutputRootPath, validation?.outputTargets ?? []);
-      const url = URL.createObjectURL(output.blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `${safeFileName(testFile.fileName.replace(/\.xml$/i, ""))}-updated.xml`;
-      anchor.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      await downloadProcessedXml(testFile.file, testFile.fileName, processedRecords, variableName.trim(), resolvedOutputRootPath, validation?.outputTargets ?? []);
       setMessage(`Downloaded XML with the "${variableName.trim()}" field added at "${selectedRootPath || "record root"}".`);
     } catch (error) {
       setMessage(error.message);
@@ -808,8 +824,8 @@ function ApplicationWorkspace({ applicationId }) {
             {testFile && <p className="muted-copy" role="status">Test file: <strong>{testFile.fileName}</strong> · {testFile.records.length.toLocaleString()} records</p>}
             {showJson && <label className="field json-field">JSON rule<textarea value={jsonRule} onChange={(event) => { setJsonRule(event.target.value); setValidation(null); setProcessedRecords(null); }} placeholder={'{\n  "condition": {},\n  "action": {}\n}'} rows="10" spellCheck="false" readOnly={ruleReadOnly} disabled={busy || converting || testing} /></label>}
             {validation && <div className={`validation-message ${validation.valid ? "valid" : "invalid"}`} role="status">{validation.valid ? `Executed ${validation.rulesExecuted} rules by priority; ${validation.matched} of ${validation.total} records matched. For duplicate variables, the highest-priority matching rule supplies the value.` : validation.error}{validation.explanation && <p className="validation-explanation">Copilot: {validation.explanation}</p>}</div>}
-            {validation?.valid && <div className="rule-actions"><button className="button-secondary" type="button" onClick={downloadProcessedXml}>Download updated XML</button></div>}
-            {validation?.valid && processedRecords?.[0] && processedPreview && <details className="processed-preview"><summary>Preview updated XML element</summary><textarea className="processed-preview-output" aria-label="Updated XML element preview" value={JSON.stringify(processedPreview, null, 2)} readOnly rows="12" spellCheck="false" /></details>}
+            {validation?.valid && <div className="rule-actions"><button className="button-secondary" type="button" onClick={handleDownloadProcessedXml}>Download updated XML</button></div>}
+            {validation?.valid && processedRecords?.[0] && processedPreview && <details className="processed-preview"><summary>Preview updated XML element</summary><p className="muted-copy">First updated element for this rule's output field. Its tag may be empty if the first record did not match. Other records and output locations are included in the downloaded XML.</p><textarea className="processed-preview-output" aria-label="Updated XML element preview" value={processedPreview} readOnly rows="12" spellCheck="false" /></details>}
             <div className="rule-footer"><button className="button-primary" type="submit" disabled={ruleReadOnly || busy || converting || testing}>{busy ? "Saving..." : "Save rule to DB"}</button></div>
             </>}
           </div>
@@ -818,6 +834,7 @@ function ApplicationWorkspace({ applicationId }) {
       </section>}
 
       {activeTab === "execute" && <ExecutionTab applicationId={applicationId} applicationName={application.name} rules={rules} letters={letters} />}
+      {activeTab === "execution-history" && <ExecutionHistoryTab applicationId={applicationId} />}
       {activeTab === "input" && <section className="workspace-panel" role="tabpanel">
         <div className="panel-heading"><div><h2>Input adapters</h2><p>Configure a primary adapter and optional secondary directory sources.</p></div></div>
         {inputSources && <InputSources applicationId={applicationId} adapters={adapters} sources={inputSources} onChange={setInputSources} onPrimarySaved={applyPrimarySource} onRemoveAdapter={removeAdapter} onRemoveAll={removeAllAdapters} busy={busy} setBusy={setBusy} />}

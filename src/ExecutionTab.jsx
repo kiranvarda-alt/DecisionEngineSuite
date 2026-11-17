@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { exportProcessedXml, exportRecords, readInputFile, redactXmlTemplate } from "./adapters.js";
 import { containsSecondaryReference, executeSelectedRules } from "./execution.js";
+import ExecutionResults from "./ExecutionResults.jsx";
 import { filterRulesByLetter, NO_LETTER_FILTER } from "./ruleFilters.js";
-import { saveExecutionFile } from "./executionDelivery.js";
+import { saveExecutionFile, saveExecutionRun } from "./executionDelivery.js";
 import "./execution-tab.css";
 
 function safeFileName(value) {
@@ -36,25 +37,6 @@ async function responseJson(response, message) {
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || message);
   return result;
-}
-
-function ExecutionResults({ rows, summary }) {
-  if (!rows.length) return null;
-  return <div className="execution-results">
-    {summary && <p className="execution-summary" role="status">{summary}</p>}
-    <div className="execution-table-wrap"><table>
-      <thead><tr><th>Scenario / file</th><th>Objective</th><th>Letter</th><th>Rule</th><th>Result</th><th>Records matched</th><th>Details</th></tr></thead>
-      <tbody>{rows.map((row, index) => <tr key={`${row.scenarioKey}-${row.ruleId}-${index}`}>
-        <td>{row.scenarioName}</td>
-        <td>{row.objective || "Manual sample"}</td>
-        <td>{row.letterName || row.letterCode || "No letter"}</td>
-        <td>{row.ruleName}</td>
-        <td><span className={`execution-result-status${row.valid ? " is-valid" : " is-invalid"}`}>{row.valid ? (row.matched ? "Executed" : "No match") : "Error"}</span></td>
-        <td>{row.valid ? `${row.matched} / ${row.total}` : "N/A"}</td>
-        <td>{row.error || (row.valid ? `${row.matched} matching record${row.matched === 1 ? "" : "s"} out of ${row.total}.` : "Rule validation failed.")}</td>
-      </tr>)}</tbody>
-    </table></div>
-  </div>;
 }
 
 export default function ExecutionTab({ applicationId, applicationName, rules, letters }) {
@@ -155,6 +137,7 @@ export default function ExecutionTab({ applicationId, applicationName, rules, le
     setWorking(true);
     setManualMessage("");
     setManualRows([]);
+    let historyError = "";
     try {
       if (!manualFile) throw new Error("Upload a sample file before executing.");
       if (!selectedRules.length) throw new Error("Select at least one rule before executing.");
@@ -170,6 +153,15 @@ export default function ExecutionTab({ applicationId, applicationName, rules, le
         letterName: letters.find((letter) => letter.code === item.letterCode)?.name ?? "",
       }));
       setManualRows(rows);
+      try {
+        await saveExecutionRun(applicationId, {
+          mode: "manual",
+          summary: execution.error || `Executed ${execution.result.rulesExecuted} rules across ${execution.result.total} records.`,
+          results: rows,
+        });
+      } catch (error) {
+        historyError = error.message;
+      }
       if (execution.error) throw new Error(execution.error);
 
       const output = parsed.format === "xml"
@@ -178,9 +170,9 @@ export default function ExecutionTab({ applicationId, applicationName, rules, le
       const extension = output.extension;
       const name = `${safeFileName(applicationName)}-${safeFileName(manualFile.name.replace(/\.[^.]+$/, ""))}-processed-${timestamp()}.${extension}`;
       const delivered = await saveExecutionFile(applicationId, name, output.blob);
-      setManualMessage(`Executed ${execution.result.rulesExecuted} rules across ${execution.result.total} records. Output saved to ${delivered.location}.`);
+      setManualMessage(`Executed ${execution.result.rulesExecuted} rules across ${execution.result.total} records. Output saved to ${delivered.location}.${historyError ? ` Execution history could not be saved: ${historyError}` : " Results saved in Execution history."}`);
     } catch (error) {
-      setManualMessage(error.message);
+      setManualMessage(`${error.message}${historyError ? ` Execution history could not be saved: ${historyError}` : ""}`);
     } finally {
       setWorking(false);
     }
@@ -286,6 +278,17 @@ export default function ExecutionTab({ applicationId, applicationName, rules, le
       });
       setAiRows(rows);
 
+      let historyError = "";
+      try {
+        await saveExecutionRun(applicationId, {
+          mode: "ai",
+          summary: `Validated ${scenarios.length} scenarios against ${selectedRules.length} selected rules.`,
+          results: rows,
+        });
+      } catch (error) {
+        historyError = error.message;
+      }
+
       if (saveAiFiles) {
         const delivered = [];
         for (const [index, evaluation] of evaluations.entries()) {
@@ -299,12 +302,13 @@ export default function ExecutionTab({ applicationId, applicationName, rules, le
               delivered.push(outputFile.location);
             }
           } catch (error) {
-            throw new Error(`${delivered.length} file${delivered.length === 1 ? "" : "s"} saved before writing failed: ${error.message}`);
+            setAiMessage(`${delivered.length} file${delivered.length === 1 ? "" : "s"} saved before writing failed: ${error.message}${historyError ? ` Execution history could not be saved: ${historyError}` : " Results saved in Execution history."}`);
+            return;
           }
         }
-        setAiMessage(`Validated ${scenarios.length} scenarios against ${selectedRules.length} rules; saved ${delivered.length} files in ${outputPath}.`);
+        setAiMessage(`Validated ${scenarios.length} scenarios against ${selectedRules.length} rules; saved ${delivered.length} files in ${outputPath}.${historyError ? ` Execution history could not be saved: ${historyError}` : " Results saved in Execution history."}`);
       } else {
-        setAiMessage(`Validated ${scenarios.length} scenarios against ${selectedRules.length} selected rules. Review each rule result below.`);
+        setAiMessage(`Validated ${scenarios.length} scenarios against ${selectedRules.length} selected rules. Review each rule result below.${historyError ? ` Execution history could not be saved: ${historyError}` : " Results saved in Execution history."}`);
       }
     } catch (error) {
       setAiMessage(error.message);

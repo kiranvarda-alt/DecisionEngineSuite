@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { exportRecords } from "./adapters.js";
+import { safeFileName } from "./fileNames.js";
 import { deliverOutputFile } from "./outputDelivery.js";
 import "./output-adapters.css";
 
@@ -15,10 +16,6 @@ function defaultsFor(destination) {
 
 function formatLabel(format) {
   return ({ xml: "XML", delimited: "CSV / TSV", json: "JSON", columnar: "Arrow IPC" })[format] ?? "Choose a primary input sample";
-}
-
-function safeFileName(value) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "application";
 }
 
 function TextField({ label, value, onChange, type = "text", required = false, ...props }) {

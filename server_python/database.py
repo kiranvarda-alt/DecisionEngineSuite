@@ -99,6 +99,17 @@ def initialize_database():
               output_path TEXT NOT NULL,
               updated_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS application_execution_runs (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              application_id INTEGER NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+              run_at TEXT NOT NULL,
+              mode TEXT NOT NULL CHECK (mode IN ('manual', 'ai')),
+              summary TEXT NOT NULL,
+              output_location TEXT NOT NULL DEFAULT '',
+              results_json TEXT NOT NULL CHECK (json_valid(results_json))
+            );
+            CREATE INDEX IF NOT EXISTS application_execution_runs_date
+              ON application_execution_runs (application_id, run_at DESC);
         """)
         now = timestamp()
         connection.execute(
