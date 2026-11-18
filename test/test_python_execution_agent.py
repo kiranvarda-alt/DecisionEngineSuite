@@ -35,6 +35,18 @@ class ExecutionAgentValidationTest(unittest.TestCase):
                 json.dumps({"scenarios": [scenario]}), self.rules[:1], 1, self.template,
             )
 
+    def test_accepts_different_repeated_record_counts(self):
+        template = "<Root><Cases><Case><Age></Age></Case></Cases></Root>"
+        scenario = {
+            "ruleId": 8, "scenarioNumber": 1, "name": "Repeated records",
+            "objective": "Exercise the rule",
+            "xml": "<Root><Cases><Case><Age>17</Age></Case><Case><Age>21</Age></Case></Cases></Root>",
+        }
+        result = parse_execution_scenarios(
+            json.dumps({"scenarios": [scenario]}), self.rules[:1], 1, template,
+        )
+        self.assertEqual(len(result), 1)
+
     def test_rejects_entities_in_xml_templates(self):
         with self.assertRaisesRegex(ApiError, "entities are not supported"):
             validate_redacted_xml_template(

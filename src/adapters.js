@@ -307,8 +307,23 @@ export function redactXmlTemplate(xmlText) {
   const parsed = new XMLParser({ ignoreAttributes: false, parseTagValue: false, trimValues: true }).parse(xmlText);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("The XML sample has no document structure.");
 
+  function structuralKey(value) {
+    if (Array.isArray(value)) return `[${value.map(structuralKey).join(",")}]`;
+    if (value && typeof value === "object") {
+      return `{${Object.entries(value).map(([key, child]) => `${key}:${structuralKey(child)}`).join(",")}}`;
+    }
+    return "value";
+  }
+
   function redact(value) {
-    if (Array.isArray(value)) return value.map((item) => redact(item));
+    if (Array.isArray(value)) {
+      const variants = new Map();
+      for (const item of value) {
+        const redactedItem = redact(item);
+        variants.set(structuralKey(redactedItem), redactedItem);
+      }
+      return [...variants.values()];
+    }
     if (value && typeof value === "object") {
       return Object.fromEntries(Object.entries(value).filter(([childKey]) => !childKey.startsWith("?")).map(([childKey, childValue]) => {
         if (childKey === "#text") return [childKey, ""];
@@ -322,8 +337,13 @@ export function redactXmlTemplate(xmlText) {
     return "";
   }
 
-  const template = new XMLBuilder({ format: true, ignoreAttributes: false }).build(redact(parsed));
-  if (template.length > 100_000) throw new Error("The XML structure is too large for AI scenario generation (100,000 characters maximum).");
+  const redacted = redact(parsed);
+  const documentElements = Object.keys(redacted).filter((key) => !key.startsWith("?") && key !== "#text");
+  if (documentElements.length !== 1) {
+    throw new Error("The XML sample must contain exactly one root element before it can be used for AI scenario generation.");
+  }
+  const template = new XMLBuilder({ ignoreAttributes: false }).build(redacted);
+  if (template.length > 100_000) throw new Error("The XML structure still exceeds 100,000 characters after removing repeated records. Use a smaller XML sample with fewer distinct element structures.");
   return template;
 }
 

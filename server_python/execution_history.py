@@ -47,7 +47,7 @@ def _validate_text(value, field, *, required=False):
 
 def _validate_results(value):
     if not isinstance(value, list) or not value or len(value) > MAX_RESULT_ROWS:
-        raise ApiError(f"Execution history must contain between 1 and {MAX_RESULT_ROWS} result rows.")
+        raise ApiError(f"Validation history must contain between 1 and {MAX_RESULT_ROWS} result rows.")
     results = []
     for row in value:
         if not isinstance(row, dict):
@@ -90,7 +90,7 @@ async def save_execution_run(application_id: int, request: Request):
     if response is not None:
         return response
     if not isinstance(body, dict):
-        raise ApiError("Execution history request must be an object.")
+        raise ApiError("Validation history request must be an object.")
     mode = body.get("mode")
     if mode not in ("manual", "ai"):
         raise ApiError("Execution mode must be manual or AI.")

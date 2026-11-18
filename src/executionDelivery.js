@@ -8,8 +8,19 @@ export async function saveExecutionFile(applicationId, fileName, blob) {
     body: JSON.stringify({ fileName, contentType: blob.type, contentBase64 }),
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error || "Execution output could not be saved.");
+  if (!response.ok) throw new Error(result.error || "Validation output could not be saved.");
   return result;
+}
+
+export function downloadExecutionFile(fileName, blob) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 export async function saveExecutionRun(applicationId, run) {
@@ -19,6 +30,6 @@ export async function saveExecutionRun(applicationId, run) {
     body: JSON.stringify(run),
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error || "Execution results could not be saved to history.");
+  if (!response.ok) throw new Error(result.error || "Validation results could not be saved to history.");
   return result;
 }

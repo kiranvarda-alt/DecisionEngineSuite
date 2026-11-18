@@ -12,7 +12,7 @@ export function executeSelectedRules(records, rules) {
   if (!Array.isArray(records) || !records.length) throw new Error("Load at least one input record before executing rules.");
   if (!Array.isArray(rules) || !rules.length) throw new Error("Select at least one rule before executing.");
   if (rules.some((rule) => containsSecondaryReference(rule.ruleJson))) {
-    throw new Error("Secondary source fields cannot be used in rule execution yet.");
+    throw new Error("Secondary source fields cannot be used in rule validation yet.");
   }
 
   const ruleResults = rules.map((rule) => {

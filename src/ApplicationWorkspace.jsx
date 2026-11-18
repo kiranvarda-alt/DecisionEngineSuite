@@ -13,8 +13,8 @@ import "./application-navigation.css";
 
 const tabs = [
   { id: "rules", label: "Rules", icon: "rules" },
-  { id: "execute", label: "Execute", icon: "execute" },
-  { id: "execution-history", label: "Execution history", icon: "history" },
+  { id: "execute", label: "Validation", icon: "execute" },
+  { id: "execution-history", label: "Validation history", icon: "history" },
   { id: "input", label: "Input adapters", icon: "input" },
   { id: "output", label: "Output adapters", icon: "output" },
   { id: "configuration", label: "Configuration", icon: "configuration" },
@@ -823,7 +823,7 @@ function ApplicationWorkspace({ applicationId }) {
             {editingDraft && selectedSavedRule?.approvedVersion && approvalStatus === "draft" && <span className="muted-copy">Approved version {selectedSavedRule.approvedVersion} will be retained.</span>}
             {testFile && <p className="muted-copy" role="status">Test file: <strong>{testFile.fileName}</strong> · {testFile.records.length.toLocaleString()} records</p>}
             {showJson && <label className="field json-field">JSON rule<textarea value={jsonRule} onChange={(event) => { setJsonRule(event.target.value); setValidation(null); setProcessedRecords(null); }} placeholder={'{\n  "condition": {},\n  "action": {}\n}'} rows="10" spellCheck="false" readOnly={ruleReadOnly} disabled={busy || converting || testing} /></label>}
-            {validation && <div className={`validation-message ${validation.valid ? "valid" : "invalid"}`} role="status">{validation.valid ? `Executed ${validation.rulesExecuted} rules by priority; ${validation.matched} of ${validation.total} records matched. For duplicate variables, the highest-priority matching rule supplies the value.` : validation.error}{validation.explanation && <p className="validation-explanation">Copilot: {validation.explanation}</p>}</div>}
+            {validation && <div className={`validation-message ${validation.valid ? "valid" : "invalid"}`} role="status">{validation.valid ? `Validated ${validation.rulesExecuted} rules by priority; ${validation.matched} of ${validation.total} records matched. For duplicate variables, the highest-priority matching rule supplies the value.` : validation.error}{validation.explanation && <p className="validation-explanation">Copilot: {validation.explanation}</p>}</div>}
             {validation?.valid && <div className="rule-actions"><button className="button-secondary" type="button" onClick={handleDownloadProcessedXml}>Download updated XML</button></div>}
             {validation?.valid && processedRecords?.[0] && processedPreview && <details className="processed-preview"><summary>Preview updated XML element</summary><p className="muted-copy">First updated element for this rule's output field. Its tag may be empty if the first record did not match. Other records and output locations are included in the downloaded XML.</p><textarea className="processed-preview-output" aria-label="Updated XML element preview" value={processedPreview} readOnly rows="12" spellCheck="false" /></details>}
             <div className="rule-footer"><button className="button-primary" type="submit" disabled={ruleReadOnly || busy || converting || testing}>{busy ? "Saving..." : "Save rule to DB"}</button></div>

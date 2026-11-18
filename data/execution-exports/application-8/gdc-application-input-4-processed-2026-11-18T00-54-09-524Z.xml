@@ -1,0 +1,1551 @@
+<DocumentGenerationEngineDataStructure>
+  <CommonHeader>
+    <DialogueApplication>AM_Interactive_ABSLetters</DialogueApplication>
+    <DocumentType>AM_DesignationNotice</DocumentType>
+    <DocumentDescription>Designation Notice Letter</DocumentDescription>
+    <ApplicationFolder>AM_Interactive_ABSLetters\</ApplicationFolder>
+    <TestMessageIndicator>false</TestMessageIndicator>
+  </CommonHeader>
+  <DocumentGenerationData>
+    <DocumentData>
+      <DataCommonHeader type="BusinessRequestTrackingHeaderStructure">
+        <CorrelatedSequenceNumber>1</CorrelatedSequenceNumber>
+        <LocaleCode nil></LocaleCode>
+        <InformationItems nil></InformationItems>
+        <CommunicationBusinessRequestIdentifier>101133575</CommunicationBusinessRequestIdentifier>
+        <CommunicationSystemRequestIdentifier>67892761</CommunicationSystemRequestIdentifier>
+        <NonOverlayInformationItems nil></NonOverlayInformationItems>
+      </DataCommonHeader>
+      <GenerationData>
+        <CorrespondenceTemplate_CorrespondenceTemplateIdentifier>583</CorrespondenceTemplate_CorrespondenceTemplateIdentifier>
+        <CorrespondenceTemplate_CorrespondenceTemplateFlavorName>Designation Notice</CorrespondenceTemplate_CorrespondenceTemplateFlavorName>
+        <Correspondence_CorrespondenceIdentifier>12531588</Correspondence_CorrespondenceIdentifier>
+        <Correspondence_CreatedByUserName>Nicole Morgan</Correspondence_CreatedByUserName>
+        <Correspondence_EmployerAddressingEmployeesText>Employee</Correspondence_EmployerAddressingEmployeesText>
+        <Correspondence_CreatedByUserJobTitleName>Senior Integrated Paid Leave S</Correspondence_CreatedByUserJobTitleName>
+        <EmployerPreferences>
+          <EmployerPreference>
+            <EmployerPreference_Name>RTWReleaseRequired</EmployerPreference_Name>
+            <EmployerPreference_Value>FITFORDUTYORDOCTORSNOTE</EmployerPreference_Value>
+          </EmployerPreference>
+          <EmployerPreference>
+            <EmployerPreference_Name>FitForDutyTo</EmployerPreference_Name>
+            <EmployerPreference_Value>EMPLOYER</EmployerPreference_Value>
+          </EmployerPreference>
+          <EmployerPreference>
+            <EmployerPreference_Name>CustomAuthorizationForm</EmployerPreference_Name>
+            <EmployerPreference_Value>N</EmployerPreference_Value>
+          </EmployerPreference>
+          <EmployerPreference>
+            <EmployerPreference_Name>CustomFitforDutyForm</EmployerPreference_Name>
+            <EmployerPreference_Value>Y</EmployerPreference_Value>
+          </EmployerPreference>
+          <EmployerPreference>
+            <EmployerPreference_Name>EpisodicActualTimelyReporting</EmployerPreference_Name>
+            <EmployerPreference_Value>15 Calendar Days</EmployerPreference_Value>
+          </EmployerPreference>
+          <EmployerPreference>
+            <EmployerPreference_Name>ADAAccommodationServices</EmployerPreference_Name>
+            <EmployerPreference_Value>Not Applicable</EmployerPreference_Value>
+          </EmployerPreference>
+          <EmployerPreference>
+            <EmployerPreference_Name>WillEmployerAccommodate</EmployerPreference_Name>
+            <EmployerPreference_Value>Y</EmployerPreference_Value>
+          </EmployerPreference>
+        </EmployerPreferences>
+        <Correspondence_CreatedByUserFirstName>Nicole</Correspondence_CreatedByUserFirstName>
+        <Correspondence_CustomSubjectLineText></Correspondence_CustomSubjectLineText>
+        <Correspondence_CustomSubjectLineIndicator>N</Correspondence_CustomSubjectLineIndicator>
+        <Correspondence_FormIdentifierRequested>0</Correspondence_FormIdentifierRequested>
+        <Correspondence_NoTouchIndicator>N</Correspondence_NoTouchIndicator>
+        <PartyContacts>
+          <PartyContact>
+            <PartyRole_RoleName>Claimant</PartyRole_RoleName>
+            <IndividualName_FirstGivenName>ELIZABETH</IndividualName_FirstGivenName>
+            <IndividualName_LastName>WHITMORE</IndividualName_LastName>
+            <IndividualName_SecondGivenName>M</IndividualName_SecondGivenName>
+            <IndividualName_SuffixName></IndividualName_SuffixName>
+            <Party_PartyDisplayName>ELIZABETH M WHITMORE</Party_PartyDisplayName>
+            <Party_DateOfBirth>1983-06-03T00:00:00</Party_DateOfBirth>
+            <PartyAddress_CityName>HUDSON</PartyAddress_CityName>
+            <PartyAddress_FirstLineAddress>17 Justins Way</PartyAddress_FirstLineAddress>
+            <PartyAddress_PostalCode>04449</PartyAddress_PostalCode>
+            <PartyAddress_SecondJurisdictionCode>ME</PartyAddress_SecondJurisdictionCode>
+            <PartyAddress_SecondLineAddress></PartyAddress_SecondLineAddress>
+            <PartyAddress_ThirdLineAddress></PartyAddress_ThirdLineAddress>
+            <PartyElectronicAddress_ElectronicAddressText>foreverjande@gmail.com</PartyElectronicAddress_ElectronicAddressText>
+            <Party_CorrespondenceDefaultDeliveryPreference>Online</Party_CorrespondenceDefaultDeliveryPreference>
+            <CorrespondenceCopy_AddresseeTypeCode>TO</CorrespondenceCopy_AddresseeTypeCode>
+            <CorrespondenceCopy_PartySourceSystemCode>Fineos</CorrespondenceCopy_PartySourceSystemCode>
+            <CorrespondenceCopy_SourcePartyIdentifier>5216994</CorrespondenceCopy_SourcePartyIdentifier>
+            <Party_PartyTypeName>Ind</Party_PartyTypeName>
+            <Party_CorrespondenceRecipientIndicator>Y</Party_CorrespondenceRecipientIndicator>
+            <Party_CorrespondenceFaxDeliveryPreference>Not Applicable</Party_CorrespondenceFaxDeliveryPreference>
+            <Party_CorrespondencePrintDeliveryPreference>N</Party_CorrespondencePrintDeliveryPreference>
+            <Party_NationalIdentifier>005808043</Party_NationalIdentifier>
+            <Party_PreferenceServiceResult>Online</Party_PreferenceServiceResult>
+            <Party_WebIdentity>A6002090591888261087</Party_WebIdentity>
+            <Party_FineosWebIdentity>5216994-4813930</Party_FineosWebIdentity>
+            <Party_PreferredLanguageName></Party_PreferredLanguageName>
+          </PartyContact>
+          <PartyContact>
+            <PartyRole_RoleName>Employer</PartyRole_RoleName>
+            <OrganizationName_OrganizationPartyName>Eastern Maine Healthcare Systems dba Northern Light Health</OrganizationName_OrganizationPartyName>
+            <Party_PartyDisplayName>Eastern Maine Healthcare Systems dba Northern Light Health</Party_PartyDisplayName>
+            <PartyAddress_CityName>Brewer</PartyAddress_CityName>
+            <PartyAddress_FirstLineAddress>43 Whiting Hill Rd</PartyAddress_FirstLineAddress>
+            <PartyAddress_PostalCode>04412</PartyAddress_PostalCode>
+            <PartyAddress_SecondJurisdictionCode>ME</PartyAddress_SecondJurisdictionCode>
+            <PartyAddress_SecondLineAddress></PartyAddress_SecondLineAddress>
+            <PartyAddress_ThirdLineAddress></PartyAddress_ThirdLineAddress>
+            <Party_CorrespondenceDefaultDeliveryPreference>Print</Party_CorrespondenceDefaultDeliveryPreference>
+            <CorrespondenceCopy_PartySourceSystemCode>Fineos</CorrespondenceCopy_PartySourceSystemCode>
+            <CorrespondenceCopy_SourcePartyIdentifier>4813930</CorrespondenceCopy_SourcePartyIdentifier>
+            <Party_PartyTypeName>Org</Party_PartyTypeName>
+            <Party_CorrespondenceFaxDeliveryPreference>Not Applicable</Party_CorrespondenceFaxDeliveryPreference>
+            <Party_CorrespondencePrintDeliveryPreference>Y</Party_CorrespondencePrintDeliveryPreference>
+            <Party_EmployerIdentifier>330953839</Party_EmployerIdentifier>
+            <Party_PreferenceServiceResult>PartyWithNoWebId</Party_PreferenceServiceResult>
+            <Party_CarrierPartyIdentifier>1780165831J90655102</Party_CarrierPartyIdentifier>
+            <Party_WebIdentity></Party_WebIdentity>
+          </PartyContact>
+          <PartyContact>
+            <PartyRole_RoleName>Medical Provider</PartyRole_RoleName>
+            <IndividualName_FirstGivenName>Devon</IndividualName_FirstGivenName>
+            <IndividualName_LastName>Evans</IndividualName_LastName>
+            <IndividualName_SecondGivenName></IndividualName_SecondGivenName>
+            <IndividualName_SuffixName></IndividualName_SuffixName>
+            <Party_PartyDisplayName>Devon Evans</Party_PartyDisplayName>
+            <Party_DateOfBirth></Party_DateOfBirth>
+            <PartyAddress_CityName></PartyAddress_CityName>
+            <PartyAddress_FirstLineAddress></PartyAddress_FirstLineAddress>
+            <PartyAddress_PostalCode></PartyAddress_PostalCode>
+            <PartyAddress_SecondJurisdictionCode></PartyAddress_SecondJurisdictionCode>
+            <PartyAddress_SecondLineAddress></PartyAddress_SecondLineAddress>
+            <PartyAddress_ThirdLineAddress></PartyAddress_ThirdLineAddress>
+            <PartyPhone_PhoneNumberText>2073033300</PartyPhone_PhoneNumberText>
+            <PartyPhone_Fax_PhoneNumberText>2072502139</PartyPhone_Fax_PhoneNumberText>
+            <Locale_CountryCode></Locale_CountryCode>
+            <Party_CorrespondenceDefaultDeliveryPreference>Fax</Party_CorrespondenceDefaultDeliveryPreference>
+            <CorrespondenceCopy_PartySourceSystemCode>Fineos</CorrespondenceCopy_PartySourceSystemCode>
+            <CorrespondenceCopy_SourcePartyIdentifier>24270</CorrespondenceCopy_SourcePartyIdentifier>
+            <Party_PartyTypeName>Ind</Party_PartyTypeName>
+            <Party_CorrespondenceFaxDeliveryPreference>Y</Party_CorrespondenceFaxDeliveryPreference>
+            <Party_CorrespondencePrintDeliveryPreference>Not Applicable</Party_CorrespondencePrintDeliveryPreference>
+            <Party_NationalIdentifier></Party_NationalIdentifier>
+            <Party_PreferenceServiceResult>PartyWithNoWebId</Party_PreferenceServiceResult>
+            <Party_WebIdentity></Party_WebIdentity>
+            <Party_FineosWebIdentity></Party_FineosWebIdentity>
+            <Party_PreferredLanguageName></Party_PreferredLanguageName>
+          </PartyContact>
+          <PartyContact>
+            <PartyRole_RoleName>Insurer</PartyRole_RoleName>
+            <Party_PartyDisplayName>Unum Insurance Company</Party_PartyDisplayName>
+            <PartyAddress_CityName>Columbia</PartyAddress_CityName>
+            <PartyAddress_FirstLineAddress>Unum</PartyAddress_FirstLineAddress>
+            <PartyAddress_PostalCode>29202-3158</PartyAddress_PostalCode>
+            <PartyAddress_SecondJurisdictionCode>SC</PartyAddress_SecondJurisdictionCode>
+            <PartyAddress_SecondLineAddress>P.O. Box 100158</PartyAddress_SecondLineAddress>
+            <PartyElectronicAddress_ElectronicAddressText></PartyElectronicAddress_ElectronicAddressText>
+            <PartyElectronicAddress_URL_ElectronicAddressText>portal.unum.com</PartyElectronicAddress_URL_ElectronicAddressText>
+            <PartyPhone_PhoneNumberText>1-866-868-6737</PartyPhone_PhoneNumberText>
+            <PartyPhone_Fax_PhoneNumberText>1-423-702-3895</PartyPhone_Fax_PhoneNumberText>
+            <Locale_CountryCode>USA</Locale_CountryCode>
+          </PartyContact>
+        </PartyContacts>
+        <Claims>
+          <Claim>
+            <Claim_ClaimIdentifier>NTN-1127462-ABS-01</Claim_ClaimIdentifier>
+            <Employer_EmployerIdentifier>330953839</Employer_EmployerIdentifier>
+            <Claim_CoverageTypeName>Absence Case</Claim_CoverageTypeName>
+            <Claim_EarningsTypeName>Unknown</Claim_EarningsTypeName>
+            <Claim_EmployeeIdentifier>39446</Claim_EmployeeIdentifier>
+            <Claim_EmployeeJobTitleName>Patient Service Rep III</Claim_EmployeeJobTitleName>
+            <Claim_ReportGroupName>125</Claim_ReportGroupName>
+            <Claim_ReturnToWorkDateStatus>Unknown</Claim_ReturnToWorkDateStatus>
+            <Claim_WorkLocationName>Unknown</Claim_WorkLocationName>
+            <Claim_WorkStateName>ME</Claim_WorkStateName>
+            <Claim_OwnerName>Nicole Morgan</Claim_OwnerName>
+            <Claim_OwnerJobTitleName>Absence Operations Transformation Consultant</Claim_OwnerJobTitleName>
+            <Claim_WorkOfficeName>Eastern Maine Healthcare Syste</Claim_WorkOfficeName>
+            <Leave_ReasonName>Care for a Family Member</Leave_ReasonName>
+            <Leave_StartDate>2026-05-27T00:00:00</Leave_StartDate>
+            <ClaimCoverages>
+              <ClaimCoverage>
+                <ClaimCoverage_ApprovedThroughDate>2026-10-02T00:00:00</ClaimCoverage_ApprovedThroughDate>
+                <ClaimCoverage_BenefitEndDate>2026-11-07T00:00:00</ClaimCoverage_BenefitEndDate>
+                <ClaimCoverage_BenefitBeginDate>2026-05-27T00:00:00</ClaimCoverage_BenefitBeginDate>
+                <ClaimCoverage_MemberEffectiveDate></ClaimCoverage_MemberEffectiveDate>
+                <ClaimCoverage_PreExConditionExclusionInsuredPeriod>0</ClaimCoverage_PreExConditionExclusionInsuredPeriod>
+                <ClaimCoverage_PreExConditionPreInsurancePeriod>0</ClaimCoverage_PreExConditionPreInsurancePeriod>
+                <ClaimCoverage_ProductCode></ClaimCoverage_ProductCode>
+                <ClaimCoverage_MinimumBenefitAmount>0.00</ClaimCoverage_MinimumBenefitAmount>
+                <ClaimCoverage_MaximumBenefitAmount>1198.84</ClaimCoverage_MaximumBenefitAmount>
+                <ClaimCoverage_EliminationPeriodBeginDate>2026-05-27T00:00:00</ClaimCoverage_EliminationPeriodBeginDate>
+                <ClaimCoverage_EliminationPeriodEndDate>2026-05-26T00:00:00</ClaimCoverage_EliminationPeriodEndDate>
+                <ClaimCoverage_BenefitDisabilityDate>2026-05-27T00:00:00</ClaimCoverage_BenefitDisabilityDate>
+                <ClaimCoverage_BenefitPaidThroughDate>2026-10-02T00:00:00</ClaimCoverage_BenefitPaidThroughDate>
+                <ClaimCoverage_MaximumBenefitPeriod>12</ClaimCoverage_MaximumBenefitPeriod>
+                <ClaimCoverage_MaximumBenefitPeriodBasisName>Week(s)</ClaimCoverage_MaximumBenefitPeriodBasisName>
+                <ClaimCoverage_WeeklyOffsets>
+                  <ClaimCoverageWeeklyOffset>
+                    <ClaimCoverage_WeeklyOffsetName>Auto Gross Entitlement</ClaimCoverage_WeeklyOffsetName>
+                    <ClaimCoverage_WeeklyOffsetAmount>606.00</ClaimCoverage_WeeklyOffsetAmount>
+                    <ClaimCoverage_WeeklyOffsetFrequency>Weekly</ClaimCoverage_WeeklyOffsetFrequency>
+                  </ClaimCoverageWeeklyOffset>
+                </ClaimCoverage_WeeklyOffsets>
+                <ClaimCoverage_FirstPaymentNetAmount>204.53</ClaimCoverage_FirstPaymentNetAmount>
+                <ClaimCoverage_FirstPaymentGrossBenefitAmount>204.53</ClaimCoverage_FirstPaymentGrossBenefitAmount>
+                <ClaimCoverage_MinimumHoursForEligibility></ClaimCoverage_MinimumHoursForEligibility>
+                <ClaimCoverage_AdministrationTypeName>Fully Insured</ClaimCoverage_AdministrationTypeName>
+                <ClaimCoverage_ServiceLevelName>Unknown</ClaimCoverage_ServiceLevelName>
+                <ClaimCoverage_WaitingPeriodQuantity>0</ClaimCoverage_WaitingPeriodQuantity>
+                <ClaimCoverage_WaitingPeriodBasisName>Unknown</ClaimCoverage_WaitingPeriodBasisName>
+                <ClaimCoverage_AgreementIssueJurisdiction></ClaimCoverage_AgreementIssueJurisdiction>
+                <ClaimCoverage_ProductDescriptionText>ME PFML</ClaimCoverage_ProductDescriptionText>
+                <ClaimCoverage_TotalBenefitPaidAmount>810.53</ClaimCoverage_TotalBenefitPaidAmount>
+                <ClaimCoverage_CorrectedTotalBenefitPaidAmount>810.53</ClaimCoverage_CorrectedTotalBenefitPaidAmount>
+                <ClaimCoverage_PercentageTaxable>0</ClaimCoverage_PercentageTaxable>
+                <ClaimCoverage_StatusText>Approved</ClaimCoverage_StatusText>
+                <ClaimCoverage_TieredBenefitIndicator>Y</ClaimCoverage_TieredBenefitIndicator>
+                <ClaimCoverage_InsuringEntityName>Unum Insurance Company</ClaimCoverage_InsuringEntityName>
+                <ClaimCoverage_LeavePlanLongName>ME PFML-Family</ClaimCoverage_LeavePlanLongName>
+                <ClaimCoverage_GridBenefitClaimStatus>Approved</ClaimCoverage_GridBenefitClaimStatus>
+                <ClaimCoverage_WeeklyOffsetsCount>1</ClaimCoverage_WeeklyOffsetsCount>
+                <ClaimCoverage_EliminationPeriodOutcome></ClaimCoverage_EliminationPeriodOutcome>
+                <ClaimCoverage_BenefitQualRequirementType>Unknown</ClaimCoverage_BenefitQualRequirementType>
+                <ClaimCoverage_ReturnToWorkCalcType>Unknown</ClaimCoverage_ReturnToWorkCalcType>
+              </ClaimCoverage>
+            </ClaimCoverages>
+            <LeavePeriods>
+              <LeavePeriod>
+                <LeavePeriod_ScheduleTypeDescriptionText>Intermittent</LeavePeriod_ScheduleTypeDescriptionText>
+                <LeavePeriod_BeginDate>2026-05-27T00:00:00</LeavePeriod_BeginDate>
+                <LeavePeriod_EndDate>2026-05-27T00:00:00</LeavePeriod_EndDate>
+                <LeavePeriod_LastWorkedDate></LeavePeriod_LastWorkedDate>
+                <LeavePeriodProtections>
+                  <LeavePeriodProtection>
+                    <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                    <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                    <LeavePeriodProtection_DescriptionText>Federal FMLA</LeavePeriodProtection_DescriptionText>
+                    <LeavePeriodProtection_ShortDescriptionText>Fed FMLA</LeavePeriodProtection_ShortDescriptionText>
+                    <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                    <LeavePeriodProtection_JurisdictionTypeName>Federal</LeavePeriodProtection_JurisdictionTypeName>
+                    <LeavePeriodProtection_LeavePeriodProtectionIdentifier>d0b7b287-ae32-4f40-bc33-d0a63cf84865</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                    <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                    <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                    <LeavePeriodProtection_LastUpdateTimestamp>2026-06-01T13:49:03</LeavePeriodProtection_LastUpdateTimestamp>
+                    <LeavePeriodProtectionEligibilityResults>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Minimum Hours Worked</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Min Employee</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Not Required</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Airline Flight Crew exceptions</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Length of Service</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                    </LeavePeriodProtectionEligibilityResults>
+                    <LeavePeriodProtectionRestrictionsDecisions>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Failed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AgeRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                    </LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionEvidences>
+                      <LeavePeriodProtectionEvidence>
+                        <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                        <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                        <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                      </LeavePeriodProtectionEvidence>
+                    </LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionStatuses>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Time Available</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Please Select</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                    </LeavePeriodProtectionStatuses>
+                    <LeavePeriodProtection_PlanDecisionText>Denied</LeavePeriodProtection_PlanDecisionText>
+                    <LeavePeriodProtection_ExternalDescriptionText>FMLA</LeavePeriodProtection_ExternalDescriptionText>
+                    <LeavePeriodProtection_CategoryName>Non-Paid</LeavePeriodProtection_CategoryName>
+                    <LeavePeriodProtection_StateName>Unknown</LeavePeriodProtection_StateName>
+                    <LeavePeriodProtection_ServiceCategoryName>SA Plan Selection</LeavePeriodProtection_ServiceCategoryName>
+                    <LeavePeriodProtection_LeaveTypeName>Family &amp; Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                    <LeavePeriodProtection_RestrictionStatusDescriptionText>Failed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                    <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                    <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                    <LeavePeriodProtection_AdministrationType></LeavePeriodProtection_AdministrationType>
+                    <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                  </LeavePeriodProtection>
+                  <LeavePeriodProtection>
+                    <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                    <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                    <LeavePeriodProtection_DescriptionText>ME PFML-Family</LeavePeriodProtection_DescriptionText>
+                    <LeavePeriodProtection_ShortDescriptionText>ME PFML-Family</LeavePeriodProtection_ShortDescriptionText>
+                    <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                    <LeavePeriodProtection_JurisdictionTypeName>State</LeavePeriodProtection_JurisdictionTypeName>
+                    <LeavePeriodProtection_LeavePeriodProtectionIdentifier>1a066cf5-76a0-4c23-9d95-5d5dfd7fad94</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                    <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                    <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                    <LeavePeriodProtection_LastUpdateTimestamp>2026-10-05T06:55:07</LeavePeriodProtection_LastUpdateTimestamp>
+                    <LeavePeriodProtectionEligibilityResults>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>Earnings meet plan specific threshold</LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Financial Eligibility</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                    </LeavePeriodProtectionEligibilityResults>
+                    <LeavePeriodProtectionRestrictionsDecisions>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                    </LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionEvidences>
+                      <LeavePeriodProtectionEvidence>
+                        <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                        <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                        <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                      </LeavePeriodProtectionEvidence>
+                    </LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionStatuses>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Approved</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Actual Approved</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                    </LeavePeriodProtectionStatuses>
+                    <LeavePeriodProtection_PlanDecisionText>Approved</LeavePeriodProtection_PlanDecisionText>
+                    <LeavePeriodProtection_ExternalDescriptionText>ME PFML-Family</LeavePeriodProtection_ExternalDescriptionText>
+                    <LeavePeriodProtection_CategoryName>Paid</LeavePeriodProtection_CategoryName>
+                    <LeavePeriodProtection_StateName>ME</LeavePeriodProtection_StateName>
+                    <LeavePeriodProtection_ServiceCategoryName>ServC10</LeavePeriodProtection_ServiceCategoryName>
+                    <LeavePeriodProtection_LeaveTypeName>Family Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                    <LeavePeriodProtection_RestrictionStatusDescriptionText>Passed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                    <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                    <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                    <LeavePeriodProtection_AdministrationType>Non - ASO</LeavePeriodProtection_AdministrationType>
+                    <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                  </LeavePeriodProtection>
+                  <LeavePeriodProtection>
+                    <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                    <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                    <LeavePeriodProtection_DescriptionText>ME Family Medical Leave</LeavePeriodProtection_DescriptionText>
+                    <LeavePeriodProtection_ShortDescriptionText>ME FML</LeavePeriodProtection_ShortDescriptionText>
+                    <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                    <LeavePeriodProtection_JurisdictionTypeName>State</LeavePeriodProtection_JurisdictionTypeName>
+                    <LeavePeriodProtection_LeavePeriodProtectionIdentifier>649ede14-ba5b-4a8e-98af-6dd9f9d1d7bd</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                    <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                    <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                    <LeavePeriodProtection_LastUpdateTimestamp>2026-10-05T06:55:07</LeavePeriodProtection_LastUpdateTimestamp>
+                    <LeavePeriodProtectionEligibilityResults>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Minimum No of Employees</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Length of Service</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                    </LeavePeriodProtectionEligibilityResults>
+                    <LeavePeriodProtectionRestrictionsDecisions>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                    </LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionEvidences>
+                      <LeavePeriodProtectionEvidence>
+                        <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                        <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                        <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                      </LeavePeriodProtectionEvidence>
+                    </LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionStatuses>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Approved</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Actual Approved</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                    </LeavePeriodProtectionStatuses>
+                    <LeavePeriodProtection_PlanDecisionText>Approved</LeavePeriodProtection_PlanDecisionText>
+                    <LeavePeriodProtection_ExternalDescriptionText>ME FML</LeavePeriodProtection_ExternalDescriptionText>
+                    <LeavePeriodProtection_CategoryName>Non-Paid</LeavePeriodProtection_CategoryName>
+                    <LeavePeriodProtection_StateName>ME</LeavePeriodProtection_StateName>
+                    <LeavePeriodProtection_ServiceCategoryName>SA Plan Selection</LeavePeriodProtection_ServiceCategoryName>
+                    <LeavePeriodProtection_LeaveTypeName>Family &amp; Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                    <LeavePeriodProtection_RestrictionStatusDescriptionText>Passed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                    <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                    <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                    <LeavePeriodProtection_AdministrationType></LeavePeriodProtection_AdministrationType>
+                    <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                  </LeavePeriodProtection>
+                  <LeavePeriodProtection>
+                    <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                    <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                    <LeavePeriodProtection_DescriptionText>Northern Light Policy Leave</LeavePeriodProtection_DescriptionText>
+                    <LeavePeriodProtection_ShortDescriptionText>Northern Light Policy</LeavePeriodProtection_ShortDescriptionText>
+                    <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                    <LeavePeriodProtection_JurisdictionTypeName>Employer</LeavePeriodProtection_JurisdictionTypeName>
+                    <LeavePeriodProtection_LeavePeriodProtectionIdentifier>2dca4928-2d8b-4aa5-ad94-259c1c6f396b</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                    <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                    <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                    <LeavePeriodProtection_LastUpdateTimestamp>2026-06-01T13:49:03</LeavePeriodProtection_LastUpdateTimestamp>
+                    <LeavePeriodProtectionRestrictionsDecisions>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Failed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                    </LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionEvidences>
+                      <LeavePeriodProtectionEvidence>
+                        <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                        <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                        <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                      </LeavePeriodProtectionEvidence>
+                    </LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionStatuses>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Time Available</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Please Select</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                    </LeavePeriodProtectionStatuses>
+                    <LeavePeriodProtection_PlanDecisionText>Denied</LeavePeriodProtection_PlanDecisionText>
+                    <LeavePeriodProtection_ExternalDescriptionText>Northern Light Policy</LeavePeriodProtection_ExternalDescriptionText>
+                    <LeavePeriodProtection_CategoryName>Non-Paid</LeavePeriodProtection_CategoryName>
+                    <LeavePeriodProtection_FullDescriptionText>Under Northern Light Policy Leave, you may be eligible for up to 52 weeks of unpaid leave for caring for a family member, your own serious health condition, or bonding of a newborn, adoption, or foster care placement of a child. This leave will run concurrently with leave under the Family and Medical Leave Act of 1993 (FMLA) and any state leave for which you may be eligible.</LeavePeriodProtection_FullDescriptionText>
+                    <LeavePeriodProtection_StateName>Unknown</LeavePeriodProtection_StateName>
+                    <LeavePeriodProtection_ServiceCategoryName>Administration</LeavePeriodProtection_ServiceCategoryName>
+                    <LeavePeriodProtection_LeaveTypeName>Family &amp; Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                    <LeavePeriodProtection_RestrictionStatusDescriptionText>Failed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                    <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                    <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                    <LeavePeriodProtection_AdministrationType></LeavePeriodProtection_AdministrationType>
+                    <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                  </LeavePeriodProtection>
+                </LeavePeriodProtections>
+                <LeavePeriod_BeginDateAllDayIndicator>false</LeavePeriod_BeginDateAllDayIndicator>
+                <LeavePeriod_EndDateAllDayIndicator>false</LeavePeriod_EndDateAllDayIndicator>
+                <LeavePeriod_EpisodeDurationQuantity></LeavePeriod_EpisodeDurationQuantity>
+                <LeavePeriod_EpisodeDurationUnitText></LeavePeriod_EpisodeDurationUnitText>
+                <LeavePeriod_EpisodeFrequencyPeriodQuantity></LeavePeriod_EpisodeFrequencyPeriodQuantity>
+                <LeavePeriod_EpisodeFrequencyPeriodUnitText></LeavePeriod_EpisodeFrequencyPeriodUnitText>
+                <LeavePeriod_EpisodeFrequencyQuantity></LeavePeriod_EpisodeFrequencyQuantity>
+                <LeavePeriod_TypeDescriptionText>Known</LeavePeriod_TypeDescriptionText>
+                <LeavePeriod_BeginDateHoursQuantity>8</LeavePeriod_BeginDateHoursQuantity>
+                <LeavePeriod_BeginDateMinutesQuantity>0</LeavePeriod_BeginDateMinutesQuantity>
+                <LeavePeriod_EndDateHoursQuantity>0</LeavePeriod_EndDateHoursQuantity>
+                <LeavePeriod_EndDateMinutesQuantity>0</LeavePeriod_EndDateMinutesQuantity>
+                <LeavePeriod_AbsencePeriodTypeDescriptionText>Office Visit</LeavePeriod_AbsencePeriodTypeDescriptionText>
+                <LeavePeriod_DecisionStatusText>Known</LeavePeriod_DecisionStatusText>
+                <LeavePeriod_ApprovedThroughDate>2026-05-27T00:00:00</LeavePeriod_ApprovedThroughDate>
+                <EpisodicDays>
+                  <EpisodicDay>
+                    <Episodic_BeginDate>2026-05-27T00:00:00</Episodic_BeginDate>
+                    <Episodic_HoursQuantity>8</Episodic_HoursQuantity>
+                    <Episodic_MinutesQuantity>0</Episodic_MinutesQuantity>
+                    <Episodic_EndDate>2026-05-27T00:00:00</Episodic_EndDate>
+                    <Episodic_DaysQuantity>0</Episodic_DaysQuantity>
+                  </EpisodicDay>
+                </EpisodicDays>
+                <LeavePeriod_ReasonName>Care for a Family Member</LeavePeriod_ReasonName>
+                <LeavePeriod_ReasonQualifier1DescriptionText>Serious Health Condition</LeavePeriod_ReasonQualifier1DescriptionText>
+                <LeavePeriod_ReasonQualifier2DescriptionText></LeavePeriod_ReasonQualifier2DescriptionText>
+                <LeavePeriod_LeaveRequestDecisionStatus>Fully Adjudicated - Mixed Plan Decisions</LeavePeriod_LeaveRequestDecisionStatus>
+                <LeavePeriod_AbsencePeriodDecisionStatus>Approved</LeavePeriod_AbsencePeriodDecisionStatus>
+                <LeavePeriodSubTimeframes>
+                  <LeavePeriodSubTimeframe>
+                    <LeavePeriodSubTimeframe_BeginDate>2026-05-27T00:00:00</LeavePeriodSubTimeframe_BeginDate>
+                    <LeavePeriodSubTimeframe_EndDate>2026-05-27T00:00:00</LeavePeriodSubTimeframe_EndDate>
+                    <LeavePeriodSubTimeframeProtections>
+                      <LeavePeriodSubTimeframeProtection>
+                        <LeavePeriodProtection_ProtectionName>FMLA</LeavePeriodProtection_ProtectionName>
+                        <LeavePeriodProtection_StatusReasonText>Relationship Not Qualifying</LeavePeriodProtection_StatusReasonText>
+                        <LeavePeriodProtection_StatusText>Denied</LeavePeriodProtection_StatusText>
+                        <LeavePeriodSubtimeframeProtection_JurisdictionTypeName>Federal</LeavePeriodSubtimeframeProtection_JurisdictionTypeName>
+                        <LeavePeriodProtection_ProtectionLongName>Federal FMLA</LeavePeriodProtection_ProtectionLongName>
+                        <LeavePeriodProtection_GridDisplayEligibilityText>Ineligible</LeavePeriodProtection_GridDisplayEligibilityText>
+                        <LeavePeriodProtection_GridDisplayStatusText>Denied</LeavePeriodProtection_GridDisplayStatusText>
+                        <LeavePeriodSubtimeframeProtection_ServiceCategoryName>SA Plan Selection</LeavePeriodSubtimeframeProtection_ServiceCategoryName>
+                        <LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>Met</LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_CategoryName>Non-Paid</LeavePeriodSubtimeframeProtection_CategoryName>
+                        <LeavePeriodSubtimeframeProtection_PlanDecisionText>Denied</LeavePeriodSubtimeframeProtection_PlanDecisionText>
+                      </LeavePeriodSubTimeframeProtection>
+                      <LeavePeriodSubTimeframeProtection>
+                        <LeavePeriodProtection_ProtectionName>ME FML</LeavePeriodProtection_ProtectionName>
+                        <LeavePeriodProtection_StatusReasonText>Leave Request Approved</LeavePeriodProtection_StatusReasonText>
+                        <LeavePeriodProtection_StatusText>Approved</LeavePeriodProtection_StatusText>
+                        <LeavePeriodSubtimeframeProtection_JurisdictionTypeName>State</LeavePeriodSubtimeframeProtection_JurisdictionTypeName>
+                        <LeavePeriodProtection_ProtectionLongName>ME Family Medical Leave</LeavePeriodProtection_ProtectionLongName>
+                        <LeavePeriodProtection_GridDisplayEligibilityText>Eligible</LeavePeriodProtection_GridDisplayEligibilityText>
+                        <LeavePeriodProtection_GridDisplayStatusText>Eligible and Approved</LeavePeriodProtection_GridDisplayStatusText>
+                        <LeavePeriodSubtimeframeProtection_ServiceCategoryName>SA Plan Selection</LeavePeriodSubtimeframeProtection_ServiceCategoryName>
+                        <LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>Met</LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_CategoryName>Non-Paid</LeavePeriodSubtimeframeProtection_CategoryName>
+                        <LeavePeriodSubtimeframeProtection_PlanDecisionText>Approved</LeavePeriodSubtimeframeProtection_PlanDecisionText>
+                      </LeavePeriodSubTimeframeProtection>
+                      <LeavePeriodSubTimeframeProtection>
+                        <LeavePeriodProtection_ProtectionName>ME PFML-Family</LeavePeriodProtection_ProtectionName>
+                        <LeavePeriodProtection_StatusReasonText>Leave Request Approved</LeavePeriodProtection_StatusReasonText>
+                        <LeavePeriodProtection_StatusText>Approved</LeavePeriodProtection_StatusText>
+                        <LeavePeriodSubtimeframeProtection_JurisdictionTypeName>State</LeavePeriodSubtimeframeProtection_JurisdictionTypeName>
+                        <LeavePeriodProtection_ProtectionLongName>ME PFML-Family</LeavePeriodProtection_ProtectionLongName>
+                        <LeavePeriodProtection_GridDisplayEligibilityText>Eligible</LeavePeriodProtection_GridDisplayEligibilityText>
+                        <LeavePeriodProtection_GridDisplayStatusText>Eligible and Approved</LeavePeriodProtection_GridDisplayStatusText>
+                        <LeavePeriodSubtimeframeProtection_ServiceCategoryName>ServC10</LeavePeriodSubtimeframeProtection_ServiceCategoryName>
+                        <LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>Met</LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_CategoryName>Paid</LeavePeriodSubtimeframeProtection_CategoryName>
+                        <LeavePeriodSubtimeframeProtection_PlanDecisionText>Approved</LeavePeriodSubtimeframeProtection_PlanDecisionText>
+                      </LeavePeriodSubTimeframeProtection>
+                      <LeavePeriodSubTimeframeProtection>
+                        <LeavePeriodProtection_ProtectionName>Northern Light Policy Leave</LeavePeriodProtection_ProtectionName>
+                        <LeavePeriodProtection_StatusReasonText>Absence Pattern Not Allowed</LeavePeriodProtection_StatusReasonText>
+                        <LeavePeriodProtection_StatusText>Denied</LeavePeriodProtection_StatusText>
+                        <LeavePeriodSubtimeframeProtection_JurisdictionTypeName>Employer</LeavePeriodSubtimeframeProtection_JurisdictionTypeName>
+                        <LeavePeriodProtection_ProtectionLongName>Northern Light Policy Leave</LeavePeriodProtection_ProtectionLongName>
+                        <LeavePeriodProtection_GridDisplayEligibilityText>Eligible</LeavePeriodProtection_GridDisplayEligibilityText>
+                        <LeavePeriodProtection_GridDisplayStatusText>Denied</LeavePeriodProtection_GridDisplayStatusText>
+                        <LeavePeriodSubtimeframeProtection_ServiceCategoryName>Administration</LeavePeriodSubtimeframeProtection_ServiceCategoryName>
+                        <LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>Met</LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_CategoryName>Non-Paid</LeavePeriodSubtimeframeProtection_CategoryName>
+                        <LeavePeriodSubtimeframeProtection_PlanDecisionText>Denied</LeavePeriodSubtimeframeProtection_PlanDecisionText>
+                      </LeavePeriodSubTimeframeProtection>
+                    </LeavePeriodSubTimeframeProtections>
+                    <LeavePeriodSubTimeframe_DisplayEndDateTbdIndicator>N</LeavePeriodSubTimeframe_DisplayEndDateTbdIndicator>
+                  </LeavePeriodSubTimeframe>
+                </LeavePeriodSubTimeframes>
+                <IntermittentAbsenceStatuses>
+                  <IntermittentAbsenceStatus>
+                    <IntermittentAbsenceStatus_Date>2026-05-27T00:00:00</IntermittentAbsenceStatus_Date>
+                    <IntermittentAbsenceStatus_StatusText>Approved</IntermittentAbsenceStatus_StatusText>
+                    <IntermittentAbsenceStatus_BeginDateTime>2026-05-27T07:30:00</IntermittentAbsenceStatus_BeginDateTime>
+                    <IntermittentAbsenceStatus_EndDateTime>2026-05-27T16:00:00</IntermittentAbsenceStatus_EndDateTime>
+                  </IntermittentAbsenceStatus>
+                </IntermittentAbsenceStatuses>
+                <LeavePeriod_PlanDecisionAcceptedIndicator>Y</LeavePeriod_PlanDecisionAcceptedIndicator>
+                <LeavePeriod_LeaveRequestIdentifier>1466417</LeavePeriod_LeaveRequestIdentifier>
+                <LeavePeriod_OriginLeaveRequestIdentifier></LeavePeriod_OriginLeaveRequestIdentifier>
+                <LeavePeriod_AbsenceReasonCoverageName>Family</LeavePeriod_AbsenceReasonCoverageName>
+                <LeavePeriod_SubTimeFrameCountQuantity>1</LeavePeriod_SubTimeFrameCountQuantity>
+                <LeavePeriod_LeaveRequestPrimaryRelationshipName>Sibling - Brother/Sister</LeavePeriod_LeaveRequestPrimaryRelationshipName>
+                <LeavePeriod_ReasonCategoryName>Family Serious Health</LeavePeriod_ReasonCategoryName>
+                <LP_MaxDate1>2026-06-27T00:00:00</LP_MaxDate1>
+              </LeavePeriod>
+              <LeavePeriod>
+                <LeavePeriod_ScheduleTypeDescriptionText>Intermittent</LeavePeriod_ScheduleTypeDescriptionText>
+                <LeavePeriod_BeginDate>2026-05-27T00:00:00</LeavePeriod_BeginDate>
+                <LeavePeriod_EndDate>2026-11-07T00:00:00</LeavePeriod_EndDate>
+                <LeavePeriod_LastWorkedDate></LeavePeriod_LastWorkedDate>
+                <LeavePeriodProtections>
+                  <LeavePeriodProtection>
+                    <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                    <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                    <LeavePeriodProtection_DescriptionText>Federal FMLA</LeavePeriodProtection_DescriptionText>
+                    <LeavePeriodProtection_ShortDescriptionText>Fed FMLA</LeavePeriodProtection_ShortDescriptionText>
+                    <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                    <LeavePeriodProtection_JurisdictionTypeName>Federal</LeavePeriodProtection_JurisdictionTypeName>
+                    <LeavePeriodProtection_LeavePeriodProtectionIdentifier>d0b7b287-ae32-4f40-bc33-d0a63cf84865</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                    <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                    <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                    <LeavePeriodProtection_LastUpdateTimestamp>2026-06-01T13:49:03</LeavePeriodProtection_LastUpdateTimestamp>
+                    <LeavePeriodProtectionEligibilityResults>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Minimum Hours Worked</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Min Employee</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Not Required</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Airline Flight Crew exceptions</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Length of Service</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                    </LeavePeriodProtectionEligibilityResults>
+                    <LeavePeriodProtectionRestrictionsDecisions>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Failed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AgeRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                    </LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionEvidences>
+                      <LeavePeriodProtectionEvidence>
+                        <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                        <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                        <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                      </LeavePeriodProtectionEvidence>
+                    </LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionStatuses>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-05-29T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Time Available</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Please Select</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                    </LeavePeriodProtectionStatuses>
+                    <LeavePeriodProtection_PlanDecisionText>Denied</LeavePeriodProtection_PlanDecisionText>
+                    <LeavePeriodProtection_ExternalDescriptionText>FMLA</LeavePeriodProtection_ExternalDescriptionText>
+                    <LeavePeriodProtection_CategoryName>Non-Paid</LeavePeriodProtection_CategoryName>
+                    <LeavePeriodProtection_StateName>Unknown</LeavePeriodProtection_StateName>
+                    <LeavePeriodProtection_ServiceCategoryName>SA Plan Selection</LeavePeriodProtection_ServiceCategoryName>
+                    <LeavePeriodProtection_LeaveTypeName>Family &amp; Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                    <LeavePeriodProtection_RestrictionStatusDescriptionText>Failed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                    <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                    <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                    <LeavePeriodProtection_AdministrationType></LeavePeriodProtection_AdministrationType>
+                    <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                  </LeavePeriodProtection>
+                  <LeavePeriodProtection>
+                    <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                    <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                    <LeavePeriodProtection_DescriptionText>ME PFML-Family</LeavePeriodProtection_DescriptionText>
+                    <LeavePeriodProtection_ShortDescriptionText>ME PFML-Family</LeavePeriodProtection_ShortDescriptionText>
+                    <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                    <LeavePeriodProtection_JurisdictionTypeName>State</LeavePeriodProtection_JurisdictionTypeName>
+                    <LeavePeriodProtection_LeavePeriodProtectionIdentifier>1a066cf5-76a0-4c23-9d95-5d5dfd7fad94</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                    <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                    <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                    <LeavePeriodProtection_LastUpdateTimestamp>2026-10-05T06:55:07</LeavePeriodProtection_LastUpdateTimestamp>
+                    <LeavePeriodProtectionEligibilityResults>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>Earnings meet plan specific threshold</LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Financial Eligibility</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                    </LeavePeriodProtectionEligibilityResults>
+                    <LeavePeriodProtectionRestrictionsDecisions>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                    </LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionEvidences>
+                      <LeavePeriodProtectionEvidence>
+                        <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                        <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                        <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                      </LeavePeriodProtectionEvidence>
+                    </LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionStatuses>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-10-02T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Approved</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Actual Approved</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                    </LeavePeriodProtectionStatuses>
+                    <LeavePeriodProtection_PlanDecisionText>Approved</LeavePeriodProtection_PlanDecisionText>
+                    <LeavePeriodProtection_ExternalDescriptionText>ME PFML-Family</LeavePeriodProtection_ExternalDescriptionText>
+                    <LeavePeriodProtection_CategoryName>Paid</LeavePeriodProtection_CategoryName>
+                    <LeavePeriodProtection_StateName>ME</LeavePeriodProtection_StateName>
+                    <LeavePeriodProtection_ServiceCategoryName>ServC10</LeavePeriodProtection_ServiceCategoryName>
+                    <LeavePeriodProtection_LeaveTypeName>Family Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                    <LeavePeriodProtection_RestrictionStatusDescriptionText>Passed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                    <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                    <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                    <LeavePeriodProtection_AdministrationType>Non - ASO</LeavePeriodProtection_AdministrationType>
+                    <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                  </LeavePeriodProtection>
+                  <LeavePeriodProtection>
+                    <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                    <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                    <LeavePeriodProtection_DescriptionText>ME Family Medical Leave</LeavePeriodProtection_DescriptionText>
+                    <LeavePeriodProtection_ShortDescriptionText>ME FML</LeavePeriodProtection_ShortDescriptionText>
+                    <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                    <LeavePeriodProtection_JurisdictionTypeName>State</LeavePeriodProtection_JurisdictionTypeName>
+                    <LeavePeriodProtection_LeavePeriodProtectionIdentifier>649ede14-ba5b-4a8e-98af-6dd9f9d1d7bd</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                    <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                    <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                    <LeavePeriodProtection_LastUpdateTimestamp>2026-10-05T06:55:07</LeavePeriodProtection_LastUpdateTimestamp>
+                    <LeavePeriodProtectionEligibilityResults>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Minimum No of Employees</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Length of Service</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                    </LeavePeriodProtectionEligibilityResults>
+                    <LeavePeriodProtectionRestrictionsDecisions>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                    </LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionEvidences>
+                      <LeavePeriodProtectionEvidence>
+                        <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                        <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                        <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                      </LeavePeriodProtectionEvidence>
+                    </LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionStatuses>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-10-02T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Approved</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Actual Approved</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                    </LeavePeriodProtectionStatuses>
+                    <LeavePeriodProtection_PlanDecisionText>Approved</LeavePeriodProtection_PlanDecisionText>
+                    <LeavePeriodProtection_ExternalDescriptionText>ME FML</LeavePeriodProtection_ExternalDescriptionText>
+                    <LeavePeriodProtection_CategoryName>Non-Paid</LeavePeriodProtection_CategoryName>
+                    <LeavePeriodProtection_StateName>ME</LeavePeriodProtection_StateName>
+                    <LeavePeriodProtection_ServiceCategoryName>SA Plan Selection</LeavePeriodProtection_ServiceCategoryName>
+                    <LeavePeriodProtection_LeaveTypeName>Family &amp; Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                    <LeavePeriodProtection_RestrictionStatusDescriptionText>Passed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                    <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                    <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                    <LeavePeriodProtection_AdministrationType></LeavePeriodProtection_AdministrationType>
+                    <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                  </LeavePeriodProtection>
+                  <LeavePeriodProtection>
+                    <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                    <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                    <LeavePeriodProtection_DescriptionText>Northern Light Policy Leave</LeavePeriodProtection_DescriptionText>
+                    <LeavePeriodProtection_ShortDescriptionText>Northern Light Policy</LeavePeriodProtection_ShortDescriptionText>
+                    <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                    <LeavePeriodProtection_JurisdictionTypeName>Employer</LeavePeriodProtection_JurisdictionTypeName>
+                    <LeavePeriodProtection_LeavePeriodProtectionIdentifier>2dca4928-2d8b-4aa5-ad94-259c1c6f396b</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                    <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                    <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                    <LeavePeriodProtection_LastUpdateTimestamp>2026-06-01T13:49:03</LeavePeriodProtection_LastUpdateTimestamp>
+                    <LeavePeriodProtectionRestrictionsDecisions>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Failed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                    </LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionEvidences>
+                      <LeavePeriodProtectionEvidence>
+                        <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                        <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                        <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                      </LeavePeriodProtectionEvidence>
+                    </LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionStatuses>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Time Available</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Please Select</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-29T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-05-29T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Denied</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Minimum Time Not Met</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                    </LeavePeriodProtectionStatuses>
+                    <LeavePeriodProtection_PlanDecisionText>Denied</LeavePeriodProtection_PlanDecisionText>
+                    <LeavePeriodProtection_ExternalDescriptionText>Northern Light Policy</LeavePeriodProtection_ExternalDescriptionText>
+                    <LeavePeriodProtection_CategoryName>Non-Paid</LeavePeriodProtection_CategoryName>
+                    <LeavePeriodProtection_FullDescriptionText>Under Northern Light Policy Leave, you may be eligible for up to 52 weeks of unpaid leave for caring for a family member, your own serious health condition, or bonding of a newborn, adoption, or foster care placement of a child. This leave will run concurrently with leave under the Family and Medical Leave Act of 1993 (FMLA) and any state leave for which you may be eligible.</LeavePeriodProtection_FullDescriptionText>
+                    <LeavePeriodProtection_StateName>Unknown</LeavePeriodProtection_StateName>
+                    <LeavePeriodProtection_ServiceCategoryName>Administration</LeavePeriodProtection_ServiceCategoryName>
+                    <LeavePeriodProtection_LeaveTypeName>Family &amp; Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                    <LeavePeriodProtection_RestrictionStatusDescriptionText>Failed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                    <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                    <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                    <LeavePeriodProtection_AdministrationType></LeavePeriodProtection_AdministrationType>
+                    <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                  </LeavePeriodProtection>
+                </LeavePeriodProtections>
+                <LeavePeriod_BeginDateAllDayIndicator></LeavePeriod_BeginDateAllDayIndicator>
+                <LeavePeriod_EndDateAllDayIndicator></LeavePeriod_EndDateAllDayIndicator>
+                <LeavePeriod_EpisodeDurationQuantity>0</LeavePeriod_EpisodeDurationQuantity>
+                <LeavePeriod_EpisodeDurationUnitText>Please Select</LeavePeriod_EpisodeDurationUnitText>
+                <LeavePeriod_EpisodeFrequencyPeriodQuantity>0</LeavePeriod_EpisodeFrequencyPeriodQuantity>
+                <LeavePeriod_EpisodeFrequencyPeriodUnitText>Please Select</LeavePeriod_EpisodeFrequencyPeriodUnitText>
+                <LeavePeriod_EpisodeFrequencyQuantity>0</LeavePeriod_EpisodeFrequencyQuantity>
+                <LeavePeriod_TypeDescriptionText>Episodic</LeavePeriod_TypeDescriptionText>
+                <LeavePeriod_BeginDateHoursQuantity></LeavePeriod_BeginDateHoursQuantity>
+                <LeavePeriod_BeginDateMinutesQuantity></LeavePeriod_BeginDateMinutesQuantity>
+                <LeavePeriod_EndDateHoursQuantity></LeavePeriod_EndDateHoursQuantity>
+                <LeavePeriod_EndDateMinutesQuantity></LeavePeriod_EndDateMinutesQuantity>
+                <LeavePeriod_AbsencePeriodTypeDescriptionText>Episodic</LeavePeriod_AbsencePeriodTypeDescriptionText>
+                <LeavePeriod_DecisionStatusText>Episodic</LeavePeriod_DecisionStatusText>
+                <LeavePeriod_ApprovedThroughDate>2026-11-07T00:00:00</LeavePeriod_ApprovedThroughDate>
+                <EpisodicDays>
+                  <EpisodicDay>
+                    <Episodic_BeginDate>2026-05-27T00:00:00</Episodic_BeginDate>
+                    <Episodic_HoursQuantity>8</Episodic_HoursQuantity>
+                    <Episodic_MinutesQuantity>0</Episodic_MinutesQuantity>
+                    <Episodic_EndDate>2026-05-27T00:00:00</Episodic_EndDate>
+                    <Episodic_DaysQuantity>0</Episodic_DaysQuantity>
+                  </EpisodicDay>
+                  <EpisodicDay>
+                    <Episodic_BeginDate>2026-05-29T00:00:00</Episodic_BeginDate>
+                    <Episodic_HoursQuantity>5</Episodic_HoursQuantity>
+                    <Episodic_MinutesQuantity>30</Episodic_MinutesQuantity>
+                    <Episodic_EndDate>2026-05-29T00:00:00</Episodic_EndDate>
+                    <Episodic_DaysQuantity>0</Episodic_DaysQuantity>
+                  </EpisodicDay>
+                  <EpisodicDay>
+                    <Episodic_BeginDate>2026-07-08T00:00:00</Episodic_BeginDate>
+                    <Episodic_HoursQuantity>8</Episodic_HoursQuantity>
+                    <Episodic_MinutesQuantity>0</Episodic_MinutesQuantity>
+                    <Episodic_EndDate>2026-07-08T00:00:00</Episodic_EndDate>
+                    <Episodic_DaysQuantity>0</Episodic_DaysQuantity>
+                  </EpisodicDay>
+                  <EpisodicDay>
+                    <Episodic_BeginDate>2026-07-10T00:00:00</Episodic_BeginDate>
+                    <Episodic_HoursQuantity>8</Episodic_HoursQuantity>
+                    <Episodic_MinutesQuantity>0</Episodic_MinutesQuantity>
+                    <Episodic_EndDate>2026-07-10T00:00:00</Episodic_EndDate>
+                    <Episodic_DaysQuantity>0</Episodic_DaysQuantity>
+                  </EpisodicDay>
+                  <EpisodicDay>
+                    <Episodic_BeginDate>2026-08-19T00:00:00</Episodic_BeginDate>
+                    <Episodic_HoursQuantity>8</Episodic_HoursQuantity>
+                    <Episodic_MinutesQuantity>0</Episodic_MinutesQuantity>
+                    <Episodic_EndDate>2026-08-19T00:00:00</Episodic_EndDate>
+                    <Episodic_DaysQuantity>0</Episodic_DaysQuantity>
+                  </EpisodicDay>
+                  <EpisodicDay>
+                    <Episodic_BeginDate>2026-09-30T00:00:00</Episodic_BeginDate>
+                    <Episodic_HoursQuantity>8</Episodic_HoursQuantity>
+                    <Episodic_MinutesQuantity>0</Episodic_MinutesQuantity>
+                    <Episodic_EndDate>2026-09-30T00:00:00</Episodic_EndDate>
+                    <Episodic_DaysQuantity>0</Episodic_DaysQuantity>
+                  </EpisodicDay>
+                  <EpisodicDay>
+                    <Episodic_BeginDate>2026-10-02T00:00:00</Episodic_BeginDate>
+                    <Episodic_HoursQuantity>8</Episodic_HoursQuantity>
+                    <Episodic_MinutesQuantity>0</Episodic_MinutesQuantity>
+                    <Episodic_EndDate>2026-10-02T00:00:00</Episodic_EndDate>
+                    <Episodic_DaysQuantity>0</Episodic_DaysQuantity>
+                  </EpisodicDay>
+                </EpisodicDays>
+                <LeavePeriod_ReasonName>Care for a Family Member</LeavePeriod_ReasonName>
+                <LeavePeriod_ReasonQualifier1DescriptionText>Serious Health Condition</LeavePeriod_ReasonQualifier1DescriptionText>
+                <LeavePeriod_ReasonQualifier2DescriptionText></LeavePeriod_ReasonQualifier2DescriptionText>
+                <LeavePeriod_LeaveRequestDecisionStatus>Fully Adjudicated - Mixed Plan Decisions</LeavePeriod_LeaveRequestDecisionStatus>
+                <LeavePeriod_AbsencePeriodDecisionStatus>Approved</LeavePeriod_AbsencePeriodDecisionStatus>
+                <LeavePeriodSubTimeframes>
+                  <LeavePeriodSubTimeframe>
+                    <LeavePeriodSubTimeframe_BeginDate>2026-05-27T00:00:00</LeavePeriodSubTimeframe_BeginDate>
+                    <LeavePeriodSubTimeframe_EndDate>2026-11-07T00:00:00</LeavePeriodSubTimeframe_EndDate>
+                    <LeavePeriodSubTimeframeProtections>
+                      <LeavePeriodSubTimeframeProtection>
+                        <LeavePeriodProtection_ProtectionName>FMLA</LeavePeriodProtection_ProtectionName>
+                        <LeavePeriodProtection_StatusReasonText>Relationship Not Qualifying</LeavePeriodProtection_StatusReasonText>
+                        <LeavePeriodProtection_StatusText>Denied</LeavePeriodProtection_StatusText>
+                        <LeavePeriodSubtimeframeProtection_JurisdictionTypeName>Federal</LeavePeriodSubtimeframeProtection_JurisdictionTypeName>
+                        <LeavePeriodProtection_ProtectionLongName>Federal FMLA</LeavePeriodProtection_ProtectionLongName>
+                        <LeavePeriodProtection_GridDisplayEligibilityText>Ineligible</LeavePeriodProtection_GridDisplayEligibilityText>
+                        <LeavePeriodProtection_GridDisplayStatusText>Denied</LeavePeriodProtection_GridDisplayStatusText>
+                        <LeavePeriodSubtimeframeProtection_ServiceCategoryName>SA Plan Selection</LeavePeriodSubtimeframeProtection_ServiceCategoryName>
+                        <LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>Met</LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_CategoryName>Non-Paid</LeavePeriodSubtimeframeProtection_CategoryName>
+                        <LeavePeriodSubtimeframeProtection_PlanDecisionText>Denied</LeavePeriodSubtimeframeProtection_PlanDecisionText>
+                      </LeavePeriodSubTimeframeProtection>
+                      <LeavePeriodSubTimeframeProtection>
+                        <LeavePeriodProtection_ProtectionName>ME FML</LeavePeriodProtection_ProtectionName>
+                        <LeavePeriodProtection_StatusReasonText>Leave Request Approved</LeavePeriodProtection_StatusReasonText>
+                        <LeavePeriodProtection_StatusText>Approved</LeavePeriodProtection_StatusText>
+                        <LeavePeriodSubtimeframeProtection_JurisdictionTypeName>State</LeavePeriodSubtimeframeProtection_JurisdictionTypeName>
+                        <LeavePeriodProtection_ProtectionLongName>ME Family Medical Leave</LeavePeriodProtection_ProtectionLongName>
+                        <LeavePeriodProtection_GridDisplayEligibilityText>Eligible</LeavePeriodProtection_GridDisplayEligibilityText>
+                        <LeavePeriodProtection_GridDisplayStatusText>Eligible and Approved</LeavePeriodProtection_GridDisplayStatusText>
+                        <LeavePeriodSubtimeframeProtection_ServiceCategoryName>SA Plan Selection</LeavePeriodSubtimeframeProtection_ServiceCategoryName>
+                        <LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>Met</LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_CategoryName>Non-Paid</LeavePeriodSubtimeframeProtection_CategoryName>
+                        <LeavePeriodSubtimeframeProtection_PlanDecisionText>Approved</LeavePeriodSubtimeframeProtection_PlanDecisionText>
+                      </LeavePeriodSubTimeframeProtection>
+                      <LeavePeriodSubTimeframeProtection>
+                        <LeavePeriodProtection_ProtectionName>ME PFML-Family</LeavePeriodProtection_ProtectionName>
+                        <LeavePeriodProtection_StatusReasonText>Leave Request Approved</LeavePeriodProtection_StatusReasonText>
+                        <LeavePeriodProtection_StatusText>Approved</LeavePeriodProtection_StatusText>
+                        <LeavePeriodSubtimeframeProtection_JurisdictionTypeName>State</LeavePeriodSubtimeframeProtection_JurisdictionTypeName>
+                        <LeavePeriodProtection_ProtectionLongName>ME PFML-Family</LeavePeriodProtection_ProtectionLongName>
+                        <LeavePeriodProtection_GridDisplayEligibilityText>Eligible</LeavePeriodProtection_GridDisplayEligibilityText>
+                        <LeavePeriodProtection_GridDisplayStatusText>Eligible and Approved</LeavePeriodProtection_GridDisplayStatusText>
+                        <LeavePeriodSubtimeframeProtection_ServiceCategoryName>ServC10</LeavePeriodSubtimeframeProtection_ServiceCategoryName>
+                        <LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>Met</LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_CategoryName>Paid</LeavePeriodSubtimeframeProtection_CategoryName>
+                        <LeavePeriodSubtimeframeProtection_PlanDecisionText>Approved</LeavePeriodSubtimeframeProtection_PlanDecisionText>
+                      </LeavePeriodSubTimeframeProtection>
+                      <LeavePeriodSubTimeframeProtection>
+                        <LeavePeriodProtection_ProtectionName>Northern Light Policy Leave</LeavePeriodProtection_ProtectionName>
+                        <LeavePeriodProtection_StatusReasonText>Absence Pattern Not Allowed</LeavePeriodProtection_StatusReasonText>
+                        <LeavePeriodProtection_StatusText>Denied</LeavePeriodProtection_StatusText>
+                        <LeavePeriodSubtimeframeProtection_JurisdictionTypeName>Employer</LeavePeriodSubtimeframeProtection_JurisdictionTypeName>
+                        <LeavePeriodProtection_ProtectionLongName>Northern Light Policy Leave</LeavePeriodProtection_ProtectionLongName>
+                        <LeavePeriodProtection_GridDisplayEligibilityText>Eligible</LeavePeriodProtection_GridDisplayEligibilityText>
+                        <LeavePeriodProtection_GridDisplayStatusText>Denied</LeavePeriodProtection_GridDisplayStatusText>
+                        <LeavePeriodSubtimeframeProtection_ServiceCategoryName>Administration</LeavePeriodSubtimeframeProtection_ServiceCategoryName>
+                        <LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodSubtimeframeProtection_AvailabilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>Met</LeavePeriodSubtimeframeProtection_EligibilityStatusDescriptionText>
+                        <LeavePeriodSubtimeframeProtection_CategoryName>Non-Paid</LeavePeriodSubtimeframeProtection_CategoryName>
+                        <LeavePeriodSubtimeframeProtection_PlanDecisionText>Denied</LeavePeriodSubtimeframeProtection_PlanDecisionText>
+                      </LeavePeriodSubTimeframeProtection>
+                    </LeavePeriodSubTimeframeProtections>
+                    <LeavePeriodSubTimeframe_DisplayEndDateTbdIndicator>N</LeavePeriodSubTimeframe_DisplayEndDateTbdIndicator>
+                  </LeavePeriodSubTimeframe>
+                </LeavePeriodSubTimeframes>
+                <IntermittentAbsenceStatuses>
+                  <IntermittentAbsenceStatus>
+                    <IntermittentAbsenceStatus_Date>2026-05-27T00:00:00</IntermittentAbsenceStatus_Date>
+                    <IntermittentAbsenceStatus_StatusText>Approved</IntermittentAbsenceStatus_StatusText>
+                  </IntermittentAbsenceStatus>
+                  <IntermittentAbsenceStatus>
+                    <IntermittentAbsenceStatus_Date>2026-05-29T00:00:00</IntermittentAbsenceStatus_Date>
+                    <IntermittentAbsenceStatus_StatusText>Approved</IntermittentAbsenceStatus_StatusText>
+                  </IntermittentAbsenceStatus>
+                  <IntermittentAbsenceStatus>
+                    <IntermittentAbsenceStatus_Date>2026-07-08T00:00:00</IntermittentAbsenceStatus_Date>
+                    <IntermittentAbsenceStatus_StatusText>Approved</IntermittentAbsenceStatus_StatusText>
+                  </IntermittentAbsenceStatus>
+                  <IntermittentAbsenceStatus>
+                    <IntermittentAbsenceStatus_Date>2026-07-10T00:00:00</IntermittentAbsenceStatus_Date>
+                    <IntermittentAbsenceStatus_StatusText>Approved</IntermittentAbsenceStatus_StatusText>
+                  </IntermittentAbsenceStatus>
+                  <IntermittentAbsenceStatus>
+                    <IntermittentAbsenceStatus_Date>2026-08-19T00:00:00</IntermittentAbsenceStatus_Date>
+                    <IntermittentAbsenceStatus_StatusText>Approved</IntermittentAbsenceStatus_StatusText>
+                  </IntermittentAbsenceStatus>
+                  <IntermittentAbsenceStatus>
+                    <IntermittentAbsenceStatus_Date>2026-09-30T00:00:00</IntermittentAbsenceStatus_Date>
+                    <IntermittentAbsenceStatus_StatusText>Approved</IntermittentAbsenceStatus_StatusText>
+                  </IntermittentAbsenceStatus>
+                  <IntermittentAbsenceStatus>
+                    <IntermittentAbsenceStatus_Date>2026-10-02T00:00:00</IntermittentAbsenceStatus_Date>
+                    <IntermittentAbsenceStatus_StatusText>Approved</IntermittentAbsenceStatus_StatusText>
+                  </IntermittentAbsenceStatus>
+                </IntermittentAbsenceStatuses>
+                <LeavePeriod_PlanDecisionAcceptedIndicator>Y</LeavePeriod_PlanDecisionAcceptedIndicator>
+                <LeavePeriod_LeaveRequestIdentifier>1466417</LeavePeriod_LeaveRequestIdentifier>
+                <LeavePeriod_OriginLeaveRequestIdentifier></LeavePeriod_OriginLeaveRequestIdentifier>
+                <LeavePeriod_AbsenceReasonCoverageName>Family</LeavePeriod_AbsenceReasonCoverageName>
+                <LeavePeriod_SubTimeFrameCountQuantity>1</LeavePeriod_SubTimeFrameCountQuantity>
+                <LeavePeriod_LeaveRequestPrimaryRelationshipName>Sibling - Brother/Sister</LeavePeriod_LeaveRequestPrimaryRelationshipName>
+                <LeavePeriod_ReasonCategoryName>Family Serious Health</LeavePeriod_ReasonCategoryName>
+                <LP_MaxDate1>2026-06-27T00:00:00</LP_MaxDate1>
+              </LeavePeriod>
+              <LeavePeriod>
+                <LeavePeriod_ScheduleTypeDescriptionText>Intermittent</LeavePeriod_ScheduleTypeDescriptionText>
+                <LeavePeriod_BeginDate>2026-06-27T00:00:00</LeavePeriod_BeginDate>
+                <LeavePeriod_EndDate>2026-11-07T00:00:00</LeavePeriod_EndDate>
+                <LeavePeriod_LastWorkedDate></LeavePeriod_LastWorkedDate>
+                <LeavePeriodProtections>
+                  <LeavePeriodProtection>
+                    <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                    <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                    <LeavePeriodProtection_DescriptionText>Federal FMLA</LeavePeriodProtection_DescriptionText>
+                    <LeavePeriodProtection_ShortDescriptionText>Fed FMLA</LeavePeriodProtection_ShortDescriptionText>
+                    <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                    <LeavePeriodProtection_JurisdictionTypeName>Federal</LeavePeriodProtection_JurisdictionTypeName>
+                    <LeavePeriodProtection_LeavePeriodProtectionIdentifier>d0b7b287-ae32-4f40-bc33-d0a63cf84865</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                    <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                    <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                    <LeavePeriodProtection_LastUpdateTimestamp>2026-06-01T13:49:03</LeavePeriodProtection_LastUpdateTimestamp>
+                    <LeavePeriodProtectionEligibilityResults>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Minimum Hours Worked</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Min Employee</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Not Required</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Airline Flight Crew exceptions</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Length of Service</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                    </LeavePeriodProtectionEligibilityResults>
+                    <LeavePeriodProtectionRestrictionsDecisions>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Failed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AgeRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                    </LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionEvidences>
+                      <LeavePeriodProtectionEvidence>
+                        <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                        <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                        <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                      </LeavePeriodProtectionEvidence>
+                    </LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionStatuses>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-05-29T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Time Available</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Please Select</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                    </LeavePeriodProtectionStatuses>
+                    <LeavePeriodProtection_PlanDecisionText>Denied</LeavePeriodProtection_PlanDecisionText>
+                    <LeavePeriodProtection_ExternalDescriptionText>FMLA</LeavePeriodProtection_ExternalDescriptionText>
+                    <LeavePeriodProtection_CategoryName>Non-Paid</LeavePeriodProtection_CategoryName>
+                    <LeavePeriodProtection_StateName>Unknown</LeavePeriodProtection_StateName>
+                    <LeavePeriodProtection_ServiceCategoryName>SA Plan Selection</LeavePeriodProtection_ServiceCategoryName>
+                    <LeavePeriodProtection_LeaveTypeName>Family &amp; Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                    <LeavePeriodProtection_RestrictionStatusDescriptionText>Failed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                    <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                    <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                    <LeavePeriodProtection_AdministrationType></LeavePeriodProtection_AdministrationType>
+                    <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                  </LeavePeriodProtection>
+                  <LeavePeriodProtection>
+                    <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                    <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                    <LeavePeriodProtection_DescriptionText>ME PFML-Family</LeavePeriodProtection_DescriptionText>
+                    <LeavePeriodProtection_ShortDescriptionText>ME PFML-Family</LeavePeriodProtection_ShortDescriptionText>
+                    <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                    <LeavePeriodProtection_JurisdictionTypeName>State</LeavePeriodProtection_JurisdictionTypeName>
+                    <LeavePeriodProtection_LeavePeriodProtectionIdentifier>1a066cf5-76a0-4c23-9d95-5d5dfd7fad94</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                    <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                    <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                    <LeavePeriodProtection_LastUpdateTimestamp>2026-10-05T06:55:07</LeavePeriodProtection_LastUpdateTimestamp>
+                    <LeavePeriodProtectionEligibilityResults>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>Earnings meet plan specific threshold</LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Financial Eligibility</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                    </LeavePeriodProtectionEligibilityResults>
+                    <LeavePeriodProtectionRestrictionsDecisions>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                    </LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionEvidences>
+                      <LeavePeriodProtectionEvidence>
+                        <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                        <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                        <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                      </LeavePeriodProtectionEvidence>
+                    </LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionStatuses>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-10-02T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Approved</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Actual Approved</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                    </LeavePeriodProtectionStatuses>
+                    <LeavePeriodProtection_PlanDecisionText>Approved</LeavePeriodProtection_PlanDecisionText>
+                    <LeavePeriodProtection_ExternalDescriptionText>ME PFML-Family</LeavePeriodProtection_ExternalDescriptionText>
+                    <LeavePeriodProtection_CategoryName>Paid</LeavePeriodProtection_CategoryName>
+                    <LeavePeriodProtection_StateName>ME</LeavePeriodProtection_StateName>
+                    <LeavePeriodProtection_ServiceCategoryName>ServC10</LeavePeriodProtection_ServiceCategoryName>
+                    <LeavePeriodProtection_LeaveTypeName>Family Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                    <LeavePeriodProtection_RestrictionStatusDescriptionText>Passed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                    <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                    <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                    <LeavePeriodProtection_AdministrationType>Non - ASO</LeavePeriodProtection_AdministrationType>
+                    <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                  </LeavePeriodProtection>
+                  <LeavePeriodProtection>
+                    <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                    <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                    <LeavePeriodProtection_DescriptionText>ME Family Medical Leave</LeavePeriodProtection_DescriptionText>
+                    <LeavePeriodProtection_ShortDescriptionText>ME FML</LeavePeriodProtection_ShortDescriptionText>
+                    <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                    <LeavePeriodProtection_JurisdictionTypeName>State</LeavePeriodProtection_JurisdictionTypeName>
+                    <LeavePeriodProtection_LeavePeriodProtectionIdentifier>649ede14-ba5b-4a8e-98af-6dd9f9d1d7bd</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                    <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                    <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                    <LeavePeriodProtection_LastUpdateTimestamp>2026-10-05T06:55:07</LeavePeriodProtection_LastUpdateTimestamp>
+                    <LeavePeriodProtectionEligibilityResults>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Minimum No of Employees</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                        <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                        <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Length of Service</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                      </LeavePeriodProtectionEligibilityResult>
+                    </LeavePeriodProtectionEligibilityResults>
+                    <LeavePeriodProtectionRestrictionsDecisions>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                    </LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionEvidences>
+                      <LeavePeriodProtectionEvidence>
+                        <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                        <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                        <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                      </LeavePeriodProtectionEvidence>
+                    </LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionStatuses>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-10-02T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Approved</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Actual Approved</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                    </LeavePeriodProtectionStatuses>
+                    <LeavePeriodProtection_PlanDecisionText>Approved</LeavePeriodProtection_PlanDecisionText>
+                    <LeavePeriodProtection_ExternalDescriptionText>ME FML</LeavePeriodProtection_ExternalDescriptionText>
+                    <LeavePeriodProtection_CategoryName>Non-Paid</LeavePeriodProtection_CategoryName>
+                    <LeavePeriodProtection_StateName>ME</LeavePeriodProtection_StateName>
+                    <LeavePeriodProtection_ServiceCategoryName>SA Plan Selection</LeavePeriodProtection_ServiceCategoryName>
+                    <LeavePeriodProtection_LeaveTypeName>Family &amp; Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                    <LeavePeriodProtection_RestrictionStatusDescriptionText>Passed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                    <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                    <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                    <LeavePeriodProtection_AdministrationType></LeavePeriodProtection_AdministrationType>
+                    <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                  </LeavePeriodProtection>
+                  <LeavePeriodProtection>
+                    <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                    <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                    <LeavePeriodProtection_DescriptionText>Northern Light Policy Leave</LeavePeriodProtection_DescriptionText>
+                    <LeavePeriodProtection_ShortDescriptionText>Northern Light Policy</LeavePeriodProtection_ShortDescriptionText>
+                    <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                    <LeavePeriodProtection_JurisdictionTypeName>Employer</LeavePeriodProtection_JurisdictionTypeName>
+                    <LeavePeriodProtection_LeavePeriodProtectionIdentifier>2dca4928-2d8b-4aa5-ad94-259c1c6f396b</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                    <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                    <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                    <LeavePeriodProtection_LastUpdateTimestamp>2026-06-01T13:49:03</LeavePeriodProtection_LastUpdateTimestamp>
+                    <LeavePeriodProtectionRestrictionsDecisions>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Failed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision>
+                        <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                        <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                      </LeavePeriodProtectionRestrictionDecision>
+                    </LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionEvidences>
+                      <LeavePeriodProtectionEvidence>
+                        <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                        <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                        <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                      </LeavePeriodProtectionEvidence>
+                    </LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionStatuses>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-05-27T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Time Available</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Please Select</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                      <LeavePeriodProtectionStatus>
+                        <LeavePeriodProtectionStatus_BeginDate>2026-05-29T00:00:00</LeavePeriodProtectionStatus_BeginDate>
+                        <LeavePeriodProtectionStatus_EndDate>2026-05-29T00:00:00</LeavePeriodProtectionStatus_EndDate>
+                        <LeavePeriodProtectionStatus_StatusText>Denied</LeavePeriodProtectionStatus_StatusText>
+                        <LeavePeriodProtectionStatus_StatusReasonText>Minimum Time Not Met</LeavePeriodProtectionStatus_StatusReasonText>
+                      </LeavePeriodProtectionStatus>
+                    </LeavePeriodProtectionStatuses>
+                    <LeavePeriodProtection_PlanDecisionText>Denied</LeavePeriodProtection_PlanDecisionText>
+                    <LeavePeriodProtection_ExternalDescriptionText>Northern Light Policy</LeavePeriodProtection_ExternalDescriptionText>
+                    <LeavePeriodProtection_CategoryName>Non-Paid</LeavePeriodProtection_CategoryName>
+                    <LeavePeriodProtection_FullDescriptionText>Under Northern Light Policy Leave, you may be eligible for up to 52 weeks of unpaid leave for caring for a family member, your own serious health condition, or bonding of a newborn, adoption, or foster care placement of a child. This leave will run concurrently with leave under the Family and Medical Leave Act of 1993 (FMLA) and any state leave for which you may be eligible.</LeavePeriodProtection_FullDescriptionText>
+                    <LeavePeriodProtection_StateName>Unknown</LeavePeriodProtection_StateName>
+                    <LeavePeriodProtection_ServiceCategoryName>Administration</LeavePeriodProtection_ServiceCategoryName>
+                    <LeavePeriodProtection_LeaveTypeName>Family &amp; Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                    <LeavePeriodProtection_RestrictionStatusDescriptionText>Failed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                    <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                    <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                    <LeavePeriodProtection_AdministrationType></LeavePeriodProtection_AdministrationType>
+                    <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                  </LeavePeriodProtection>
+                </LeavePeriodProtections>
+                <LeavePeriod_BeginDateAllDayIndicator></LeavePeriod_BeginDateAllDayIndicator>
+                <LeavePeriod_EndDateAllDayIndicator></LeavePeriod_EndDateAllDayIndicator>
+                <LeavePeriod_EpisodeDurationQuantity>0</LeavePeriod_EpisodeDurationQuantity>
+                <LeavePeriod_EpisodeDurationUnitText>Please Select</LeavePeriod_EpisodeDurationUnitText>
+                <LeavePeriod_EpisodeFrequencyPeriodQuantity>0</LeavePeriod_EpisodeFrequencyPeriodQuantity>
+                <LeavePeriod_EpisodeFrequencyPeriodUnitText>Please Select</LeavePeriod_EpisodeFrequencyPeriodUnitText>
+                <LeavePeriod_EpisodeFrequencyQuantity>0</LeavePeriod_EpisodeFrequencyQuantity>
+                <LeavePeriod_TypeDescriptionText>certificationAbsencePeriod</LeavePeriod_TypeDescriptionText>
+                <LeavePeriod_CertificationPeriodThroughDate>2026-11-07T00:00:00</LeavePeriod_CertificationPeriodThroughDate>
+                <LeavePeriod_BeginDateHoursQuantity></LeavePeriod_BeginDateHoursQuantity>
+                <LeavePeriod_BeginDateMinutesQuantity></LeavePeriod_BeginDateMinutesQuantity>
+                <LeavePeriod_EndDateHoursQuantity></LeavePeriod_EndDateHoursQuantity>
+                <LeavePeriod_EndDateMinutesQuantity></LeavePeriod_EndDateMinutesQuantity>
+                <LeavePeriod_AbsencePeriodTypeDescriptionText>Incapacity Episodic</LeavePeriod_AbsencePeriodTypeDescriptionText>
+                <LeavePeriod_DecisionStatusText>Certified</LeavePeriod_DecisionStatusText>
+                <LeavePeriod_ApprovedThroughDate>2026-11-07T00:00:00</LeavePeriod_ApprovedThroughDate>
+                <LeavePeriod_ReasonName>Care for a Family Member</LeavePeriod_ReasonName>
+                <LeavePeriod_ReasonQualifier1DescriptionText>Serious Health Condition</LeavePeriod_ReasonQualifier1DescriptionText>
+                <LeavePeriod_ReasonQualifier2DescriptionText></LeavePeriod_ReasonQualifier2DescriptionText>
+                <LeavePeriod_LeaveRequestDecisionStatus>Fully Adjudicated - Mixed Plan Decisions</LeavePeriod_LeaveRequestDecisionStatus>
+                <LeavePeriod_AbsencePeriodDecisionStatus></LeavePeriod_AbsencePeriodDecisionStatus>
+                <LeavePeriod_PlanDecisionAcceptedIndicator>Y</LeavePeriod_PlanDecisionAcceptedIndicator>
+                <LeavePeriod_LeaveRequestIdentifier>1466417</LeavePeriod_LeaveRequestIdentifier>
+                <LeavePeriod_OriginLeaveRequestIdentifier></LeavePeriod_OriginLeaveRequestIdentifier>
+                <LeavePeriod_AbsenceReasonCoverageName>Family</LeavePeriod_AbsenceReasonCoverageName>
+                <LeavePeriod_SubTimeFrameCountQuantity>0</LeavePeriod_SubTimeFrameCountQuantity>
+                <LeavePeriod_LeaveRequestPrimaryRelationshipName>Sibling - Brother/Sister</LeavePeriod_LeaveRequestPrimaryRelationshipName>
+                <LeavePeriod_ReasonCategoryName>Family Serious Health</LeavePeriod_ReasonCategoryName>
+                <LP_MaxDate1>2026-06-27T00:00:00</LP_MaxDate1>
+              </LeavePeriod>
+              <LeavePeriod_ScheduleTypeDescriptionText>Intermittent</LeavePeriod_ScheduleTypeDescriptionText>
+              <LeavePeriod_BeginDate>2026-11-08T00:00:00</LeavePeriod_BeginDate>
+              <LeavePeriod_EndDate>2027-05-07T00:00:00</LeavePeriod_EndDate>
+              <LeavePeriod_LastWorkedDate></LeavePeriod_LastWorkedDate>
+              <LeavePeriodProtections>
+                <LeavePeriodProtection>
+                  <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                  <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                  <LeavePeriodProtection_DescriptionText>Federal FMLA</LeavePeriodProtection_DescriptionText>
+                  <LeavePeriodProtection_ShortDescriptionText>Fed FMLA</LeavePeriodProtection_ShortDescriptionText>
+                  <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                  <LeavePeriodProtection_JurisdictionTypeName>Federal</LeavePeriodProtection_JurisdictionTypeName>
+                  <LeavePeriodProtection_LeavePeriodProtectionIdentifier>d0b7b287-ae32-4f40-bc33-d0a63cf84865</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                  <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                  <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                  <LeavePeriodProtection_LastUpdateTimestamp>2026-10-12T14:55:02</LeavePeriodProtection_LastUpdateTimestamp>
+                  <LeavePeriodProtectionEligibilityResults>
+                    <LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                      <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                      <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Minimum Hours Worked</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                    </LeavePeriodProtectionEligibilityResult>
+                    <LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                      <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                      <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Min Employee</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                    </LeavePeriodProtectionEligibilityResult>
+                    <LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Not Required</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                      <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                      <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Airline Flight Crew exceptions</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                    </LeavePeriodProtectionEligibilityResult>
+                    <LeavePeriodProtectionEligibilityResult>
+                      <LeavePeriodProtectionEligibilityResult_CriteriaResultName>Met</LeavePeriodProtectionEligibilityResult_CriteriaResultName>
+                      <LeavePeriodProtectionEligibilityResult_ReasonDescriptionText></LeavePeriodProtectionEligibilityResult_ReasonDescriptionText>
+                      <LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>Length of Service</LeavePeriodProtectionEligibilityResult_CriteriaDescriptionText>
+                    </LeavePeriodProtectionEligibilityResult>
+                  </LeavePeriodProtectionEligibilityResults>
+                  <LeavePeriodProtectionRestrictionsDecisions>
+                    <LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                      <LeavePeriodProtectionRestrictionDecisionResult_Name>Failed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                    </LeavePeriodProtectionRestrictionDecision>
+                    <LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                      <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                    </LeavePeriodProtectionRestrictionDecision>
+                    <LeavePeriodProtectionRestrictionDecision>
+                      <LeavePeriodProtectionRestrictionDecision_Type>AgeRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                      <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                    </LeavePeriodProtectionRestrictionDecision>
+                  </LeavePeriodProtectionRestrictionsDecisions>
+                  <LeavePeriodProtectionEvidences>
+                    <LeavePeriodProtectionEvidence>
+                      <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                      <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                      <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                    </LeavePeriodProtectionEvidence>
+                  </LeavePeriodProtectionEvidences>
+                  <LeavePeriodProtectionStatuses></LeavePeriodProtectionStatuses>
+                  <LeavePeriodProtection_PlanDecisionText>Denied</LeavePeriodProtection_PlanDecisionText>
+                  <LeavePeriodProtection_ExternalDescriptionText>FMLA</LeavePeriodProtection_ExternalDescriptionText>
+                  <LeavePeriodProtection_CategoryName>Non-Paid</LeavePeriodProtection_CategoryName>
+                  <LeavePeriodProtection_StateName>Unknown</LeavePeriodProtection_StateName>
+                  <LeavePeriodProtection_ServiceCategoryName>SA Plan Selection</LeavePeriodProtection_ServiceCategoryName>
+                  <LeavePeriodProtection_LeaveTypeName>Family &amp; Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                  <LeavePeriodProtection_RestrictionStatusDescriptionText>Failed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                  <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                  <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                  <LeavePeriodProtection_AdministrationType></LeavePeriodProtection_AdministrationType>
+                  <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+                </LeavePeriodProtection>
+                <LeavePeriodProtection_ApplicabilityStatusDescriptionText>Applicable</LeavePeriodProtection_ApplicabilityStatusDescriptionText>
+                <LeavePeriodProtection_AvailabilityStatusDescriptionText>As Certified</LeavePeriodProtection_AvailabilityStatusDescriptionText>
+                <LeavePeriodProtection_DescriptionText>Northern Light Policy Leave</LeavePeriodProtection_DescriptionText>
+                <LeavePeriodProtection_ShortDescriptionText>Northern Light Policy</LeavePeriodProtection_ShortDescriptionText>
+                <LeavePeriodProtection_EligibilityStatusDescriptionText>Met</LeavePeriodProtection_EligibilityStatusDescriptionText>
+                <LeavePeriodProtection_JurisdictionTypeName>Employer</LeavePeriodProtection_JurisdictionTypeName>
+                <LeavePeriodProtection_LeavePeriodProtectionIdentifier>2dca4928-2d8b-4aa5-ad94-259c1c6f396b</LeavePeriodProtection_LeavePeriodProtectionIdentifier>
+                <LeavePeriodProtection_StatusDescriptionText>Active</LeavePeriodProtection_StatusDescriptionText>
+                <LeavePeriodProtection_StatusIdentifier>216160001</LeavePeriodProtection_StatusIdentifier>
+                <LeavePeriodProtection_LastUpdateTimestamp>2026-10-12T14:55:02</LeavePeriodProtection_LastUpdateTimestamp>
+                <LeavePeriodProtectionRestrictionsDecisions>
+                  <LeavePeriodProtectionRestrictionDecision>
+                    <LeavePeriodProtectionRestrictionDecision_Type>AbsencePatternsDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                    <LeavePeriodProtectionRestrictionDecisionResult_Name>Failed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                  </LeavePeriodProtectionRestrictionDecision>
+                  <LeavePeriodProtectionRestrictionDecision>
+                    <LeavePeriodProtectionRestrictionDecision_Type>RelationshipRestrictDecision</LeavePeriodProtectionRestrictionDecision_Type>
+                    <LeavePeriodProtectionRestrictionDecisionResult_Name>Passed</LeavePeriodProtectionRestrictionDecisionResult_Name>
+                  </LeavePeriodProtectionRestrictionDecision>
+                </LeavePeriodProtectionRestrictionsDecisions>
+                <LeavePeriodProtectionEvidences>
+                  <LeavePeriodProtectionEvidence>
+                    <LeavePeriodProtectionEvidence_Name>Care for a family member form</LeavePeriodProtectionEvidence_Name>
+                    <LeavePeriodProtectionEvidence_ResultText>Satisfied</LeavePeriodProtectionEvidence_ResultText>
+                    <LeavePeriodProtectionEvidence_ReceiptText>Received</LeavePeriodProtectionEvidence_ReceiptText>
+                  </LeavePeriodProtectionEvidence>
+                </LeavePeriodProtectionEvidences>
+                <LeavePeriodProtectionStatuses></LeavePeriodProtectionStatuses>
+                <LeavePeriodProtection_PlanDecisionText>Denied</LeavePeriodProtection_PlanDecisionText>
+                <LeavePeriodProtection_ExternalDescriptionText>Northern Light Policy</LeavePeriodProtection_ExternalDescriptionText>
+                <LeavePeriodProtection_CategoryName>Non-Paid</LeavePeriodProtection_CategoryName>
+                <LeavePeriodProtection_FullDescriptionText>Under Northern Light Policy Leave, you may be eligible for up to 52 weeks of unpaid leave for caring for a family member, your own serious health condition, or bonding of a newborn, adoption, or foster care placement of a child. This leave will run concurrently with leave under the Family and Medical Leave Act of 1993 (FMLA) and any state leave for which you may be eligible.</LeavePeriodProtection_FullDescriptionText>
+                <LeavePeriodProtection_StateName>Unknown</LeavePeriodProtection_StateName>
+                <LeavePeriodProtection_ServiceCategoryName>Administration</LeavePeriodProtection_ServiceCategoryName>
+                <LeavePeriodProtection_LeaveTypeName>Family &amp; Medical Leave</LeavePeriodProtection_LeaveTypeName>
+                <LeavePeriodProtection_RestrictionStatusDescriptionText>Failed</LeavePeriodProtection_RestrictionStatusDescriptionText>
+                <LeavePeriodProtection_ProofOfLeave>Mandatory</LeavePeriodProtection_ProofOfLeave>
+                <LeavePeriodProtection_ProofOfLeaveDocumentName>Care for a family member form</LeavePeriodProtection_ProofOfLeaveDocumentName>
+                <LeavePeriodProtection_AdministrationType></LeavePeriodProtection_AdministrationType>
+                <LeavePeriodProtection_WaitingPeriod></LeavePeriodProtection_WaitingPeriod>
+              </LeavePeriodProtections>
+            </LeavePeriods>
+            <LeavePeriod_BeginDateAllDayIndicator></LeavePeriod_BeginDateAllDayIndicator>
+            <LeavePeriod_EndDateAllDayIndicator></LeavePeriod_EndDateAllDayIndicator>
+            <LeavePeriod_EpisodeDurationQuantity>2</LeavePeriod_EpisodeDurationQuantity>
+            <LeavePeriod_EpisodeDurationUnitText>Day</LeavePeriod_EpisodeDurationUnitText>
+            <LeavePeriod_EpisodeFrequencyPeriodQuantity>1</LeavePeriod_EpisodeFrequencyPeriodQuantity>
+            <LeavePeriod_EpisodeFrequencyPeriodUnitText>Week</LeavePeriod_EpisodeFrequencyPeriodUnitText>
+            <LeavePeriod_EpisodeFrequencyQuantity>2</LeavePeriod_EpisodeFrequencyQuantity>
+            <LeavePeriod_TypeDescriptionText>certificationAbsencePeriod</LeavePeriod_TypeDescriptionText>
+            <LeavePeriod_CertificationPeriodThroughDate>2027-05-07T00:00:00</LeavePeriod_CertificationPeriodThroughDate>
+            <LeavePeriod_BeginDateHoursQuantity></LeavePeriod_BeginDateHoursQuantity>
+            <LeavePeriod_BeginDateMinutesQuantity></LeavePeriod_BeginDateMinutesQuantity>
+            <LeavePeriod_EndDateHoursQuantity></LeavePeriod_EndDateHoursQuantity>
+            <LeavePeriod_EndDateMinutesQuantity></LeavePeriod_EndDateMinutesQuantity>
+            <LeavePeriod_AbsencePeriodTypeDescriptionText>Office Visit Episodic</LeavePeriod_AbsencePeriodTypeDescriptionText>
+            <LeavePeriod_DecisionStatusText>Certified</LeavePeriod_DecisionStatusText>
+            <LeavePeriod_ApprovedThroughDate>2027-05-07T00:00:00</LeavePeriod_ApprovedThroughDate>
+            <LeavePeriod_ReasonName>Care for a Family Member</LeavePeriod_ReasonName>
+            <LeavePeriod_ReasonQualifier1DescriptionText>Serious Health Condition</LeavePeriod_ReasonQualifier1DescriptionText>
+            <LeavePeriod_ReasonQualifier2DescriptionText></LeavePeriod_ReasonQualifier2DescriptionText>
+            <LeavePeriod_LeaveRequestDecisionStatus>Fully Adjudicated - Mixed Plan Decisions</LeavePeriod_LeaveRequestDecisionStatus>
+            <LeavePeriod_AbsencePeriodDecisionStatus></LeavePeriod_AbsencePeriodDecisionStatus>
+            <LeavePeriod_PlanDecisionAcceptedIndicator>Y</LeavePeriod_PlanDecisionAcceptedIndicator>
+            <LeavePeriod_LeaveRequestIdentifier>1727850</LeavePeriod_LeaveRequestIdentifier>
+            <LeavePeriod_OriginLeaveRequestIdentifier>1466417</LeavePeriod_OriginLeaveRequestIdentifier>
+            <LeavePeriod_AbsenceReasonCoverageName>Family</LeavePeriod_AbsenceReasonCoverageName>
+            <LeavePeriod_SubTimeFrameCountQuantity>0</LeavePeriod_SubTimeFrameCountQuantity>
+            <LeavePeriod_LeaveRequestPrimaryRelationshipName>Sibling - Brother/Sister</LeavePeriod_LeaveRequestPrimaryRelationshipName>
+            <LeavePeriod_ReasonCategoryName>Family Serious Health</LeavePeriod_ReasonCategoryName>
+          </Claim>
+        </Claims>
+        <Claim_IntegratedCorrespondenceRequestClaimIndicator>Y</Claim_IntegratedCorrespondenceRequestClaimIndicator>
+        <Leave_ReasonQualifier1DescriptionText>Serious Health Condition</Leave_ReasonQualifier1DescriptionText>
+        <Leave_ReasonQualifier2DescriptionText></Leave_ReasonQualifier2DescriptionText>
+        <Claim_ReceivedDate>2026-05-06T08:16:51</Claim_ReceivedDate>
+        <Notification_ExpectedReturnToWorkDate></Notification_ExpectedReturnToWorkDate>
+        <Claim_Status>Approved</Claim_Status>
+        <Notification_ActualReturnToWorkDate></Notification_ActualReturnToWorkDate>
+        <Notification_ActualPartialReturnToWorkDate></Notification_ActualPartialReturnToWorkDate>
+        <Notification_ExpectedPartialReturnToWorkDate></Notification_ExpectedPartialReturnToWorkDate>
+        <DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Completed</Document_StatusName>
+            <Document_DocumentType>Case Eligibility Document</Document_DocumentType>
+            <Document_ReceivedDate>2026-05-06T08:17:39</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Completed</Document_StatusName>
+            <Document_DocumentType>Intake Summary</Document_DocumentType>
+            <Document_ReceivedDate>2026-05-06T08:18:28</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Delivery Success</Document_StatusName>
+            <Document_DocumentType>New Leave Initiation Email</Document_DocumentType>
+            <Document_ReceivedDate>2026-05-07T11:01:21</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Delivery Success</Document_StatusName>
+            <Document_DocumentType>Eligibility Notice</Document_DocumentType>
+            <Document_ReceivedDate>2026-05-07T11:42:51</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Delivery Success</Document_StatusName>
+            <Document_DocumentType>New Leave Status Email</Document_DocumentType>
+            <Document_ReceivedDate>2026-05-07T11:36:51</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Delivery Success</Document_StatusName>
+            <Document_DocumentType>Portal Notification Email</Document_DocumentType>
+            <Document_ReceivedDate>2026-10-08T06:33:52</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Completed</Document_StatusName>
+            <Document_DocumentType>In-Bound Document Received</Document_DocumentType>
+            <Document_ReceivedDate>2026-05-21T13:20:25</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Completed</Document_StatusName>
+            <Document_DocumentType>Medical Certification</Document_DocumentType>
+            <Document_ReceivedDate>2026-05-26T08:56:59</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Delivery Success</Document_StatusName>
+            <Document_DocumentType>Absence Status Email to Employer</Document_DocumentType>
+            <Document_ReceivedDate>2026-10-08T06:35:27</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Delivery Success</Document_StatusName>
+            <Document_DocumentType>Designation Notice Letter</Document_DocumentType>
+            <Document_ReceivedDate>2026-06-01T13:53:49</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Delivery Success</Document_StatusName>
+            <Document_DocumentType>Intermittent Hours Reported Email</Document_DocumentType>
+            <Document_ReceivedDate>2026-10-05T06:56:36</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Completed</Document_StatusName>
+            <Document_DocumentType>Task Completion Summary</Document_DocumentType>
+            <Document_ReceivedDate>2026-10-01T11:26:28</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Completed</Document_StatusName>
+            <Document_DocumentType>Email Correspondence</Document_DocumentType>
+            <Document_ReceivedDate>2026-10-08T06:37:00</Document_ReceivedDate>
+          </DocumentDetails>
+          <DocumentDetails>
+            <Document_StatusName>Delivery Success</Document_StatusName>
+            <Document_DocumentType>Certification Request Letter</Document_DocumentType>
+            <Document_ReceivedDate>2026-10-08T06:41:41</Document_ReceivedDate>
+          </DocumentDetails>
+        </DocumentDetails>
+        <InsuringEntities>
+          <InsuringEntity>
+            <InsuringEntity_InsuringEntityName>Unum Insurance Company</InsuringEntity_InsuringEntityName>
+            <InsuringEntity_PolicyNumber>00996691</InsuringEntity_PolicyNumber>
+            <InsuringEntity_PlanName>ME PFML-Family</InsuringEntity_PlanName>
+          </InsuringEntity>
+        </InsuringEntities>
+        <Claim_HireDate>2019-08-18T00:00:00</Claim_HireDate>
+        <Claim_FamilyMemberName>Kisah R Faulkner</Claim_FamilyMemberName>
+        <Claim_FamilyMemberDateOfBirth>1971-12-13T00:00:00</Claim_FamilyMemberDateOfBirth>
+        <Employee_AdjustedDateOfHire></Employee_AdjustedDateOfHire>
+        <Employee_HoursWorkedPerYear>1769</Employee_HoursWorkedPerYear>
+        <Employee_HoursWorkedPerWeek>40</Employee_HoursWorkedPerWeek>
+        <Employee_EmploymentStatus>Active</Employee_EmploymentStatus>
+        <ClaimantPaymentPreference>Check</ClaimantPaymentPreference>
+        <Employee_TemporaryEmploymentIndicator>No</Employee_TemporaryEmploymentIndicator>
+        <Employee_BreakInEmploymentIndicator>No</Employee_BreakInEmploymentIndicator>
+        <Employee_MilitaryServiceIndicator>No</Employee_MilitaryServiceIndicator>
+        <MultipleJobHireAndEndDates></MultipleJobHireAndEndDates>
+        <Notification_VerifiedReturnToWorkDate></Notification_VerifiedReturnToWorkDate>
+        <Notification_VerifiedPartialReturnToWorkDate></Notification_VerifiedPartialReturnToWorkDate>
+        <OverpaymentDetails>
+          <Claim_FICACreditAmount>0</Claim_FICACreditAmount>
+          <Claim_GrossOverpaymentAmount>0</Claim_GrossOverpaymentAmount>
+          <Claim_NetOverpaymentAmount>0</Claim_NetOverpaymentAmount>
+        </OverpaymentDetails>
+        <Claim_ChildPlacementDate></Claim_ChildPlacementDate>
+        <SectionsToIncludeIndicators>
+          <LastUpdateDate>2026-06-01T13:40:05</LastUpdateDate>
+          <SectionsToIncludeIndicator>
+            <SectionToIncludeIndicatorName>INC1</SectionToIncludeIndicatorName>
+          </SectionsToIncludeIndicator>
+          <SectionsToIncludeIndicator>
+            <SectionToIncludeIndicatorName>CheckboxCertAndDocEform_1</SectionToIncludeIndicatorName>
+          </SectionsToIncludeIndicator>
+        </SectionsToIncludeIndicators>
+        <Claim_MaxApprovedThroughDate>2027-05-07T00:00:00</Claim_MaxApprovedThroughDate>
+      </GenerationData>
+    </DocumentData>
+    <Correspondence_RequestStartDate>0001-01-01T00:00:00</Correspondence_RequestStartDate>
+    <Recipients></Recipients>
+  </DocumentGenerationData>
+</DocumentGenerationEngineDataStructure>

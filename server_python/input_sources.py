@@ -341,6 +341,8 @@ class InputSourceManager:
         ).fetchone()
         if sample is None:
             raise ApiError("Primary sample not found.", 404)
+        if settings is not None and settings.get("type") == "rest_api" and sample["format"] not in ("json", "xml"):
+            raise ApiError("REST API input supports JSON and XML primary samples only.", 400)
         if settings is not None and (
             not isinstance(settings, dict) or settings.get("type") not in ("hot_directory", "rest_api")
             or settings["type"] == "hot_directory" and (

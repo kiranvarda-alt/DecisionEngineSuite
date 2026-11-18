@@ -9,7 +9,7 @@ export default function ExecutionResults({ rows, summary }) {
         <td>{row.objective || "Manual sample"}</td>
         <td>{row.letterName || row.letterCode || "No letter"}</td>
         <td>{row.ruleName}</td>
-        <td><span className={`execution-result-status${row.valid ? " is-valid" : " is-invalid"}`}>{row.valid ? (row.matched ? "Executed" : "No match") : "Error"}</span></td>
+        <td><span className={`execution-result-status${row.valid ? " is-valid" : " is-invalid"}`}>{row.valid ? (row.matched ? "Validated" : "No match") : "Error"}</span></td>
         <td>{row.valid ? `${row.matched} / ${row.total}` : "N/A"}</td>
         <td>{row.error || (row.valid ? `${row.matched} matching record${row.matched === 1 ? "" : "s"} out of ${row.total}.` : "Rule validation failed.")}</td>
       </tr>)}</tbody>

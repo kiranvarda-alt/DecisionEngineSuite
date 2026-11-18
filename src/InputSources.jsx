@@ -22,6 +22,10 @@ export default function InputSources({ applicationId, adapters, sources, onChang
   const selectedSample = adapters.find((adapter) => String(adapter.id) === sampleId);
   const displayedSampleFormat = sampleFile ? sampleFormat : selectedSample?.format ?? "";
   const primaryConfigured = Boolean(primary && sources.primaryType);
+  const endpointPath = `/api/applications/${applicationId}/runtime?letter={letter}`;
+  const endpointUrl = typeof window !== "undefined"
+    ? `${window.location.origin}${endpointPath}`
+    : endpointPath;
 
   useEffect(() => {
     setSampleId(sources.primaryAdapterId ? String(sources.primaryAdapterId) : "");
@@ -120,7 +124,7 @@ export default function InputSources({ applicationId, adapters, sources, onChang
 
   return <section className="input-sources">
     <h3>Primary adapter</h3>
-    <p className="muted-copy">Configure one primary adapter and its sample input. Directory monitoring and published REST execution are not implemented yet.</p>
+    <p className="muted-copy">Configure one primary adapter and its sample input. A saved REST API adapter publishes a format-specific runtime endpoint.</p>
     {error && <p className="validation-message invalid" role="alert">{error}</p>}
     <form className="source-form" onSubmit={savePrimary}>
       <label className="field">Primary adapter
@@ -129,7 +133,17 @@ export default function InputSources({ applicationId, adapters, sources, onChang
         </select>
       </label>
       {primaryType === "hot_directory" && <label className="field">Hot directory on the server<input value={hotDirectory} onChange={(event) => setHotDirectory(event.target.value)} placeholder="/absolute/path/to/input-directory" required disabled={busy} /><span className="muted-copy">Saved for future use; the directory is not monitored yet.</span></label>}
-      {primaryType === "rest_api" && <p className="muted-copy">The application is intended to receive POST data through a published URL. Publishing and execution are not available yet.</p>}
+      {primaryType === "rest_api" && <div className="rest-api-config">
+        <p className="muted-copy">The primary sample format controls the request content type. REST API runtime supports JSON and XML samples.</p>
+        {primaryConfigured && primary?.format && <>
+          <label className="field">Runtime endpoint
+            <input readOnly value={`${endpointUrl}&deliver=false`} onFocus={(event) => event.target.select()} />
+          </label>
+          <p className="muted-copy">POST the {primary.format === "xml" ? "XML (application/xml)" : "JSON (application/json)"} input directly to this endpoint. Replace {"{letter}"} with a configured letter name or code. Active, approved rules for that letter run in priority order.</p>
+          <p className="muted-copy">The response includes processed records and rendered output. Set <code>deliver=true</code> to also use the configured Output adapter. Directory delivery needs no credentials; include remote FTP/SFTP/S3 credentials as a JSON <code>X-Output-Credentials</code> header when required.</p>
+          <p className="validation-message invalid" role="alert">This endpoint currently has no authentication or authorization. Restrict network access to trusted callers and avoid exposing it publicly.</p>
+        </>}
+      </div>}
       <label className="field">Sample input file<input ref={sampleInput} type="file" accept=".xml,.txt,.csv,.tsv,.json,.parquet,.arrow,.feather" onChange={(event) => { setSampleFile(event.target.files?.[0] ?? null); setSampleFormat(""); if (event.target.files?.length) setSampleId(""); }} disabled={busy} /><span className="muted-copy">XML, CSV/TSV, JSON, Parquet, or Arrow; maximum 5 MB and 10,000 rows.</span></label>
       <label className="field">Input file format<select value={displayedSampleFormat} onChange={(event) => setSampleFormat(event.target.value)} required={Boolean(sampleFile)} disabled={busy || !sampleFile}><option value="">Choose a sample file first</option><option value="xml">XML</option><option value="delimited">CSV / TSV</option><option value="json">JSON</option><option value="columnar">Columnar (Parquet / Arrow)</option></select><span className="muted-copy">Choose the format explicitly; generated output will use this format.</span></label>
       {adapters.length > 0 && <label className="field">Or use an existing sample<select value={sampleId} onChange={(event) => { setSampleId(event.target.value); setSampleFile(null); if (sampleInput.current) sampleInput.current.value = ""; }} disabled={busy}><option value="">Choose an existing sample</option>{adapters.map((adapter) => <option key={adapter.id} value={adapter.id}>{adapter.fileName} (#{adapter.id})</option>)}</select></label>}

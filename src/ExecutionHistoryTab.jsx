@@ -48,7 +48,7 @@ export default function ExecutionHistoryTab({ applicationId }) {
     fetch(`/api/applications/${applicationId}/execution-runs?${query}`)
       .then(async (response) => {
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Execution history could not be loaded.");
+        if (!response.ok) throw new Error(result.error || "Validation history could not be loaded.");
         return result;
       })
       .then((result) => {
@@ -65,7 +65,7 @@ export default function ExecutionHistoryTab({ applicationId }) {
 
   return <section className="workspace-panel execution-history-tab" role="tabpanel">
     <div className="panel-heading">
-      <div><h2>Execution history</h2><p>Review saved manual and AI execution results for this application.</p></div>
+      <div><h2>Validation history</h2><p>Review saved manual and AI validation results for this application.</p></div>
       <button className="button-secondary" type="button" onClick={() => setRefreshCount((count) => count + 1)} disabled={loading}>Refresh</button>
     </div>
     <div className="execution-history-filters">
@@ -84,9 +84,9 @@ export default function ExecutionHistoryTab({ applicationId }) {
       </>}
       {!loading && !error && <span className="saved-count">{runs.length} runs</span>}
     </div>
-    {loading && <p className="muted-copy" role="status">Loading execution history...</p>}
+    {loading && <p className="muted-copy" role="status">Loading validation history...</p>}
     {error && <p className="validation-message invalid" role="alert">{error}</p>}
-    {!loading && !error && !runs.length && <div className="adapter-empty">No execution results found for this date range.</div>}
+    {!loading && !error && !runs.length && <div className="adapter-empty">No validation results found for this date range.</div>}
     {!loading && !error && runs.length > 0 && <div className="execution-history-runs">
       {runs.map((run) => <article className="execution-history-run" key={run.id}>
         <div className="execution-history-run-heading">

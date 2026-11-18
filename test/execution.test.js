@@ -14,6 +14,16 @@ test("redacts XML text and attribute values while keeping the sample structure",
   assert.match(template, /<Age/);
 });
 
+test("compacts repeated redacted records while retaining distinct XML structures", () => {
+  const repeated = Array.from({ length: 10_000 }, (_, index) => `<Case id="${index}"><Name>Private</Name><Age>37</Age></Case>`).join("");
+  const optionalVariant = "<Case><Name>Private</Name><Age>37</Age><Region>NW</Region></Case>";
+  const template = redactXmlTemplate(`<Root><Cases>${repeated}${optionalVariant}</Cases></Root>`);
+  assert.equal((template.match(/<Case(?:\s|>)/g) ?? []).length, 2);
+  assert.doesNotMatch(template, /\n|\s{2,}/);
+  assert.ok(template.length < 100_000);
+  assert.doesNotMatch(template, /Private|37|NW/);
+});
+
 test("rejects XML entities before preparing an AI template", () => {
   assert.throws(
     () => redactXmlTemplate('<!DOCTYPE Case [<!ENTITY x "sensitive">]><Case><Name>&x;</Name></Case>'),

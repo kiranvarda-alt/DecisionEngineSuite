@@ -32,6 +32,7 @@ test("the dashboard separates application import and export pages", async () => 
       busy: false, setBusy() {},
     }));
     assert.match(inputSources, /Input file format/);
+    assert.match(inputSources, /publishes/);
     assert.match(inputSources, /Choose the format explicitly; generated output will use this format/);
 
     const { default: ExecutionTab } = await vite.ssrLoadModule("/src/ExecutionTab.jsx");
@@ -46,18 +47,20 @@ test("the dashboard separates application import and export pages", async () => 
       letters: [{ id: 1, code: "AGE", name: "Age check" }],
       onOpenOutput() {},
     }));
-    assert.match(execution, /<h2>Execute rules<\/h2>/);
-    assert.match(execution, /Execution output folder/);
-    assert.match(execution, /Folder saved/);
+    assert.match(execution, /<h2>Validate rules<\/h2>/);
+    assert.doesNotMatch(execution, /Execution output folder/);
     assert.match(execution, />Manual</);
     assert.match(execution, />AI agent</);
     assert.match(execution, /Check age/);
-    assert.match(execution, /Execute and save output/);
+    assert.match(execution, /Output destination/);
+    assert.match(execution, /Download to this device/);
+    assert.match(execution, /Save to application folder on server/);
+    assert.match(execution, /Validate and save output/);
     assert.doesNotMatch(execution, /Configure output destination/);
 
     const { default: ExecutionHistoryTab } = await vite.ssrLoadModule("/src/ExecutionHistoryTab.jsx");
     const executionHistory = renderToStaticMarkup(React.createElement(ExecutionHistoryTab, { applicationId: 1 }));
-    assert.match(executionHistory, /Execution history/);
+    assert.match(executionHistory, /Validation history/);
     assert.match(executionHistory, /Filter by run date \(UTC\)/);
     for (const label of ["All dates", "Today", "This week", "This month", "Custom date range"]) {
       assert.match(executionHistory, new RegExp(label));

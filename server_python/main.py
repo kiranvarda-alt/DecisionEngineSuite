@@ -17,6 +17,7 @@ from .input_sources import InputSourceManager, router as input_sources_router
 from .execution_outputs import router as execution_outputs_router
 from .execution_history import router as execution_history_router
 from .output_adapters import router as output_adapters_router
+from .runtime_api import router as runtime_api_router
 
 
 @asynccontextmanager
@@ -38,6 +39,7 @@ app.include_router(input_sources_router)
 app.include_router(execution_outputs_router)
 app.include_router(execution_history_router)
 app.include_router(output_adapters_router)
+app.include_router(runtime_api_router)
 
 
 @app.exception_handler(Exception)
