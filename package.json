@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm:server\" \"vite --host 0.0.0.0\"",
     "server": "python3 -m server_python",
+    "start": "npm run build && node server.js",
     "build": "vite build",
     "test": "node --test && npm run test:python",
     "test:python": "python3 -m unittest discover -s test -p 'test_*.py'",
@@ -15,6 +16,8 @@
     "@vitejs/plugin-react": "^4.0.0",
     "apache-arrow": "latest",
     "concurrently": "latest",
+    "express": "latest",
+    "express-http-proxy": "latest",
     "fast-xml-parser": "latest",
     "hyparquet": "latest",
     "papaparse": "latest",
