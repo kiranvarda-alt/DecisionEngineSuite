@@ -25,4 +25,5 @@ RUN apk add --no-cache python3 py3-pip && \
 
 EXPOSE 3001 5173
 
-CMD ["npm", "run", "server"]
+# Serve the dist folder and run the API server
+CMD ["sh", "-c", "npx http-server dist -p 5173 --cors & npm run server"]
