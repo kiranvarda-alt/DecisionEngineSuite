@@ -1,0 +1,10 @@
+[build]
+builder = "nixpacks"
+
+[build.variables]
+NODE_VERSION = "20"
+
+[deploy]
+startCommand = "npm run server"
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 5
