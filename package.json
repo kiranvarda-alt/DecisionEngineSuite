@@ -15,7 +15,6 @@
   "dependencies": {
     "@vitejs/plugin-react": "^4.0.0",
     "apache-arrow": "latest",
-    "concurrently": "latest",
     "express": "latest",
     "express-http-proxy": "latest",
     "fast-xml-parser": "latest",
@@ -24,5 +23,8 @@
     "react": "latest",
     "react-dom": "latest",
     "vite": "^4.5.0"
+  },
+  "devDependencies": {
+    "concurrently": "latest"
   }
 }
