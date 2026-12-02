@@ -8,6 +8,8 @@ const app = express();
 const API_PORT = process.env.API_PORT || 3001;
 const WEB_PORT = process.env.PORT || 5173;
 
+console.log(`Configuring web server: WEB_PORT=${WEB_PORT}, API_PORT=${API_PORT}`);
+
 // Proxy API requests to Python backend
 app.use('/api', createProxyMiddleware({
   target: `http://localhost:${API_PORT}`,
@@ -26,3 +28,4 @@ app.get('*', (req, res) => {
 app.listen(WEB_PORT, '0.0.0.0', () => {
   console.log(`Web server running on http://0.0.0.0:${WEB_PORT}`);
 });
+
