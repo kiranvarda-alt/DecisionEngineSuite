@@ -1,7 +1,7 @@
-FROM node:18-alpine
+FROM node:18
 
 # Install Python and pip
-RUN apk add --no-cache python3 py3-pip
+RUN apt-get update && apt-get install -y python3 python3-pip && rm -rf /var/lib/apt/lists/*
 
 # Set working directory
 WORKDIR /app
@@ -17,7 +17,7 @@ RUN npm ci --omit=dev
 COPY requirements.txt ./
 
 # Install Python dependencies
-RUN pip3 install -r requirements.txt
+RUN pip3 install --no-cache-dir -r requirements.txt
 
 # Copy source code
 COPY . .
