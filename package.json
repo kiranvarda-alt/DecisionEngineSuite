@@ -4,9 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n api,web \"npm:server\" \"vite --host 0.0.0.0\"",
-    "server": "python3 -m server_python",
-    "start": "npm run build && python3 -m server_python & node server.js",
+    "dev": "concurrently -k -n api,web \"npm:api\" \"vite --host 0.0.0.0\"",
+    "api": "python3 -m server_python",
+    "start": "npm run build && concurrently -k \"python3 -m server_python\" \"node server.js\"",
     "build": "vite build",
     "test": "node --test && npm run test:python",
     "test:python": "python3 -m unittest discover -s test -p 'test_*.py'",
