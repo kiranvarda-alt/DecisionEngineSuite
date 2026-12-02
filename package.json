@@ -3,9 +3,6 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "engines": {
-    "node": ">=20.0.0"
-  },
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm:server\" \"vite --host 0.0.0.0\"",
     "server": ".venv/bin/python -m server_python",
@@ -15,7 +12,7 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "latest",
+    "@vitejs/plugin-react": "^4.2.0",
     "apache-arrow": "latest",
     "concurrently": "latest",
     "fast-xml-parser": "latest",
@@ -23,6 +20,6 @@
     "papaparse": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "vite": "latest"
+    "vite": "^5.0.0"
   }
 }
