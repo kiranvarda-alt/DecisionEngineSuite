@@ -11,7 +11,7 @@ const WEB_PORT = process.env.PORT || 5173;
 console.log(`Configuring web server: WEB_PORT=${WEB_PORT}, API_PORT=${API_PORT}`);
 
 // Proxy API requests to Python backend
-app.use('/api', proxyMiddleware(`http://localhost:${API_PORT}`, {
+app.use('/api', proxyMiddleware(`http://127.0.0.1:${API_PORT}`, {
   changeOrigin: true,
   logLevel: 'warn'
 }));
