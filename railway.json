@@ -4,7 +4,7 @@
     "builder": "nixpacks"
   },
   "deploy": {
-    "startCommand": "npm run dev",
+    "startCommand": "npm run build && npm run server",
     "restartPolicyType": "on_failure",
     "restartPolicyMaxRetries": 5
   }
