@@ -21,7 +21,7 @@ COPY --from=builder /app/requirements.txt ./requirements.txt
 
 # Install Python and dependencies
 RUN apk add --no-cache python3 py3-pip && \
-    pip3 install -r requirements.txt
+    pip3 install --break-system-packages -r requirements.txt
 
 EXPOSE 3001 5173
 
