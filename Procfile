@@ -1,1 +1,1 @@
-web: npm run build && python3 -m server_python & sleep 2 && node server.js
+web: npm run build && concurrently -k "python3 -m server_python" "node server.js"
