@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm:server\" \"vite --host 0.0.0.0\"",
-    "server": ".venv/bin/python -m server_python",
+    "server": "python3 -m server_python",
     "build": "vite build",
     "test": "node --test && npm run test:python",
-    "test:python": ".venv/bin/python -m unittest discover -s test -p 'test_*.py'",
+    "test:python": "python3 -m unittest discover -s test -p 'test_*.py'",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
