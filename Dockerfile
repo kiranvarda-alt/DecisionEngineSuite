@@ -25,7 +25,7 @@ COPY . .
 # Build React app
 RUN npm run build
 
-# Expose port
+# Expose port (server.js will use process.env.PORT)
 EXPOSE 3000
 
 # Start both services
