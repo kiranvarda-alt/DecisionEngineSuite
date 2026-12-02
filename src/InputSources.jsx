@@ -123,32 +123,62 @@ export default function InputSources({ applicationId, adapters, sources, onChang
   }
 
   return <section className="input-sources">
-    <h3>Primary adapter</h3>
-    <p className="muted-copy">Configure one primary adapter and its sample input. A saved REST API adapter publishes a format-specific runtime endpoint.</p>
+    <div className="input-section-heading">
+      <div><h3>Primary adapter</h3><p>Choose the entry point and define its input format.</p></div>
+      {primary && <span className="input-status-badge">{sources.primaryType === "rest_api" ? "REST API" : "Hot directory"}</span>}
+    </div>
     {error && <p className="validation-message invalid" role="alert">{error}</p>}
-    <form className="source-form" onSubmit={savePrimary}>
-      <label className="field">Primary adapter
-        <select value={primaryType} onChange={(event) => setPrimaryType(event.target.value)} required disabled={busy}>
-          <option value="">Choose an adapter</option><option value="hot_directory">Hot directory</option><option value="rest_api">REST API</option>
-        </select>
-      </label>
-      {primaryType === "hot_directory" && <label className="field">Hot directory on the server<input value={hotDirectory} onChange={(event) => setHotDirectory(event.target.value)} placeholder="/absolute/path/to/input-directory" required disabled={busy} /><span className="muted-copy">Saved for future use; the directory is not monitored yet.</span></label>}
+    <form className="source-form primary-source-form" onSubmit={savePrimary}>
+      <div className="primary-fields">
+        <label className="field">Primary adapter
+          <select value={primaryType} onChange={(event) => setPrimaryType(event.target.value)} required disabled={busy}>
+            <option value="">Choose an adapter</option><option value="hot_directory">Hot directory</option><option value="rest_api">REST API</option>
+          </select>
+        </label>
+        <label className="field">{primaryType === "rest_api" ? "Sample request" : "Sample input"}
+          <input ref={sampleInput} type="file" accept=".xml,.txt,.csv,.tsv,.json,.parquet,.arrow,.feather" onChange={(event) => { setSampleFile(event.target.files?.[0] ?? null); setSampleFormat(""); if (event.target.files?.length) setSampleId(""); }} disabled={busy} />
+          <span className="muted-copy">XML, CSV/TSV, JSON, Parquet or Arrow · 5 MB · 10,000 rows</span>
+        </label>
+        <label className="field">Input format
+          <select value={displayedSampleFormat} onChange={(event) => setSampleFormat(event.target.value)} required={Boolean(sampleFile)} disabled={busy || !sampleFile}>
+            <option value="">Choose file first</option><option value="xml">XML</option><option value="delimited">CSV / TSV</option><option value="json">JSON</option><option value="columnar">Columnar</option>
+          </select>
+          <span className="muted-copy">Controls the generated output format.</span>
+        </label>
+        {adapters.length > 0 && <label className="field">Saved sample
+          <select value={sampleId} onChange={(event) => { setSampleId(event.target.value); setSampleFile(null); if (sampleInput.current) sampleInput.current.value = ""; }} disabled={busy}>
+            <option value="">Choose saved sample</option>{adapters.map((adapter) => <option key={adapter.id} value={adapter.id}>{adapter.fileName}</option>)}
+          </select>
+        </label>}
+        {primaryType === "hot_directory" && <label className="field primary-field-wide">Server hot directory
+          <input value={hotDirectory} onChange={(event) => setHotDirectory(event.target.value)} placeholder="/absolute/path/to/input-directory" required disabled={busy} />
+          <span className="muted-copy">Configuration only; the directory is not monitored.</span>
+        </label>}
+      </div>
       {primaryType === "rest_api" && <div className="rest-api-config">
-        <p className="muted-copy">The primary sample format controls the request content type. REST API runtime supports JSON and XML samples.</p>
-        {primaryConfigured && primary?.format && <>
-          <label className="field">Runtime endpoint
-            <input readOnly value={`${endpointUrl}&deliver=false`} onFocus={(event) => event.target.select()} />
-          </label>
-          <p className="muted-copy">POST the {primary.format === "xml" ? "XML (application/xml)" : "JSON (application/json)"} input directly to this endpoint. Replace {"{letter}"} with a configured letter name or code. Active, approved rules for that letter run in priority order.</p>
-          <p className="muted-copy">The response includes processed records and rendered output. Set <code>deliver=true</code> to also use the configured Output adapter. Directory delivery needs no credentials; include remote FTP/SFTP/S3 credentials as a JSON <code>X-Output-Credentials</code> header when required.</p>
-          <p className="validation-message invalid" role="alert">This endpoint currently has no authentication or authorization. Restrict network access to trusted callers and avoid exposing it publicly.</p>
-        </>}
+        <div className="rest-api-summary">
+          <span>REST API</span><span>{primary?.format === "xml" ? "XML" : primary?.format === "json" ? "JSON" : "Select a JSON or XML sample"}</span>
+        </div>
+        {primaryConfigured && primary?.format && <details open>
+          <summary>Endpoint and request details</summary>
+          <div className="rest-api-details">
+            <label className="field">POST endpoint
+              <input readOnly value={`${endpointUrl}&deliver=false`} onFocus={(event) => event.target.select()} />
+            </label>
+            <ul>
+              <li>Use <code>{primary.format === "xml" ? "application/xml" : "application/json"}</code>.</li>
+              <li>Replace <code>{"{letter}"}</code> with a letter name or code.</li>
+              <li>Set <code>deliver=true</code> to use the configured Output adapter.</li>
+              <li>Remote output credentials use the <code>X-Output-Credentials</code> JSON header.</li>
+            </ul>
+            <p className="input-security-note">No authentication is configured. Restrict access to trusted callers.</p>
+          </div>
+        </details>}
       </div>}
-      <label className="field">Sample input file<input ref={sampleInput} type="file" accept=".xml,.txt,.csv,.tsv,.json,.parquet,.arrow,.feather" onChange={(event) => { setSampleFile(event.target.files?.[0] ?? null); setSampleFormat(""); if (event.target.files?.length) setSampleId(""); }} disabled={busy} /><span className="muted-copy">XML, CSV/TSV, JSON, Parquet, or Arrow; maximum 5 MB and 10,000 rows.</span></label>
-      <label className="field">Input file format<select value={displayedSampleFormat} onChange={(event) => setSampleFormat(event.target.value)} required={Boolean(sampleFile)} disabled={busy || !sampleFile}><option value="">Choose a sample file first</option><option value="xml">XML</option><option value="delimited">CSV / TSV</option><option value="json">JSON</option><option value="columnar">Columnar (Parquet / Arrow)</option></select><span className="muted-copy">Choose the format explicitly; generated output will use this format.</span></label>
-      {adapters.length > 0 && <label className="field">Or use an existing sample<select value={sampleId} onChange={(event) => { setSampleId(event.target.value); setSampleFile(null); if (sampleInput.current) sampleInput.current.value = ""; }} disabled={busy}><option value="">Choose an existing sample</option>{adapters.map((adapter) => <option key={adapter.id} value={adapter.id}>{adapter.fileName} (#{adapter.id})</option>)}</select></label>}
-      <div className="rule-actions"><button className="button-primary" type="submit" disabled={busy}>{primaryConfigured ? "Save primary adapter" : "Add primary adapter"}</button></div>
-      {primary && <p className="muted-copy">Current sample: {primary.fileName}{sources.primaryType ? ` · ${sources.primaryType === "hot_directory" ? "Hot directory" : "REST API"}` : " · choose an adapter type to finish configuration"}</p>}
+      <div className="primary-form-footer">
+        <span>{primary ? `Current: ${primary.fileName}` : "Configure JSON or XML for REST API use."}</span>
+        <button className="button-primary" type="submit" disabled={busy}>{primaryConfigured ? "Save changes" : "Save primary adapter"}</button>
+      </div>
     </form>
     {adapters.length > 0 && <details className="saved-input-samples"><summary>Show saved samples ({adapters.length})</summary><div className="adapter-list">{adapters.map((adapter) => <article className="adapter-item" key={adapter.id}><div className="adapter-item-head"><div><h3>{adapter.fileName}</h3><p>{adapter.format} · {adapter.records.length.toLocaleString()} rows · {adapter.fields.length} fields</p></div><button className="button-secondary" type="button" onClick={() => onRemoveAdapter(adapter)} disabled={busy}>Remove</button></div><details><summary>Show fields ({adapter.fields.length})</summary><div className="field-chips">{adapter.fields.map((field) => <span className="field-chip" key={fieldName(field)}>{fieldName(field)}{typeof field === "object" && field.isArray && <span className="array-field-indicator">Array</span>}</span>)}</div></details><details><summary>Preview first row</summary><pre>{JSON.stringify(adapter.records[0], null, 2)}</pre></details></article>)}</div><button className="button-secondary" type="button" onClick={onRemoveAll} disabled={busy}>Remove all samples</button></details>}
     {!primaryConfigured && !sources.secondarySources.length && <p className="muted-copy">Add the primary adapter to configure secondary adapters.</p>}

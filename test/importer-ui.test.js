@@ -31,9 +31,10 @@ test("the dashboard separates application import and export pages", async () => 
       onChange() {}, onPrimarySaved() {}, onRemoveAdapter() {}, onRemoveAll() {},
       busy: false, setBusy() {},
     }));
-    assert.match(inputSources, /Input file format/);
-    assert.match(inputSources, /publishes/);
-    assert.match(inputSources, /Choose the format explicitly; generated output will use this format/);
+    assert.match(inputSources, /Input format/);
+    assert.match(inputSources, /Sample input/);
+    assert.match(inputSources, /Choose the entry point and define its input format/);
+    assert.match(inputSources, /Controls the generated output format/);
 
     const { default: ExecutionTab } = await vite.ssrLoadModule("/src/ExecutionTab.jsx");
     const execution = renderToStaticMarkup(React.createElement(ExecutionTab, {
