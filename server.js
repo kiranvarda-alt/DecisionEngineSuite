@@ -20,6 +20,9 @@ app.get('/health', (req, res) => {
 app.use('/api', proxyMiddleware(`http://127.0.0.1:${API_PORT}`, {
   changeOrigin: true,
   logLevel: 'warn',
+  pathRewrite: {
+    '^/api': '/api'  // Keep /api prefix when proxying to Python
+  },
   onError: (err, req, res) => {
     console.error(`Proxy error for ${req.method} ${req.path}:`, err.message);
     res.status(503).json({ error: 'API server is not responding', details: err.message });
