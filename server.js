@@ -9,27 +9,27 @@ const API_PORT = process.env.API_PORT || 3001;
 const WEB_PORT = process.env.PORT || 3000;
 
 console.log(`Configuring web server: WEB_PORT=${WEB_PORT}, API_PORT=${API_PORT}`);
-console.log(`Python API will be proxied from: http://127.0.0.1:${API_PORT}`);
 
 // Health check for debugging
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Proxy ALL /api/* requests to Python backend WITHOUT stripping the prefix
-app.use('/api/', proxyMiddleware(`http://127.0.0.1:${API_PORT}`, {
-  changeOrigin: true,
-  logLevel: 'warn',
-  // Don't strip /api - keep the full path
-  pathRewrite: (path) => path,
-  onError: (err, req, res) => {
-    console.error(`Proxy error for ${req.method} ${req.url}:`, err.message);
-    res.status(503).json({ error: 'API server is not responding', details: err.message });
-  },
-  onProxyRes: (proxyRes, req, res) => {
-    console.log(`✓ Proxy: ${req.method} ${req.url} -> ${proxyRes.statusCode}`);
+// Create a custom middleware to log all requests
+app.use((req, res, next) => {
+  console.log(`→ ${req.method} ${req.path}`);
+  next();
+});
+
+// Proxy for /api/* routes - mount at root and filter by path
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/')) {
+    console.log(`  Proxying to Python: ${req.path}`);
+    proxyMiddleware(`http://127.0.0.1:${API_PORT}`)(req, res, next);
+  } else {
+    next();
   }
-}));
+});
 
 // Serve static files from dist
 app.use(express.static(path.join(__dirname, 'dist')));
