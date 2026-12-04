@@ -16,22 +16,18 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Proxy API requests to Python backend with better error handling
-app.use('/api', proxyMiddleware(`http://127.0.0.1:${API_PORT}`, {
+// Proxy ALL /api/* requests to Python backend WITHOUT stripping the prefix
+app.use('/api/', proxyMiddleware(`http://127.0.0.1:${API_PORT}`, {
   changeOrigin: true,
   logLevel: 'warn',
-  proxyReqPathResolver: (req) => {
-    // Reconstruct the path with /api prefix
-    const path = `/api${req.url}`;
-    console.log(`Proxy path: ${req.url} -> ${path}`);
-    return path;
-  },
+  // Don't strip /api - keep the full path
+  pathRewrite: (path) => path,
   onError: (err, req, res) => {
-    console.error(`Proxy error for ${req.method} ${req.path}:`, err.message);
+    console.error(`Proxy error for ${req.method} ${req.url}:`, err.message);
     res.status(503).json({ error: 'API server is not responding', details: err.message });
   },
   onProxyRes: (proxyRes, req, res) => {
-    console.log(`Proxy response: ${req.method} ${req.path} -> ${proxyRes.statusCode}`);
+    console.log(`✓ Proxy: ${req.method} ${req.url} -> ${proxyRes.statusCode}`);
   }
 }));
 
