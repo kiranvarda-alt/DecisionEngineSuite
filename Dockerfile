@@ -21,7 +21,7 @@ COPY . .
 # Build React app
 RUN npm run build
 
-EXPOSE 3000
+EXPOSE 8080
 
 # Start Python server first, then Node server
 # Keep both in foreground so container stays alive

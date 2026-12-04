@@ -5,6 +5,7 @@
     "context": "."
   },
   "deploy": {
-    "startCommand": ""
+    "startCommand": "",
+    "port": 8080
   }
 }
