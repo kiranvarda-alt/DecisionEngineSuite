@@ -15,9 +15,15 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// IMPORTANT: Proxy BEFORE static files so /api/* requests don't get caught by SPA fallback
+// Proxy /api/* routes BEFORE static files
 app.use('/api', proxyMiddleware(`http://127.0.0.1:${API_PORT}`, {
   changeOrigin: true,
+  proxyReqPathResolver: (req) => {
+    // Explicitly prepend /api to the path
+    const fullPath = `/api${req.url}`;
+    console.log(`Proxying: ${req.url} -> ${fullPath}`);
+    return fullPath;
+  }
 }));
 
 // Then serve static files
