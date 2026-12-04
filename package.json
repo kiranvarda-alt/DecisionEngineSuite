@@ -8,7 +8,8 @@
     "api": "python3 -m server_python",
     "start": "npm run build && python3 -m server_python & node server.js",
     "build": "vite build",
-    "test": "node --test && npm run test:python",
+    "test": "npm run build && npm run test:integration && npm run test:python",
+    "test:integration": "mocha test/proxy-integration.test.js --timeout 5000",
     "test:python": "python3 -m unittest discover -s test -p 'test_*.py'",
     "preview": "vite preview --host 0.0.0.0"
   },
@@ -25,6 +26,8 @@
     "vite": "^4.5.0"
   },
   "devDependencies": {
-    "concurrently": "latest"
+    "chai": "latest",
+    "concurrently": "latest",
+    "mocha": "latest"
   }
 }
