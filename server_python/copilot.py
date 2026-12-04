@@ -157,13 +157,10 @@ def parse_rule_description(description, input_fields):
 def _client_error(exc, operation):
     reason = str(exc) or "Unknown Copilot error"
     if "No GitHub OAuth token or Copilot HMAC key provided" in reason:
-        if operation == "conversion":
-            message = "The API server has no GitHub Copilot credentials. Run `copilot login` in this environment, then restart the Python API and retry."
-        elif operation == "execution":
-            message = "Copilot is not authenticated in the API server. Run `copilot login` in this environment, then restart the Python API and retry."
-        else:
-            message = "Copilot is not authenticated in the API server, so it could not explain this rule error."
-        return ApiError(message, 503)
+        return ApiError(
+            "Copilot AI features are not configured. Set up GitHub Copilot authentication in your environment to enable AI-powered rule conversion and scenario generation.",
+            503
+        )
     if operation == "conversion":
         return ApiError(f"Copilot conversion failed: {reason}", 502)
     if operation == "execution":
