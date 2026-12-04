@@ -10,31 +10,20 @@ const WEB_PORT = process.env.PORT || 3000;
 
 console.log(`Configuring web server: WEB_PORT=${WEB_PORT}, API_PORT=${API_PORT}`);
 
-// Health check for debugging
+// Health check
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Create a custom middleware to log all requests
-app.use((req, res, next) => {
-  console.log(`→ ${req.method} ${req.path}`);
-  next();
-});
+// IMPORTANT: Proxy BEFORE static files so /api/* requests don't get caught by SPA fallback
+app.use('/api', proxyMiddleware(`http://127.0.0.1:${API_PORT}`, {
+  changeOrigin: true,
+}));
 
-// Proxy for /api/* routes - mount at root and filter by path
-app.use((req, res, next) => {
-  if (req.path.startsWith('/api/')) {
-    console.log(`  Proxying to Python: ${req.path}`);
-    proxyMiddleware(`http://127.0.0.1:${API_PORT}`)(req, res, next);
-  } else {
-    next();
-  }
-});
-
-// Serve static files from dist
+// Then serve static files
 app.use(express.static(path.join(__dirname, 'dist')));
 
-// SPA fallback - serve index.html for all non-API routes
+// Finally, SPA fallback for non-API, non-static routes
 app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
