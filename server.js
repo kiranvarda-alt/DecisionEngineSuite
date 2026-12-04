@@ -20,8 +20,11 @@ app.get('/health', (req, res) => {
 app.use('/api', proxyMiddleware(`http://127.0.0.1:${API_PORT}`, {
   changeOrigin: true,
   logLevel: 'warn',
-  pathRewrite: {
-    '^': '/api'  // Prepend /api to all paths in this proxy
+  proxyReqPathResolver: (req) => {
+    // Reconstruct the path with /api prefix
+    const path = `/api${req.url}`;
+    console.log(`Proxy path: ${req.url} -> ${path}`);
+    return path;
   },
   onError: (err, req, res) => {
     console.error(`Proxy error for ${req.method} ${req.path}:`, err.message);
