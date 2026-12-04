@@ -1,7 +1,10 @@
 FROM node:18
 
-# Install Python 
-RUN apt-get update && apt-get install -y python3 python3-pip && rm -rf /var/lib/apt/lists/*
+# Install Python and build dependencies
+RUN apt-get update && apt-get install -y \
+    python3 python3-pip python3-dev \
+    build-essential git \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -13,7 +16,8 @@ RUN npm install --omit=dev
 
 # Copy Python requirements and install
 COPY requirements.txt ./
-RUN pip3 install --break-system-packages -r requirements.txt 2>&1 || echo "pip install completed with warnings"
+RUN pip3 install --upgrade pip setuptools wheel && \
+    pip3 install --break-system-packages -r requirements.txt
 
 # Copy source code
 COPY . .
