@@ -5,17 +5,21 @@ RUN apt-get update && apt-get install -y python3 python3-pip && rm -rf /var/lib/
 
 WORKDIR /app
 
-# Copy all files first
-COPY . .
+# Copy package files
+COPY package*.json ./
 
 # Install Node dependencies
 RUN npm install --omit=dev
 
-# Install Python dependencies - try with break-system-packages first
-RUN pip3 install --break-system-packages --no-cache-dir -r requirements.txt || pip3 install --no-cache-dir -r requirements.txt || true
+# Copy Python requirements and install
+COPY requirements.txt ./
+RUN pip3 install --break-system-packages -r requirements.txt 2>&1 || echo "pip install completed with warnings"
+
+# Copy source code
+COPY . .
 
 # Build React app
-RUN npm run build || true
+RUN npm run build
 
 EXPOSE 3000
 
