@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const API_PORT = process.env.API_PORT || 3001;
-const WEB_PORT = process.env.PORT || 5173;
+const WEB_PORT = process.env.PORT || 3000;
 
 console.log(`Configuring web server: WEB_PORT=${WEB_PORT}, API_PORT=${API_PORT}`);
 
