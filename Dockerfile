@@ -1,7 +1,11 @@
 FROM node:18
 
 # Install Python and pip
-RUN apt-get update && apt-get install -y python3 python3-pip && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y python3 python3-pip python3-venv && rm -rf /var/lib/apt/lists/*
+
+# Create and activate virtual environment
+RUN python3 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
 # Set working directory
 WORKDIR /app
@@ -16,8 +20,8 @@ RUN npm ci --omit=dev
 # Copy Python requirements
 COPY requirements.txt ./
 
-# Install Python dependencies
-RUN pip3 install --no-cache-dir -r requirements.txt
+# Install Python dependencies (using venv explicitly)
+RUN /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
 
 # Copy source code
 COPY . .
@@ -29,4 +33,4 @@ RUN npm run build
 EXPOSE 3000
 
 # Start both services
-CMD ["sh", "-c", "python3 -m server_python & node server.js"]
+CMD ["sh", "-c", "/opt/venv/bin/python3 -m server_python & node server.js"]
