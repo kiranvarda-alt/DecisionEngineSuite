@@ -21,7 +21,7 @@ app.use('/api', proxyMiddleware(`http://127.0.0.1:${API_PORT}`, {
   changeOrigin: true,
   logLevel: 'warn',
   pathRewrite: {
-    '^/api': '/api'  // Keep /api prefix when proxying to Python
+    '^': '/api'  // Prepend /api to all paths in this proxy
   },
   onError: (err, req, res) => {
     console.error(`Proxy error for ${req.method} ${req.path}:`, err.message);
