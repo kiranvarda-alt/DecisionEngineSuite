@@ -18,6 +18,9 @@ RUN pip3 install --break-system-packages -r requirements.txt 2>&1 || echo "pip i
 # Copy source code
 COPY . .
 
+# Ensure data directory exists
+RUN mkdir -p data
+
 # Build React app
 RUN npm run build
 
@@ -28,12 +31,25 @@ RUN cat > /app/start.sh << 'EOF'
 #!/bin/sh
 set -e
 
+echo "=== Starting application ==="
+echo "Current directory: $(pwd)"
+echo "Files present:"
+ls -la
+
+echo ""
 echo "Starting Python server on port 3001..."
-python3 -m server_python &
+python3 -m server_python 2>&1 &
 PYTHON_PID=$!
 
-echo "Waiting for Python server to be ready..."
-sleep 3
+echo "Python server PID: $PYTHON_PID"
+echo "Waiting 4 seconds for Python server to initialize..."
+sleep 4
+
+echo "Checking if Python server is running..."
+if ! kill -0 $PYTHON_PID 2>/dev/null; then
+  echo "ERROR: Python server failed to start!"
+  exit 1
+fi
 
 echo "Starting Node server on port $PORT..."
 exec node server.js
