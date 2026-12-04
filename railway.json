@@ -5,7 +5,6 @@
     "context": "."
   },
   "deploy": {
-    "startCommand": "",
-    "port": 3000
+    "startCommand": ""
   }
 }
