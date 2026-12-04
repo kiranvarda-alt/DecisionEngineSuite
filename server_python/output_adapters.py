@@ -314,7 +314,7 @@ def deliver_output(application_id, file_name, content_type, content, credentials
     return {"destination": destination, "fileName": file_name, "location": location}
 
 
-@router.get("/api/applications/{application_id}/output-adapter")
+@router.get("/applications/{application_id}/output-adapter")
 def get_output_adapter(application_id: int):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -332,7 +332,7 @@ def get_output_adapter(application_id: int):
     }
 
 
-@router.put("/api/applications/{application_id}/output-adapter")
+@router.put("/applications/{application_id}/output-adapter")
 async def save_output_adapter(application_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -354,7 +354,7 @@ async def save_output_adapter(application_id: int, request: Request):
     return {"destination": destination, "settings": settings, "updatedAt": now}
 
 
-@router.delete("/api/applications/{application_id}/output-adapter")
+@router.delete("/applications/{application_id}/output-adapter")
 def delete_output_adapter(application_id: int):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -365,7 +365,7 @@ def delete_output_adapter(application_id: int):
     return {"deleted": result.rowcount}
 
 
-@router.post("/api/applications/{application_id}/output-adapter/deliver")
+@router.post("/applications/{application_id}/output-adapter/deliver")
 async def send_output(application_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")

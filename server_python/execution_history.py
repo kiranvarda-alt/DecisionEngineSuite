@@ -82,7 +82,7 @@ def _serialize_run(row):
     }
 
 
-@router.post("/api/applications/{application_id}/execution-runs", status_code=201)
+@router.post("/applications/{application_id}/execution-runs", status_code=201)
 async def save_execution_run(application_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -111,7 +111,7 @@ async def save_execution_run(application_id: int, request: Request):
     return _serialize_run(row)
 
 
-@router.get("/api/applications/{application_id}/execution-runs")
+@router.get("/applications/{application_id}/execution-runs")
 def list_execution_runs(application_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")

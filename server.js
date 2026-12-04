@@ -16,14 +16,11 @@ app.get('/health', (req, res) => {
 });
 
 // Proxy /api/* routes BEFORE static files
+// When mounted at /api, express-http-proxy strips the mount path before forwarding,
+// so /api/workspaces becomes /workspaces at the Python server.
+// Python routes are therefore registered WITHOUT the /api prefix.
 app.use('/api', proxyMiddleware(`http://127.0.0.1:${API_PORT}`, {
   changeOrigin: true,
-  proxyReqPathResolver: (req) => {
-    // Explicitly prepend /api to the path
-    const fullPath = `/api${req.url}`;
-    console.log(`Proxying: ${req.url} -> ${fullPath}`);
-    return fullPath;
-  }
 }));
 
 // Then serve static files

@@ -520,14 +520,14 @@ def _application_exists(application_id):
         return connection.execute("SELECT 1 FROM applications WHERE id = ?", (application_id,)).fetchone() is not None
 
 
-@router.get("/api/applications/{application_id}/input-sources")
+@router.get("/applications/{application_id}/input-sources")
 def get_input_sources(application_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
     return request.app.state.input_sources.get(application_id)
 
 
-@router.post("/api/applications/{application_id}/input-sources", status_code=201)
+@router.post("/applications/{application_id}/input-sources", status_code=201)
 async def add_input_source(application_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -537,7 +537,7 @@ async def add_input_source(application_id: int, request: Request):
     return await request.app.state.input_sources.add(application_id, body)
 
 
-@router.put("/api/applications/{application_id}/input-sources/{source_id}")
+@router.put("/applications/{application_id}/input-sources/{source_id}")
 async def update_input_source(application_id: int, source_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -547,7 +547,7 @@ async def update_input_source(application_id: int, source_id: int, request: Requ
     return await request.app.state.input_sources.update(application_id, source_id, body)
 
 
-@router.delete("/api/applications/{application_id}/input-sources/{source_id}")
+@router.delete("/applications/{application_id}/input-sources/{source_id}")
 def delete_input_source(application_id: int, source_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -555,7 +555,7 @@ def delete_input_source(application_id: int, source_id: int, request: Request):
     return {"deleted": 1}
 
 
-@router.get("/api/applications/{application_id}/input-adapters")
+@router.get("/applications/{application_id}/input-adapters")
 def list_input_adapters(application_id: int):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -565,7 +565,7 @@ def list_input_adapters(application_id: int):
         )]
 
 
-@router.post("/api/applications/{application_id}/input-adapters", status_code=201)
+@router.post("/applications/{application_id}/input-adapters", status_code=201)
 async def create_input_adapter(application_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -577,7 +577,7 @@ async def create_input_adapter(application_id: int, request: Request):
         return serialize_adapter(row)
 
 
-@router.delete("/api/applications/{application_id}/input-adapters")
+@router.delete("/applications/{application_id}/input-adapters")
 def delete_input_adapters(application_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -591,7 +591,7 @@ def delete_input_adapters(application_id: int, request: Request):
         return {"deleted": result.rowcount}
 
 
-@router.delete("/api/applications/{application_id}/input-adapters/{adapter_id}")
+@router.delete("/applications/{application_id}/input-adapters/{adapter_id}")
 def delete_input_adapter(application_id: int, adapter_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -609,7 +609,7 @@ def delete_input_adapter(application_id: int, adapter_id: int, request: Request)
         return {"deleted": 1}
 
 
-@router.put("/api/applications/{application_id}/primary-input")
+@router.put("/applications/{application_id}/primary-input")
 async def set_primary_input(application_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")

@@ -77,18 +77,18 @@ async def read_name(request):
     return name, None
 
 
-@app.get("/api/health")
+@app.get("/health")
 def health():
     return {"status": "ok"}
 
 
-@app.get("/api/workspaces")
+@app.get("/workspaces")
 def list_workspaces():
     with closing(connect()) as connection:
         return [serialize(row) for row in connection.execute("SELECT * FROM workspaces ORDER BY id")]
 
 
-@app.post("/api/workspaces", status_code=201)
+@app.post("/workspaces", status_code=201)
 async def create_workspace(request: Request):
     name, response = await read_name(request)
     if response is not None:
@@ -112,7 +112,7 @@ def insert_workspace(name):
         raise
 
 
-@app.patch("/api/workspaces/{workspace_id}")
+@app.patch("/workspaces/{workspace_id}")
 async def rename_workspace(workspace_id: int, request: Request):
     if not await run_in_threadpool(workspace_exists, workspace_id):
         return error(404, "Workspace not found.")
@@ -144,6 +144,6 @@ def update_workspace(workspace_id, name):
         raise
 
 
-@app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+@app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
 def api_route_not_found(path: str):
     return error(404, "Route not found.")

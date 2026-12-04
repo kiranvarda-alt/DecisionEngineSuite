@@ -93,7 +93,7 @@ def _write_execution_output(application_id, file_name, content):
     return str((target / file_name).relative_to(root_path))
 
 
-@router.get("/api/applications/{application_id}/execution-settings")
+@router.get("/applications/{application_id}/execution-settings")
 def get_execution_settings(application_id: int):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -107,7 +107,7 @@ def get_execution_settings(application_id: int):
     return {"outputPath": row["output_path"], "updatedAt": row["updated_at"], "isDefault": False}
 
 
-@router.put("/api/applications/{application_id}/execution-settings")
+@router.put("/applications/{application_id}/execution-settings")
 async def save_execution_settings(application_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")
@@ -129,7 +129,7 @@ async def save_execution_settings(application_id: int, request: Request):
     return {"outputPath": output_path, "updatedAt": now, "isDefault": False}
 
 
-@router.post("/api/applications/{application_id}/execution-output")
+@router.post("/applications/{application_id}/execution-output")
 async def save_execution_output(application_id: int, request: Request):
     if not _application_exists(application_id):
         return error(404, "Application not found.")

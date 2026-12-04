@@ -39,7 +39,7 @@ def _credentials(request):
     return result
 
 
-@router.post("/api/applications/{application_id}/runtime")
+@router.post("/applications/{application_id}/runtime")
 async def run_application(
     application_id: int,
     request: Request,

@@ -59,7 +59,7 @@ def workspace_number(value):
     return number
 
 
-@router.get("/api/applications")
+@router.get("/applications")
 def list_applications(workspaceId: str | None = None):
     with closing(connect()) as connection, connection:
         if workspaceId:
@@ -72,7 +72,7 @@ def list_applications(workspaceId: str | None = None):
         return [serialize(row) for row in rows]
 
 
-@router.post("/api/applications", status_code=201)
+@router.post("/applications", status_code=201)
 async def create_application(request: Request):
     body, response = await read_json(request)
     if response is not None:
@@ -124,7 +124,7 @@ def insert_application(body, default_workspace_id):
             raise
 
 
-@router.patch("/api/applications/{application_id}")
+@router.patch("/applications/{application_id}")
 async def edit_application(application_id: int, request: Request):
     body, response = await read_json(request)
     if response is not None:
@@ -167,7 +167,7 @@ def update_application(application_id, body):
             raise
 
 
-@router.delete("/api/applications/{application_id}")
+@router.delete("/applications/{application_id}")
 async def delete_application(application_id: int, request: Request):
     source_ids = await run_in_threadpool(remove_application, application_id)
     if source_ids is None:
@@ -188,7 +188,7 @@ def remove_application(application_id):
         return source_ids
 
 
-@router.get("/api/applications/{application_id}/letters")
+@router.get("/applications/{application_id}/letters")
 def list_application_letters(application_id: int):
     with closing(connect()) as connection:
         if connection.execute("SELECT id FROM applications WHERE id = ?", (application_id,)).fetchone() is None:
@@ -199,7 +199,7 @@ def list_application_letters(application_id: int):
         return [serialize_letter(row) for row in rows]
 
 
-@router.post("/api/applications/{application_id}/letters", status_code=201)
+@router.post("/applications/{application_id}/letters", status_code=201)
 async def create_application_letter(application_id: int, request: Request):
     body, response = await read_json(request)
     if response is not None:
@@ -232,7 +232,7 @@ async def create_application_letter(application_id: int, request: Request):
         return serialize_letter(row)
 
 
-@router.delete("/api/applications/{application_id}/letters/{letter_id}")
+@router.delete("/applications/{application_id}/letters/{letter_id}")
 def delete_application_letter(application_id: int, letter_id: int):
     with closing(connect()) as connection, connection:
         connection.execute("BEGIN IMMEDIATE")
@@ -255,7 +255,7 @@ def delete_application_letter(application_id: int, letter_id: int):
         return {"deleted": result.rowcount}
 
 
-@router.post("/api/import-application", status_code=201)
+@router.post("/import-application", status_code=201)
 async def import_application(request: Request):
     body, response = await read_json(request)
     if response is not None:

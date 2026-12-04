@@ -103,7 +103,7 @@ def _lifecycle(body, current=None):
     return {"approvalStatus": body["approvalStatus"], "active": body["active"]}
 
 
-@router.get("/api/applications/{application_id}/rules")
+@router.get("/applications/{application_id}/rules")
 def list_application_rules(application_id: int):
     with closing(connect()) as connection:
         if _find_application(connection, application_id) is None:
@@ -111,7 +111,7 @@ def list_application_rules(application_id: int):
         return [serialize_rule(row) for row in _list_rules(connection, application_id)]
 
 
-@router.post("/api/applications/{application_id}/rules", status_code=201)
+@router.post("/applications/{application_id}/rules", status_code=201)
 async def create_rule(application_id: int, request: Request):
     with closing(connect()) as connection:
         if _find_application(connection, application_id) is None:
@@ -155,7 +155,7 @@ async def create_rule(application_id: int, request: Request):
     return serialize_rule(row)
 
 
-@router.get("/api/applications/{application_id}/active-rules")
+@router.get("/applications/{application_id}/active-rules")
 def active_rules(application_id: int):
     with closing(connect()) as connection:
         if _find_application(connection, application_id) is None:
@@ -175,7 +175,7 @@ def active_rules(application_id: int):
         return result
 
 
-@router.get("/api/rules/{rule_id}/versions")
+@router.get("/rules/{rule_id}/versions")
 def rule_versions(rule_id: int):
     with closing(connect()) as connection:
         if _find_rule(connection, rule_id) is None:
@@ -183,7 +183,7 @@ def rule_versions(rule_id: int):
         return [serialize_version(row) for row in _versions(connection, rule_id)]
 
 
-@router.post("/api/rules/{rule_id}/versions/{version}/draft", status_code=201)
+@router.post("/rules/{rule_id}/versions/{version}/draft", status_code=201)
 async def create_draft(rule_id: int, version: int, request: Request):
     body, response = await read_json(request)
     if response is not None:
@@ -226,7 +226,7 @@ async def create_draft(rule_id: int, version: int, request: Request):
         return serialize_rule(draft)
 
 
-@router.post("/api/rules/{rule_id}/versions/{version}/restore")
+@router.post("/rules/{rule_id}/versions/{version}/restore")
 def restore_version(rule_id: int, version: int):
     with closing(connect()) as connection:
         connection.execute("BEGIN IMMEDIATE")
@@ -256,7 +256,7 @@ def restore_version(rule_id: int, version: int):
         return serialize_rule(restored)
 
 
-@router.put("/api/rules/{rule_id}")
+@router.put("/rules/{rule_id}")
 async def update_rule(rule_id: int, request: Request):
     body, response = await read_json(request)
     if response is not None:
@@ -331,7 +331,7 @@ async def update_rule(rule_id: int, request: Request):
     return serialize_rule(updated)
 
 
-@router.put("/api/rules/{rule_id}/state")
+@router.put("/rules/{rule_id}/state")
 async def set_rule_state(rule_id: int, request: Request):
     body, response = await read_json(request)
     if response is not None:
@@ -392,7 +392,7 @@ async def set_rule_state(rule_id: int, request: Request):
         return serialize_rule(_find_rule(connection, current["id"]))
 
 
-@router.get("/api/applications/{application_id}/rule-package")
+@router.get("/applications/{application_id}/rule-package")
 def get_rule_package(application_id: int, request: Request):
     with closing(connect()) as connection:
         application = _find_application(connection, application_id)
@@ -426,7 +426,7 @@ def get_rule_package(application_id: int, request: Request):
             "sourceApplication": application["name"], "rules": rules}
 
 
-@router.post("/api/applications/{application_id}/rule-package")
+@router.post("/applications/{application_id}/rule-package")
 async def post_rule_package(application_id: int, request: Request):
     body, response = await read_json(request)
     if response is not None:

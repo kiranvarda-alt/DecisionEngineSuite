@@ -22,7 +22,7 @@ def _input_fields(value):
     )
 
 
-@router.post("/api/applications/{application_id}/execution-scenarios")
+@router.post("/applications/{application_id}/execution-scenarios")
 async def generate_execution_scenarios(application_id: int, request: Request):
     body, response = await read_json(request)
     if response is not None:
@@ -80,7 +80,7 @@ async def generate_execution_scenarios(application_id: int, request: Request):
     return {"scenarios": scenarios}
 
 
-@router.post("/api/applications/{application_id}/convert-rule")
+@router.post("/applications/{application_id}/convert-rule")
 async def convert_rule(application_id: int, request: Request):
     body, response = await read_json(request)
     if response is not None:
@@ -121,7 +121,7 @@ async def convert_rule(application_id: int, request: Request):
     return {"ruleJson": rule_json}
 
 
-@router.post("/api/applications/{application_id}/explain-rule-error")
+@router.post("/applications/{application_id}/explain-rule-error")
 async def explain_error(application_id: int, request: Request):
     body, response = await read_json(request)
     if response is not None:
