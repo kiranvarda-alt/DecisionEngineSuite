@@ -16,8 +16,7 @@ RUN npm install --omit=dev
 
 # Copy Python requirements and install
 COPY requirements.txt ./
-RUN pip3 install --break-system-packages --upgrade pip setuptools wheel && \
-    pip3 install --break-system-packages -r requirements.txt
+RUN pip3 install --break-system-packages -r requirements.txt
 
 # Copy source code
 COPY . .
