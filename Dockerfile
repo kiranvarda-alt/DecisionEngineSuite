@@ -23,6 +23,21 @@ RUN npm run build
 
 EXPOSE 8080
 
-# Start Python server first, then Node server
-# Keep both in foreground so container stays alive
-CMD ["sh", "-c", "python3 -m server_python > /tmp/python.log 2>&1 & sleep 2 && node server.js"]
+# Create startup script that handles both services
+RUN cat > /app/start.sh << 'EOF'
+#!/bin/sh
+set -e
+
+echo "Starting Python server on port 3001..."
+python3 -m server_python &
+PYTHON_PID=$!
+
+echo "Waiting for Python server to be ready..."
+sleep 3
+
+echo "Starting Node server on port $PORT..."
+exec node server.js
+EOF
+RUN chmod +x /app/start.sh
+
+CMD ["/app/start.sh"]
