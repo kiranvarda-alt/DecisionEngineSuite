@@ -23,4 +23,6 @@ RUN npm run build
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "python3 -m server_python & node server.js"]
+# Start Python server first, then Node server
+# Keep both in foreground so container stays alive
+CMD ["sh", "-c", "python3 -m server_python > /tmp/python.log 2>&1 & sleep 2 && node server.js"]
